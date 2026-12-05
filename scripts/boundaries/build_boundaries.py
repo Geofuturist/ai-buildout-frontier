@@ -31,12 +31,16 @@ Writes, under --out-dir (SPEC S6):
     display/contested_areas.parquet + .geojson.gz (v0.2.0, SPEC S2.6; empty layer allowed)
     meta.json, build_log.json, sources_manifest.json (copied from --sources-dir), unit_hashes.csv
 
+v0.4.0 (SPEC_BND_boundaries_v0_4_0.md r3): 47 more countries through the same adapter, table boundaries/national_sources_v040.csv,
+names boundaries/adm1_names_v040.csv; outputs national_adm1_units_v040.csv, national_adm1_report_v040.json and
+display/adm0_disputed_unassigned.*.
+
 v0.3.0 (SPEC_BND_boundaries_v0_3_0.md r4 S4): ADM1 of 15 more countries from national sources through ONE adapter
-(bnd_national.py, table boundaries/national_sources_v030.csv, names boundaries/adm1_names_v030.csv); input files are read
+(bnd_national.py; the tables are now the _v040 ones, see above); input files are read
 from --input-root (<ISO3> folders); Svalbard (NOR-1-21) is also added to the Norway analysis file. Extra outputs:
     analysis/<ISO3>_adm1_<source>_<date>.parquet for each national country
-    national_adm1_units_v030.csv (every unit: code, source name, ISO 3166-2, name, how the name was chosen, review flag)
-    national_adm1_report_v030.json (per country: parts, SHA-256 of the input files, conform numbers)
+    national_adm1_units_v040.csv (every unit: code, source name, ISO 3166-2, name, how the name was chosen, review flag)
+    national_adm1_report_v040.json (per country: parts, SHA-256 of the input files, conform numbers)
 
 Then run validate_boundaries.py (see boundaries/README.md).
 """
@@ -567,14 +571,14 @@ def main() -> int:
     ap.add_argument("--sources-dir", required=True, type=Path)
     ap.add_argument("--out-dir", required=True, type=Path)
     ap.add_argument("--pov", default="usa")
-    ap.add_argument("--release", default="abf-boundaries-v0.3.0", help="release name written to meta.json")
+    ap.add_argument("--release", default="abf-boundaries-v0.4.0", help="release name written to meta.json")
     ap.add_argument("--input-root", default=Path(r"D:\GISData\AI\Administrative units"), type=Path,
                      help="v0.3.0: folder with one sub-folder per national source country (<ISO3 lower case>), SPEC r4 S3v p.4")
     ap.add_argument("--exclude-countries", nargs="*", default=[],
-                     help="v0.3.0: ISO3 of rows of national_sources_v030.csv left out of this build (a country that did not pass "
+                     help="v0.3.0: ISO3 of rows of national_sources_v040.csv left out of this build (a country that did not pass "
                           "its gates moves to the next version; the registry row must be removed or its expected_units fixed too)")
     ap.add_argument("--only-countries", nargs="*", default=[],
-                     help="v0.3.0: build national ADM1 of these ISO3 only (all other rows of national_sources_v030.csv are left out, as by --exclude-countries)")
+                     help="v0.3.0: build national ADM1 of these ISO3 only (all other rows of national_sources_v040.csv are left out, as by --exclude-countries)")
     ap.add_argument("--cache-dir", default=None, type=Path,
                      help="v0.3.0: folder for the checkpoint of the long IDN step (cleaning + simplification); reused only if input and parameters are identical")
     ap.add_argument("--boundaries-dir", default=Path("boundaries"), type=Path,
@@ -659,13 +663,13 @@ def main() -> int:
 
     # v0.3.0 S4 -- ADM1 from national sources through the one adapter (bnd_national.py)
     nat_adm1, nat_analysis, nat_report, nat_sources, nat_review, nat_extras = None, {}, {}, [], [], {}
-    nat_table_path = args.boundaries_dir / "national_sources_v030.csv"
+    nat_table_path = args.boundaries_dir / bn.TABLE_NAME
     if nat_table_path.exists():
         nat_table = bn.load_table(nat_table_path)
         own = {"FRA", "GBR", "USA", "NOR"} | (set(plan["iso3"]) if plan_adm1 is not None else set())
         clash = sorted(set(nat_table["iso3"]) & own)
         if clash:
-            raise c.BuildError(f"national_sources_v030.csv has rows for countries that already have ADM1: {clash}. Stop.")
+            raise c.BuildError(f"{bn.TABLE_NAME} has rows for countries that already have ADM1: {clash}. Stop.")
         excluded = [x.upper() for x in (args.exclude_countries or [])]
         if args.only_countries:
             keep = {x.upper() for x in args.only_countries}
@@ -677,8 +681,10 @@ def main() -> int:
         pub_parts = [x for x in (fra_adm1, gbr_adm1, usa_adm1, nor_adm1, plan_adm1) if x is not None and len(x)]
         pub_adm1 = gpd.GeoDataFrame(pd.concat(pub_parts, ignore_index=True), crs=c.CRS_WGS84)
         nat_adm1, nat_analysis, nat_report, nat_sources, nat_review, nat_extras = bn.build_national_adm1(
-            args.input_root, nat_table_path, args.boundaries_dir / "adm1_names_v030.csv", adm0, lakes_union,
-            src["manifest"], registry, logger, log=log, only=only, published_adm1=pub_adm1, cache_dir=args.cache_dir)
+            args.input_root, nat_table_path, args.boundaries_dir / bn.NAMES_NAME, adm0, lakes_union,
+            src["manifest"], registry, logger, log=log, only=only, published_adm1=pub_adm1, cache_dir=args.cache_dir,
+            names040_path=args.boundaries_dir / bn.NAMES040_NAME,
+            holes=bn.disputed_holes(args.boundaries_dir / "holes_whitelist.geojson"))
         exp_nat = bn.expected_per_country(nat_table)
         cnt = nat_adm1.groupby("iso3").size()
         bad = {k: (int(cnt.get(k, 0)), exp_nat[k]) for k in only if int(cnt.get(k, 0)) != exp_nat[k]}
@@ -762,7 +768,9 @@ def main() -> int:
     c.write_geojson_gz(display_adm2, out_dir / "display" / "adm2.geojson.gz")
     c.write_parquet(contested, out_dir / "display" / "contested_areas.parquet", sort_col="area_id")
     c.write_geojson_gz(contested, out_dir / "display" / "contested_areas.geojson.gz", sort_col="area_id")
-    log("display/adm0, adm1, adm2 written (adm0_disputed_unassigned is written by validate_boundaries.py --write-disputed-layer)")
+    # v0.4.0 S3 p.7: the layer of areas assigned to no country comes from the committed whitelist
+    c.write_disputed_layer(gpd.read_file(args.boundaries_dir / "holes_whitelist.geojson"), out_dir, args.pov)
+    log("display/adm0, adm1, adm2, contested_areas, adm0_disputed_unassigned written")
 
     # --- write analysis layers (USA, Norway only -- SPEC S4.7) ---
     c.write_parquet(usa_analysis_adm1, out_dir / "analysis" / "USA_adm1_cb2023_500k.parquet")
@@ -774,8 +782,8 @@ def main() -> int:
         c.write_parquet(a_gdf, out_dir / "analysis" / a_name)
     if nat_analysis:
         log(f"analysis/ national ADM1: {len(nat_analysis)} file(s) written")
-        pd.DataFrame(nat_review).sort_values("unit_id").to_csv(out_dir / "national_adm1_units_v030.csv", index=False, encoding="utf-8")
-        (out_dir / "national_adm1_report_v030.json").write_text(json.dumps(
+        pd.DataFrame(nat_review).sort_values("unit_id").to_csv(out_dir / bn.UNITS_NAME, index=False, encoding="utf-8")
+        (out_dir / bn.REPORT_NAME).write_text(json.dumps(
             {"countries": nat_report, "sources": nat_sources, "extras": nat_extras,
              "analysis_files": {k: v[1] for k, v in nat_analysis.items()}}, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
 
@@ -784,6 +792,22 @@ def main() -> int:
 
     # --- sources_manifest.json (copied from --sources-dir into --out-dir, SPEC S6) ---
     shutil.copy(args.sources_dir / "sources_manifest.json", out_dir / "sources_manifest.json")
+    if nat_sources:  # v0.4.0 S2: SHA-256 of every national input, including the files that are only checked (pages, PDF, HDX answers)
+        man = json.loads((out_dir / "sources_manifest.json").read_text(encoding="utf-8"))
+        used = {}
+        parts = [p_ for v_ in nat_report.values() for p_ in v_["parts"]]
+        for p_ in parts:
+            used[p_["path"]] = dict(path=p_["path"], sha256=p_["sha256"], size_bytes=Path(p_["path"]).stat().st_size,
+                                    retrieved_at=p_["retrieved_at"], role="geometry", iso3=[])
+        for r_ in nat_extras.get("inputs", []):
+            used.setdefault(r_["path"], dict(path=r_["path"], sha256=r_["sha256"], size_bytes=r_["size_bytes"],
+                                             retrieved_at=r_["retrieved_at"], role="checked", iso3=[], url=r_["url"]))
+        for p_ in parts + nat_extras.get("inputs", []):
+            if p_["iso3"] not in used[p_["path"]]["iso3"]:
+                used[p_["path"]]["iso3"].append(p_["iso3"])
+        for k_, v_ in enumerate(sorted(used.values(), key=lambda x: x["path"])):
+            man[f"national_input_{k_:03d}"] = v_
+        (out_dir / "sources_manifest.json").write_text(json.dumps(man, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # --- meta.json ---
     unit_counts = {
@@ -803,7 +827,7 @@ def main() -> int:
     if nat_adm1 is not None:
         meta["sources"].extend(nat_sources)
         meta["boundary_source"] = ("Natural Earth 1:10m framework, conformed to national sources for USA, Norway and "
-                                   f"{nat_adm1['iso3'].nunique()} more countries (v0.3.0)")
+                                   f"{nat_adm1['iso3'].nunique()} more countries (v0.3.0, v0.4.0)")
         meta["national_adm1"] = {k: {"units": v["n_units"], "coord_decimals": v.get("coord_decimals"),
                                      "vintage_is_retrieval_date": any(p.get("vintage_is_retrieval_date") for p in v["parts"]),
                                      "coverage_cleaning": ({kk: vv for kk, vv in v["coverage_cleaning"].items() if kk != "units_changed"}
@@ -828,10 +852,12 @@ def main() -> int:
                                "idn_pair_with_neighbour": bn.IDN_NEIGHBOUR_PAIR_TOL_KM2, "idn_country_residual": bn.IDN_COUNTRY_RESIDUAL_TOL_KM2},
             "unit_id_basis": "<ISO3>-1-<national code of the issuer>; LUX and IRL: ISO 3166-2 suffix (the codes of the source are internal "
                              "numbers); NZL Chatham Islands Territory: code 067 of the Territorial Authority layer; KOR merged unit: project "
-                             "code X2436 (SGIS 24 Gwangju + 36 Jeonnam)",
+                             "code X2436 (SGIS 24 Gwangju + 36 Jeonnam). v0.4.0: World Bank countries: ISO 3166-2 suffix; HDX COD-AB "
+                             "countries (NAM, COD, TZA, TCD, MRT, MLI, LBY): suffix of the P-code, which need not equal the ISO 3166-2 "
+                             "number; PAK-1-XJK: Jammu and Kashmir (World Bank NDLSA polygon)",
             "iso_and_names_rule": "where CLDR 48.2 has a valid code of the unit: ISO 3166-2 code and the English CLDR name; otherwise the "
                                   "name of the source (VNM, HKG, PHL Negros Island Region, KOR merged unit); deviations from the CLDR name "
-                                  "are listed in national_adm1_units_v030.csv (column how)",
+                                  "are listed in national_adm1_units_v040.csv (column how)",
         }
         if "KOR" in nat_report and nat_report["KOR"].get("merge_creation_date"):
             meta["national_adm1_method"]["kor_merged_unit_creation_date"] = nat_report["KOR"]["merge_creation_date"]
@@ -855,7 +881,9 @@ def main() -> int:
     print(f"ADM1 countries: {display_adm1['iso3'].nunique()}; plan units: {len(plan_adm1) if plan_adm1 is not None else 0}; "
           f"contested_areas: {len(contested)}; name overrides: {len(names_applied)}")
     if nat_adm1 is not None:
-        print(f"national ADM1 (v0.3.0): {len(nat_adm1)} units in {nat_adm1['iso3'].nunique()} countries: "
+        n040 = int(nat_adm1["iso3"].isin(set(nat_table.loc[nat_table["added_in"] == "0.4.0", "iso3"])).sum())
+        print(f"national ADM1 added in 0.4.0: {n040} units")
+        print(f"national ADM1 (v0.3.0 + v0.4.0): {len(nat_adm1)} units in {nat_adm1['iso3'].nunique()} countries: "
               f"{ {k: v['n_units'] for k, v in nat_report.items()} }")
     print(f"USA gap report: {usa_gap}")
     print(f"USA ADM1 vs Census cross-check: {usa_cross}")
