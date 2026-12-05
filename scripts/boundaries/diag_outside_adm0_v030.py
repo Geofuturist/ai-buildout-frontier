@@ -3,7 +3,7 @@
 Run (from the repo root, after build_boundaries.py):
     python scripts\\boundaries\\diag_outside_adm0_v030.py --out-dir "D:\\GISData\\Boundaries\\out\\abf-boundaries-v0.3.0"
 
-Reads display/adm0.parquet, display/adm1.parquet and boundaries/national_sources_v030.csv (the list of countries), writes
+Reads display/adm0.parquet, display/adm1.parquet and boundaries/national_sources_v040.csv (the list of countries), writes
 diag_outside_adm0_v030.txt and diag_outside_adm0_v030.json into --out-dir. Nothing is changed or cut.
 
 For every national country: the parts of its units outside its own ADM0, grouped into clusters (parts closer than 0.3 deg):
@@ -59,7 +59,7 @@ def main() -> int:
     args = ap.parse_args()
     adm0 = gpd.read_parquet(args.out_dir / "display" / "adm0.parquet")
     adm1 = gpd.read_parquet(args.out_dir / "display" / "adm1.parquet")
-    table = bn.load_table(args.boundaries_dir / "national_sources_v030.csv")
+    table = bn.load_table(args.boundaries_dir / bn.TABLE_NAME)
     isos = [i for i in table["iso3"].drop_duplicates() if i in set(adm1["iso3"])]
     a0 = dict(zip(adm0["unit_id"], adm0.geometry))
     lines: list[str] = []

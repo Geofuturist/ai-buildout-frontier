@@ -584,3 +584,26 @@ def _round_geojson_geom(geom: dict, precision: int) -> dict:
 
 def read_registry(path: Path) -> pd.DataFrame:
     return pd.read_csv(path, dtype=str)
+
+
+# --------------------------------------------------------------------------
+# Layer of areas assigned to no country
+# --------------------------------------------------------------------------
+
+def write_disputed_layer(wl_gdf: gpd.GeoDataFrame, out_dir: Path, pov: str) -> None:
+    """display/adm0_disputed_unassigned.* from the rows of the whitelist with kind == disputed_unassigned."""
+    disputed = wl_gdf[wl_gdf["kind"] == "disputed_unassigned"].copy()
+    disputed["pov"] = pov
+    write_parquet(
+        gpd.GeoDataFrame({"unit_id": [f"DISPUTED-{i}" for i in range(len(disputed))],
+                           "label": disputed["label"].values, "area_km2": disputed["area_km2"].values,
+                           "pov": disputed["pov"].values, "geometry": disputed.geometry.values}, crs=CRS_WGS84),
+        out_dir / "display" / "adm0_disputed_unassigned.parquet",
+    )
+    write_geojson_gz(
+        gpd.GeoDataFrame({"unit_id": [f"DISPUTED-{i}" for i in range(len(disputed))],
+                           "label": disputed["label"].values, "area_km2": disputed["area_km2"].values,
+                           "pov": disputed["pov"].values, "geometry": disputed.geometry.values}, crs=CRS_WGS84),
+        out_dir / "display" / "adm0_disputed_unassigned.geojson.gz",
+    )
+    print(f"wrote display/adm0_disputed_unassigned.* ({len(disputed)} zones, pov={pov})", flush=True)

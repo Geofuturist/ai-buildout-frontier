@@ -19,8 +19,12 @@ Run (from repo root, after build_boundaries.py):
     # after V has reviewed boundaries/holes_whitelist.geojson and it is committed:
     python scripts\\boundaries\\validate_boundaries.py --out-dir "D:\\GISData\\Boundaries\\out\\abf-boundaries-v0.2.0" --sources-dir "D:\\GISData\\Boundaries\\sources" --prev-hashes "D:\\GISData\\Boundaries\\out\\abf-boundaries-v0.1.0\\unit_hashes.csv"
 
+v0.4.0 additions (SPEC_BND_boundaries_v0_4_0.md r3): national table _v040; check 3 for the countries of 0.4.0 subtracts all earlier
+  ADM1 and the disputed holes; check 9 with --prev-release v0.3.0; check 13 also ties every unit to adm1_names_v040.csv; report only:
+  coverage_v040.csv and neighbour_losses_v040.csv.
+
 v0.3.0 additions (SPEC_BND_boundaries_v0_3_0.md r4 S4):
-  check 3  also for every national ADM1 country of boundaries/national_sources_v030.csv present in the output: encroachment on the
+  check 3  also for every national ADM1 country of boundaries/national_sources_v040.csv present in the output: encroachment on the
            neighbours and land gap along the land border (corridor), tolerance 0.05 km2 per country (rounded countries: see below)
   check 9  with --prev-release v0.2.0: all units of v0.2.0 identical (geometry and attributes), new rows = exactly the national ADM1 units
   check 13 national ADM1 (count = G3 = registry, ids, parent, validity, analysis files, coordinate decimals of rounded countries
@@ -33,7 +37,7 @@ Writes validation_report.json and validation_report.md into --out-dir.
 Exit code 1 if any of checks 1-5 or 7-12 fails; check 6 is report-only and never fails the run.
 
 --init-whitelist additionally writes boundaries/holes_whitelist.geojson (repo, not
-committed by this script -- SPEC S5: "в git -- только после ответа V") and
+committed by this script -- SPEC S5: it goes into git only after V has answered) and
 display/adm0_disputed_unassigned.parquet + .geojson.gz (kind == disputed_unassigned
 holes only, with a `pov` column) into --out-dir.
 
@@ -164,6 +168,16 @@ def load_overlap_whitelist(path: Path) -> list[dict]:
             for r in df.itertuples() if r.unit_a.strip()]
 
 
+# Areas are computed in an equal-area projection from the vertices only. Where two units share a border drawn with long edges on one
+# side and extra vertices on the other, the projected chords differ and show an 'overlap' of zero width in longitude/latitude. Before a
+# pair fails, it is measured again with vertices added every DENSIFY_DEG degrees along the edges of the intersection.
+DENSIFY_DEG = 0.001
+
+
+def densified_area_km2(geom) -> float:
+    return c.area_km2(shapely.segmentize(geom, DENSIFY_DEG))
+
+
 def check_overlaps(adm0, adm1, adm2, registry=None, rounded=frozenset(), rounded_pair_tol: float = bn.IDN_NEIGHBOUR_PAIR_TOL_KM2,
                    rounded_neighbours=None, whitelist=None) -> dict:
     """Check 1. All pairs > OVERLAP_TOL_KM2 (0.01) are listed in the report. A pair fails the check unless
@@ -171,6 +185,8 @@ def check_overlaps(adm0, adm1, adm2, registry=None, rounded=frozenset(), rounded
         tolerance CONFORM_RESIDUAL_TOL_KM2 (0.05) -- ARCH6 decision 17.10.2026; or
       * (ARCH7 D1) it is a pair of a rounded country (IDN) with one of its neighbours (MYS, PNG, TLS): tolerance `rounded_pair_tol`
         (1.0): the neighbours are published at full precision, IDN with 4 decimals; or
+      * its area, measured again with densified edges (DENSIFY_DEG), is within the tolerance of the pair (projection artefact of long
+        edges; v0.4.0) -- listed under accepted_long_edge_artefact with both numbers; or
       * (ARCH7 D3) it is listed in boundaries/overlap_whitelist.csv and its overlap does not exceed the listed area (x1.5 + 0.05 km2: the display is simplified): both
         national files claim the same sea or islands, the claims are shown as they are.
     Inside a country (IDN-IDN too) and between NE-based countries the tolerance stays 0.01."""
@@ -184,7 +200,8 @@ def check_overlaps(adm0, adm1, adm2, registry=None, rounded=frozenset(), rounded
     for name, gdf in [("ADM0", adm0), ("ADM1", adm1), ("ADM2", adm2)]:
         iso = dict(zip(gdf["unit_id"], gdf["iso3"]))
         overlaps = c.pairwise_overlaps(gdf, tol_km2=c.OVERLAP_TOL_KM2)
-        failing, relaxed, relaxed_idn, whitelisted = [], [], [], []
+        failing, relaxed, relaxed_idn, whitelisted, long_edge = [], [], [], [], []
+        geom = dict(zip(gdf["unit_id"], gdf.geometry))
         for o in overlaps:
             ia, ib = iso[o["unit_a"]], iso[o["unit_b"]]
             key = frozenset((o["unit_a"], o["unit_b"]))
@@ -198,10 +215,19 @@ def check_overlaps(adm0, adm1, adm2, registry=None, rounded=frozenset(), rounded
                 relaxed_idn.append(o)
                 continue
             ok = (ia != ib) and (ia in nc or ib in nc) and o["overlap_km2"] <= c.CONFORM_RESIDUAL_TOL_KM2
-            (relaxed if ok else failing).append(o)
+            if ok:
+                relaxed.append(o)
+                continue
+            tol = c.CONFORM_RESIDUAL_TOL_KM2 if (ia != ib) and (ia in nc or ib in nc) else c.OVERLAP_TOL_KM2
+            km2 = densified_area_km2(shapely.intersection(geom[o["unit_a"]], geom[o["unit_b"]]))
+            if km2 <= tol:
+                long_edge.append(dict(o, densified_km2=round(km2, 6)))
+                continue
+            failing.append(dict(o, densified_km2=round(km2, 6)))
         result[name] = {"n_pairs_above_0_01": len(overlaps), "n_failing": len(failing),
                         "n_accepted_relaxed_tol_0_05": len(relaxed), "n_accepted_rounded_country_with_neighbour": len(relaxed_idn),
-                        "n_whitelisted_claims": len(whitelisted),
+                        "n_whitelisted_claims": len(whitelisted), "n_accepted_long_edge_artefact": len(long_edge),
+                        "accepted_long_edge_artefact": long_edge[:50],
                         "failing": failing[:50], "accepted_relaxed": relaxed[:50], "accepted_rounded_with_neighbour": relaxed_idn[:50],
                         "whitelisted_claims": whitelisted[:50]}
     stale = [dict(unit_a=w["unit_a"], unit_b=w["unit_b"], place=w["place"]) for k, w in wl.items() if k not in wl_used]
@@ -262,19 +288,34 @@ def check_conform_residual(adm0: gpd.GeoDataFrame, adm2: gpd.GeoDataFrame, lakes
             "tolerance_km2": c.CONFORM_RESIDUAL_TOL_KM2, "n_land_fragments": len(land)}
 
 
-def check_national_conform(adm0, adm1, lakes_union, table: pd.DataFrame, rounded_country_tol: float, log=print) -> dict:
-    """v0.3.0 check 3 for the national ADM1 countries: encroachment on the neighbours (their ADM0 AND their ADM1 of v0.2.0, ARCH7 D2)
+def wave040_isos(table: pd.DataFrame) -> set:
+    return set(table.loc[table["added_in"] == "0.4.0", "iso3"])
+
+
+def masks_for(adm0_geom: dict, adm1, table: pd.DataFrame, iso3: str, holes):
+    """-> (rows, neighbours, ADM0 of the neighbours, mask, ADM1 subtracted). A country of 0.3.0 subtracts the ADM1 that is not in the
+    table (v0.2.0); a country of 0.4.0 subtracts every ADM1 that is not of 0.4.0, and the disputed holes (SPEC v0.4.0 S3 p.6)."""
+    rows = table[table["iso3"] == iso3]
+    wave = bn.new_wave(rows)
+    published = adm1[~adm1["iso3"].isin(wave040_isos(table) if wave else set(table["iso3"]))]
+    nb = [x for x in rows["neighbors"].iloc[0].split(";") if x]
+    nb_adm0, mask = bn.neighbour_masks(adm0_geom, published, nb, adm0_geom[iso3], holes if wave else None)
+    return rows, nb, nb_adm0, mask, published
+
+
+def check_national_conform(adm0, adm1, lakes_union, table: pd.DataFrame, rounded_country_tol: float, log=print, holes=None) -> dict:
+    """Check 3 for the national ADM1 countries: encroachment on the neighbours (their ADM0 AND their published ADM1, ARCH7 D2)
     and land gap in the border corridor, re-measured from the output (bn.measure_residuals). Rounded countries (IDN): ARCH7 D1,
     tolerance `rounded_country_tol` (5.0)."""
     out, present = {}, set(adm1["iso3"])
-    adm0_geom = dict(zip(adm0["unit_id"], adm0.geometry))
-    published = adm1[~adm1["iso3"].isin(set(table["iso3"]))]
-    for iso3, rows in table.groupby("iso3", sort=False):
+    # The build holds ADM0 on the precision grid; a parquet round trip keeps the coordinates but drops the grid, and the corridor
+    # built from such geometry differs along its edge (false slivers on unfilled coast). Restore the grid without moving a vertex.
+    adm0_geom = {k: shapely.set_precision(g, c.PRECISION_GRID, mode="pointwise") for k, g in zip(adm0["unit_id"], adm0.geometry)}
+    for iso3 in table["iso3"].drop_duplicates():
         if iso3 not in present:
             continue
         units = adm1[adm1["iso3"] == iso3]
-        nb = [x for x in rows["neighbors"].iloc[0].split(";") if x]
-        nb_adm0, mask = bn.neighbour_masks(adm0_geom, published, nb, adm0_geom[iso3])
+        rows, nb, nb_adm0, mask, published = masks_for(adm0_geom, adm1, table, iso3, holes)
         log(f"  national check 3: {iso3} ...")
         res = bn.measure_residuals(units.geometry.values, adm0_geom[iso3], nb_adm0 if nb else None, lakes_union, mask=mask if nb else None)
         rounded = bool(rows["coord_decimals"].iloc[0])
@@ -283,6 +324,77 @@ def check_national_conform(adm0, adm1, lakes_union, table: pd.DataFrame, rounded
                    passed=res["encroachment_km2"] <= tol and res["land_gap_km2"] <= tol)
         out[iso3] = res
     return {"passed": all(v["passed"] for v in out.values()), "countries": out}
+
+
+# SPEC v0.4.0 S4: report-only thresholds
+COVERAGE_WARN_SHARE = 0.01
+COVERAGE_PIECE_KM2 = 500.0
+NEIGHBOUR_LOSS_WARN = 0.10
+
+
+def coverage_report_v040(out_dir: Path, adm0, adm1, lakes_union, table: pd.DataFrame, holes, log=print) -> dict:
+    """SPEC v0.4.0 S4 (report only, nothing fails): for every country of 0.4.0 the share of its ADM0 that is in no first-level unit,
+    split into water (>= 50 % in ne_10m_lakes), coast (touches the ADM0 outline away from every neighbour) and other, with the pieces
+    above 500 km2; and the units that lose more than 10 % of their source area into the neighbours."""
+    rep_path = out_dir / bn.REPORT_NAME
+    files = json.loads(rep_path.read_text(encoding="utf-8")).get("analysis_files", {}) if rep_path.exists() else {}
+    adm0_geom = dict(zip(adm0["unit_id"], adm0.geometry))
+    present = set(adm1["iso3"])
+    shapely.prepare(lakes_union)
+    countries, losses = [], []
+    for iso3 in sorted(wave040_isos(table) & present):
+        rows, nb, nb_adm0, mask, _ = masks_for(adm0_geom, adm1, table, iso3, holes)
+        A = adm0_geom[iso3]
+        free = c.clean(shapely.difference(A, c.union_clean(adm1.loc[adm1["iso3"] == iso3].geometry.values)))
+        if not mask.is_empty and not free.is_empty:
+            free = c.clean(shapely.difference(free, mask))
+        sea_edge = A.boundary
+        if not nb_adm0.is_empty:
+            window = shapely.box(*A.bounds).buffer(0.05)
+            sea_edge = shapely.difference(sea_edge, shapely.buffer(shapely.intersection(nb_adm0, window), 1e-5, quad_segs=1))
+        shapely.prepare(sea_edge)
+        km = {"water": 0.0, "coast": 0.0, "other": 0.0}
+        big = []
+        for q in c.explode_parts(free):
+            k = c.area_km2(q)
+            if k <= 0:
+                continue
+            if q.area > 0 and shapely.intersects(lakes_union, q) and shapely.intersection(q, lakes_union).area / q.area >= c.WATER_GAP_FRACTION:
+                cls = "water"
+            elif shapely.dwithin(sea_edge, q, 1e-5):
+                cls = "coast"
+            else:
+                cls = "other"
+            km[cls] += k
+            if k > COVERAGE_PIECE_KM2:
+                pt = q.representative_point()
+                big.append(dict(km2=round(k, 1), lon=round(pt.x, 2), lat=round(pt.y, 2), cls=cls))
+        total = sum(km.values())
+        share = total / c.area_km2(A)
+        countries.append(dict(iso3=iso3, adm0_km2=round(c.area_km2(A), 1), no_adm1_km2=round(total, 1), no_adm1_pct=round(100 * share, 2),
+                              water_km2=round(km["water"], 1), coast_km2=round(km["coast"], 1), other_km2=round(km["other"], 1),
+                              warning="yes" if share > COVERAGE_WARN_SHARE else "",
+                              pieces_over_500_km2="; ".join(f"{x['km2']} km2 {x['cls']} @ {x['lon']},{x['lat']}"
+                                                            for x in sorted(big, key=lambda x: -x["km2"]))))
+        aname = files.get(iso3)
+        if aname and (out_dir / "analysis" / aname).exists() and not mask.is_empty:
+            a = gpd.read_parquet(out_dir / "analysis" / aname)
+            shapely.prepare(mask)
+            for u in a.itertuples():
+                if not shapely.intersects(mask, u.geometry):
+                    continue
+                k, ku = c.area_km2(c.clean(shapely.intersection(c.clean(u.geometry), mask))), c.area_km2(u.geometry)
+                if ku and k / ku > NEIGHBOUR_LOSS_WARN:
+                    name = adm1.loc[adm1["unit_id"] == u.unit_id, "name"]
+                    losses.append(dict(iso3=iso3, unit_id=u.unit_id, name=name.iloc[0] if len(name) else "",
+                                       source_km2=round(ku, 1), into_neighbours_km2=round(k, 1), pct=round(100 * k / ku, 1)))
+        log(f"  coverage {iso3}: {countries[-1]['no_adm1_pct']} % of ADM0 in no unit")
+    if countries:
+        pd.DataFrame(countries).to_csv(out_dir / "coverage_v040.csv", index=False, encoding="utf-8-sig")
+        pd.DataFrame(losses, columns=["iso3", "unit_id", "name", "source_km2", "into_neighbours_km2", "pct"]).to_csv(
+            out_dir / "neighbour_losses_v040.csv", index=False, encoding="utf-8-sig")
+    return {"n_countries": len(countries), "warnings_over_1_pct": [x for x in countries if x["warning"]],
+            "countries": countries, "units_losing_over_10_pct_into_neighbours": losses}
 
 
 # --------------------------------------------------------------------------
@@ -474,11 +586,11 @@ def check_contested(out_dir: Path, boundaries_dir: Path, adm0, adm1) -> dict:
 
 def check_reconciliation_v030(prev_hashes: Path, out_dir: Path) -> dict:
     """SPEC r4 S4: unit_hashes.csv against v0.2.0. Every unit of v0.2.0 is identical (geometry and attributes); the new rows are
-    exactly the ADM1 units of the national countries built (national_adm1_units_v030.csv)."""
+    exactly the ADM1 units of the national countries built (bn.UNITS_NAME)."""
     prev = pd.read_csv(prev_hashes, dtype=str).set_index("unit_id")
     new = pd.read_csv(out_dir / "unit_hashes.csv", dtype=str).set_index("unit_id")
-    nat = pd.read_csv(out_dir / "national_adm1_units_v030.csv", dtype=str, keep_default_na=False) \
-        if (out_dir / "national_adm1_units_v030.csv").exists() else pd.DataFrame({"unit_id": []})
+    nat = pd.read_csv(out_dir / bn.UNITS_NAME, dtype=str, keep_default_na=False) \
+        if (out_dir / bn.UNITS_NAME).exists() else pd.DataFrame({"unit_id": []})
     missing = sorted(set(prev.index) - set(new.index))
     added = set(new.index) - set(prev.index)
     common = prev.index.intersection(new.index)
@@ -499,20 +611,48 @@ def check_reconciliation_v030(prev_hashes: Path, out_dir: Path) -> dict:
                 n_added=len(added), n_expected_added=len(expect), n_geom_changed=len(geom_changed), n_attr_changed=len(attr_changed))
 
 
+def check_reconciliation_v040(prev_hashes: Path, out_dir: Path, table: pd.DataFrame) -> dict:
+    """SPEC v0.4.0 S3 p.8: every unit of 0.3.0 identical (geometry and attributes); the new rows are exactly the units of the
+    countries added in 0.4.0."""
+    prev = pd.read_csv(prev_hashes, dtype=str).set_index("unit_id")
+    new = pd.read_csv(out_dir / "unit_hashes.csv", dtype=str).set_index("unit_id")
+    nat = pd.read_csv(out_dir / bn.UNITS_NAME, dtype=str, keep_default_na=False)
+    wave = wave040_isos(table)
+    expect = {u for u in nat["unit_id"] if u.split("-")[0] in wave}
+    missing = sorted(set(prev.index) - set(new.index))
+    added = set(new.index) - set(prev.index)
+    common = prev.index.intersection(new.index)
+    geom_changed = sorted(u for u in common if prev.at[u, "geom_sha256_16"] != new.at[u, "geom_sha256_16"])
+    attr_changed = sorted(u for u in common if prev.at[u, "attr_sha256_16"] != new.at[u, "attr_sha256_16"])
+    problems = []
+    if missing:
+        problems.append(f"{len(missing)} unit_id of 0.3.0 are missing: {missing[:10]}")
+    if geom_changed:
+        problems.append(f"geometry changed for {len(geom_changed)} unit(s) of 0.3.0: {geom_changed[:20]}")
+    if attr_changed:
+        problems.append(f"attributes changed for {len(attr_changed)} unit(s) of 0.3.0: {attr_changed[:20]}")
+    if added != expect:
+        problems.append(f"added unit_id differ from the units of 0.4.0: {len(added ^ expect)} differences "
+                        f"(only added: {sorted(added - expect)[:10]}, only expected: {sorted(expect - added)[:10]})")
+    return dict(passed=not problems, problems=problems, n_prev=len(prev), n_new=len(new), n_missing=len(missing),
+                n_added=len(added), n_expected_added=len(expect), n_geom_changed=len(geom_changed), n_attr_changed=len(attr_changed))
+
+
 def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registry, manifest: dict) -> dict:
-    """v0.3.0 check 13: the national ADM1 countries (boundaries/national_sources_v030.csv)."""
+    """Check 13: the national ADM1 countries (boundaries/national_sources_v040.csv)."""
     import re as _re
-    tpath = boundaries_dir / "national_sources_v030.csv"
+    tpath = boundaries_dir / bn.TABLE_NAME
     if not tpath.exists():
-        return {"passed": True, "skipped": True, "note": "no national_sources_v030.csv"}
+        return {"passed": True, "skipped": True, "note": f"no {bn.TABLE_NAME}"}
     table = bn.load_table(tpath)
     problems, rows = [], {}
     present = [i for i in table["iso3"].drop_duplicates() if i in set(adm1["iso3"])]
     left_out = [i for i in table["iso3"].drop_duplicates() if i not in present]
-    rep_path = out_dir / "national_adm1_report_v030.json"
-    units_path = out_dir / "national_adm1_units_v030.csv"
+    rep_path = out_dir / bn.REPORT_NAME
+    units_path = out_dir / bn.UNITS_NAME
     if not rep_path.exists() or not units_path.exists():
-        return {"passed": False, "problems": ["national_adm1_report_v030.json / national_adm1_units_v030.csv are missing"]}
+        return {"passed": False, "problems": [f"{bn.REPORT_NAME} / {bn.UNITS_NAME} are missing"]}
+    names040 = bn.load_names040(boundaries_dir / bn.NAMES040_NAME)
     rep = json.loads(rep_path.read_text(encoding="utf-8"))
     review = pd.read_csv(units_path, dtype=str, keep_default_na=False)
     meta = json.loads((out_dir / "meta.json").read_text(encoding="utf-8"))
@@ -571,7 +711,7 @@ def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registr
         # names / ISO codes
         rv = review[review["unit_id"].isin(g["unit_id"])]
         if len(rv) != len(g):
-            problems.append(f"{iso3}: national_adm1_units_v030.csv has {len(rv)} rows, ADM1 has {len(g)}")
+            problems.append(f"{iso3}: {bn.UNITS_NAME} has {len(rv)} rows, ADM1 has {len(g)}")
         name_of = dict(zip(g["unit_id"], g["name"]))
         flagged = []
         for x in rv.itertuples():
@@ -588,11 +728,33 @@ def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registr
             if x.flag or "name from the table" in x.how or "no CLDR name" in x.how:
                 flagged.append(dict(unit_id=x.unit_id, name=x.name, iso=x.iso_3166_2, how=x.how, flag=x.flag))
         r["flagged_for_RES"] = flagged
+        if bn.new_wave(trows):
+            # SPEC v0.4.0 S4: every unit has a CLDR code or a table entry with a reason; S3 p.3: every source unit in exactly one unit
+            t = names040[names040["iso3"] == iso3].set_index("source_code")
+            by_part = trows.iloc[0]
+            used = []
+            for x in rv.itertuples():
+                keys = [by_part["code_strip"] + k for k in x.source_code.split(";")]
+                used.extend(keys)
+                bad = [k for k in keys if k not in t.index]
+                if bad:  # composite country (PAK): the second part has its own prefix
+                    bad = [k for k in x.source_code.split(";") if k not in t.index]
+                    keys = x.source_code.split(";")
+                if bad:
+                    problems.append(f"{x.unit_id}: source code(s) {bad} not in {bn.NAMES040_NAME}")
+                    continue
+                if any(not t.at[k, "cldr_code"] and not t.at[k, "how"].strip() for k in keys):
+                    problems.append(f"{x.unit_id}: no CLDR code and no reason in {bn.NAMES040_NAME}")
+                if any(t.at[k, "name"] != x.name for k in keys):
+                    problems.append(f"{x.unit_id}: name differs from {bn.NAMES040_NAME}")
+            if len(used) != len(set(used)) or set(used) != set(t.index):
+                problems.append(f"{iso3}: source units and {bn.NAMES040_NAME} differ: only in the table {sorted(set(t.index) - set(used))[:10]}, "
+                                f"only in the output {sorted(set(used) - set(t.index))[:10]}")
         # ARCH7 r5: display simplification (D5), KOR code (item 1), IDN rights search (item 11)
         crep = rep.get("countries", {}).get(iso3, {})
         ss = crep.get("simplification")
         if not ss:
-            problems.append(f"{iso3}: no simplification record in national_adm1_report_v030.json")
+            problems.append(f"{iso3}: no simplification record in {bn.REPORT_NAME}")
         else:
             worst = max((abs(u["change_pct"]) for u in crep.get("units", [])), default=0.0)
             r["simplification"] = dict(ss, worst_unit_change_pct=worst)
@@ -717,26 +879,7 @@ def write_whitelist_and_disputed_layer(adm0: gpd.GeoDataFrame, out_dir: Path, bo
             f"flagged UNKNOWN, needs manual review: "
             f"{[(round(h['area_km2'],1), h['lon'], h['lat']) for h in unknown]}")
 
-    write_disputed_layer(wl_gdf, out_dir, pov)
-
-
-def write_disputed_layer(wl_gdf: gpd.GeoDataFrame, out_dir: Path, pov: str) -> None:
-    """display/adm0_disputed_unassigned.* from the rows of the whitelist with kind == disputed_unassigned."""
-    disputed = wl_gdf[wl_gdf["kind"] == "disputed_unassigned"].copy()
-    disputed["pov"] = pov
-    c.write_parquet(
-        gpd.GeoDataFrame({"unit_id": [f"DISPUTED-{i}" for i in range(len(disputed))],
-                           "label": disputed["label"].values, "area_km2": disputed["area_km2"].values,
-                           "pov": disputed["pov"].values, "geometry": disputed.geometry.values}, crs=c.CRS_WGS84),
-        out_dir / "display" / "adm0_disputed_unassigned.parquet",
-    )
-    c.write_geojson_gz(
-        gpd.GeoDataFrame({"unit_id": [f"DISPUTED-{i}" for i in range(len(disputed))],
-                           "label": disputed["label"].values, "area_km2": disputed["area_km2"].values,
-                           "pov": disputed["pov"].values, "geometry": disputed.geometry.values}, crs=c.CRS_WGS84),
-        out_dir / "display" / "adm0_disputed_unassigned.geojson.gz",
-    )
-    log(f"wrote display/adm0_disputed_unassigned.* ({len(disputed)} zones, pov={pov})")
+    c.write_disputed_layer(wl_gdf, out_dir, pov)
 
 
 # --------------------------------------------------------------------------
@@ -753,7 +896,7 @@ def main() -> int:
                           "(report-only) reads ne_10m_admin_2_counties from here.")
     ap.add_argument("--prev-hashes", type=Path, default=None,
                      help="unit_hashes.csv of the previous release (v0.1.0) for the S2.5 reconciliation (check 9)")
-    ap.add_argument("--prev-release", choices=["v0.1.0", "v0.2.0"], default="v0.1.0",
+    ap.add_argument("--prev-release", choices=["v0.1.0", "v0.2.0", "v0.3.0"], default="v0.1.0",
                      help="which release --prev-hashes belongs to. v0.2.0 (for the 0.3.0 build): all old units identical, new rows = the "
                           "national ADM1 units. Default v0.1.0 = the check of v0.2.0.")
     ap.add_argument("--rounded-pair-tol-km2", type=float, default=bn.IDN_NEIGHBOUR_PAIR_TOL_KM2,
@@ -806,10 +949,14 @@ def main() -> int:
         wl_path = args.boundaries_dir / "holes_whitelist.geojson"
         if not wl_path.exists():
             raise c.BuildError(f"{wl_path} does not exist -- cannot write the disputed layer")
-        write_disputed_layer(gpd.read_file(wl_path), out_dir, pov)
+        c.write_disputed_layer(gpd.read_file(wl_path), out_dir, pov)
 
     log("check 1: overlaps...")
-    nat_table = bn.load_table(args.boundaries_dir / "national_sources_v030.csv") if (args.boundaries_dir / "national_sources_v030.csv").exists() else None
+    nat_table = bn.load_table(args.boundaries_dir / bn.TABLE_NAME) if (args.boundaries_dir / bn.TABLE_NAME).exists() else None
+    if nat_table is not None and excluded:
+        nat_table = nat_table[~nat_table["iso3"].isin(excluded)].reset_index(drop=True)
+    wl_holes = args.boundaries_dir / "holes_whitelist.geojson"
+    holes = bn.disputed_holes(wl_holes) if wl_holes.exists() else None
     rounded = set()
     if nat_table is not None:
         rounded = {i for i, g_ in nat_table.groupby("iso3") if g_["coord_decimals"].iloc[0] and i in set(adm1["iso3"])}
@@ -829,7 +976,7 @@ def main() -> int:
     log("check 3: USA/Norway conforming residuals (re-measured from output)...")
     r3_usa = check_conform_residual(adm0, adm2, lakes_union, "USA", c.USA_NEIGHBOUR_ISO3)
     r3_nor = check_conform_residual(adm0, adm2, lakes_union, "NOR", c.NOR_NEIGHBOUR_ISO3)
-    r3_nat = check_national_conform(adm0, adm1, lakes_union, nat_table, args.rounded_country_tol_km2, log=log) if nat_table is not None \
+    r3_nat = check_national_conform(adm0, adm1, lakes_union, nat_table, args.rounded_country_tol_km2, log=log, holes=holes) if nat_table is not None \
         else {"passed": True, "countries": {}}
     r3 = {"passed": r3_usa["passed"] and r3_nor["passed"] and r3_nat["passed"], "USA": r3_usa, "NOR": r3_nor, "national": r3_nat}
     for k, v in r3_nat["countries"].items():
@@ -861,7 +1008,10 @@ def main() -> int:
     log(f"  passed={r8['passed']} max per country={r8['max_per_country']} {r8['per_country']}")
 
     log("check 9: reconciliation with the previous release...")
-    if args.prev_release == "v0.2.0":
+    if args.prev_release == "v0.3.0":
+        r9 = check_reconciliation_v040(Path(args.prev_hashes), out_dir, nat_table) if args.prev_hashes and Path(args.prev_hashes).exists() \
+            else {"passed": False, "problems": ["--prev-release v0.3.0 needs --prev-hashes (unit_hashes.csv of 0.3.0)"]}
+    elif args.prev_release == "v0.2.0":
         r9 = check_reconciliation_v030(Path(args.prev_hashes), out_dir) if args.prev_hashes and Path(args.prev_hashes).exists() \
             else {"passed": False, "problems": ["--prev-release v0.2.0 needs --prev-hashes (unit_hashes.csv of v0.2.0)"]}
     else:
@@ -886,9 +1036,16 @@ def main() -> int:
                   for t in r12["transfers"])
         + "".join(f"\n    point {p['point']}: ADM0 {p['adm0']}" for p in r12["acceptance_points"]))
 
-    log("check 13: national ADM1 (v0.3.0)...")
+    log("check 13: national ADM1...")
     r13 = check_national_adm1(out_dir, args.boundaries_dir, adm0, adm1, registry, manifest)
     log(f"  passed={r13['passed']} countries={r13.get('n_countries')} units={r13.get('n_units')}" + (f" -- {r13['problems'][:10]}" if r13.get("problems") else ""))
+
+    cov = {}
+    if nat_table is not None and wave040_isos(nat_table) & set(adm1["iso3"]):
+        log("coverage of the countries added in 0.4.0 (report only)...")
+        cov = coverage_report_v040(out_dir, adm0, adm1, lakes_union, nat_table, holes, log=log)
+        log(f"  {len(cov['warnings_over_1_pct'])} countries with more than 1 % of ADM0 in no unit; "
+            f"{len(cov['units_losing_over_10_pct_into_neighbours'])} unit(s) lose more than 10 % into neighbours")
 
     clip_losses = []
     bl_path = out_dir / "build_log.json"
@@ -916,6 +1073,7 @@ def main() -> int:
         "check_12_adm0_transfers": r12,
         "check_13_national_adm1": r13,
         "plan_adm1_clip_losses": clip_losses,
+        "coverage_v040_report_only": cov,
     }
     overall_passed = all([r1["passed"], r2["passed"], r3["passed"], r4["passed"], r5["passed"],
                            r7["passed"], r8["passed"], r9["passed"], r10["passed"], r11["passed"], r12["passed"], r13["passed"]])
@@ -941,7 +1099,7 @@ def main() -> int:
           f"| 11. CLDR codes and names | {r11['passed']} (exceptions: {', '.join(e['unit_id'] for e in r11['exceptions']) or 'none'}; "
           f"national codes: {', '.join(e['unit_id'] for e in r11.get('national_code_units', [])) or 'none'}) |",
           f"| 12. ADM0 transfers and acceptance points | {r12['passed']} ({len(r12['transfers'])} transfers) |",
-          f"| 13. national ADM1 (v0.3.0) | {r13['passed']} ({r13.get('n_countries', 0)} countries, {r13.get('n_units', 0)} units) |",
+          f"| 13. national ADM1 | {r13['passed']} ({r13.get('n_countries', 0)} countries, {r13.get('n_units', 0)} units) |",
           ""]
     (out_dir / "validation_report.md").write_text("\n".join(md), encoding="utf-8")
 

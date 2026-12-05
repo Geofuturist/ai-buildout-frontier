@@ -30,12 +30,17 @@ Exit code is non-zero if any required source is missing after the attempt above.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+import time
+import urllib.parse
+import urllib.robotparser
 import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnd_common as c  # noqa: E402
+import bnd_national as bn  # noqa: E402
 
 try:
     import requests
@@ -162,6 +167,12 @@ SOURCES = [
         expected_sha256="36e807ce72b15304dd993f132216f408351be1c4376edaa2fe9e9547e2efcac1",
     ),
     dict(
+        key="cldr_supplemental_data", filename="CLDR_release-48-2_supplementalData.xml",
+        url=CLDR_BASE + "common/supplemental/supplementalData.xml", publisher="Unicode, Inc.",
+        product="Unicode CLDR release-48-2: common/supplemental/supplementalData.xml", license="Unicode-3.0", required=True,
+        expected_sha256="cd2af39aef82fdbfba4d591c87548203350538ad2318486d104b3b38b8d62f1a",  # SPEC_BND v0.4.0 S2
+    ),
+    dict(
         key="geoboundaries_meta",
         filename="geoBoundariesOpen-meta.csv",
         url=c.GEOBOUNDARIES_META_URL,
@@ -182,6 +193,73 @@ def download(url: str, dest: Path, timeout: int = 60) -> None:
         tmp.replace(dest)
 
 
+# --------------------------------------------------------------------------
+# v0.4.0: OCHA COD-AB copies on HDX (national table rows with a hdx_license requirement)
+# --------------------------------------------------------------------------
+
+HDX_API = "https://data.humdata.org/api/3/action/package_show?id="
+UA = "AI-Buildout-Frontier boundary build (research; respects robots.txt)"
+_ROBOTS: dict = {}
+
+
+def robots_ok(url: str) -> bool:
+    parts = urllib.parse.urlsplit(url)
+    base = f"{parts.scheme}://{parts.netloc}"
+    if base not in _ROBOTS:
+        rp = urllib.robotparser.RobotFileParser()
+        r = requests.get(base + "/robots.txt", headers={"User-Agent": UA}, timeout=30)
+        if r.status_code in (401, 403) or r.status_code >= 500:
+            rp.parse(["User-agent: *", "Disallow: /"])
+        else:
+            rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+        _ROBOTS[base] = rp
+    return _ROBOTS[base].can_fetch(UA, url)
+
+
+def polite_download(url: str, dest: Path) -> None:
+    if not robots_ok(url):
+        raise RuntimeError(f"robots.txt does not allow scripts to fetch {url}; save it in the browser as {dest}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dest.with_name(dest.name + ".part")
+    with requests.get(url, headers={"User-Agent": UA}, stream=True, timeout=180) as r:
+        r.raise_for_status()
+        with open(tmp, "wb") as f:
+            for chunk in r.iter_content(chunk_size=1 << 20):
+                f.write(chunk)
+    tmp.replace(dest)
+    time.sleep(3)
+
+
+def fetch_hdx(input_root: Path, boundaries_dir: Path) -> list[str]:
+    """For every HDX country of 0.4.0: the package_show answer and the boundary archive named in the table, into <input root>\\<ISO3>.
+    Files that are already there are kept. -> list of problems."""
+    table = bn.load_table(boundaries_dir / bn.TABLE_NAME)
+    problems = []
+    for _, row in table[table["require"].str.contains("hdx_license:")].iterrows():
+        iso3, name = row["iso3"], row["url"].rstrip("/").rsplit("/", 1)[-1]
+        folder = bn._under_root(input_root, iso3)
+        meta = bn._under_root(folder, f"package_show_{name}.json")
+        fname = row["source"].split("!", 1)[0]
+        try:
+            if not meta.exists():
+                polite_download(HDX_API + name, meta)
+                print(f"[fetch] {iso3}: package_show saved")
+            if bn._under_root(folder, fname).exists():
+                print(f"[fetch] {iso3}: {fname} already present -- not downloaded again")
+                continue
+            doc = json.loads(meta.read_text(encoding="utf-8-sig"))
+            res = doc.get("result", doc).get("resources", [])
+            urls = [r["url"] for r in res if urllib.parse.unquote(r.get("url", "").split("?")[0].rsplit("/", 1)[-1]) == fname]
+            if len(urls) != 1:
+                raise RuntimeError(f"{len(urls)} resources named {fname} in {meta.name}")
+            print(f"[fetch] {iso3}: downloading {fname}")
+            polite_download(urls[0], folder / fname)
+        except Exception as e:  # noqa: BLE001
+            problems.append(f"{iso3}: {type(e).__name__}: {e}")
+            print(f"[fetch] {iso3}: PROBLEM {type(e).__name__}: {e}")
+    return problems
+
+
 def extract_if_zip(path: Path, sources_dir: Path, key: str) -> Path | None:
     if path.suffix.lower() != ".zip":
         return None
@@ -197,11 +275,16 @@ def extract_if_zip(path: Path, sources_dir: Path, key: str) -> Path | None:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--sources-dir", required=True, type=Path)
+    ap.add_argument("--input-root", type=Path, default=None,
+                    help="v0.4.0: folder of the national inputs; the HDX files of 0.4.0 that are missing there are downloaded")
+    ap.add_argument("--boundaries-dir", default=Path("boundaries"), type=Path)
     args = ap.parse_args()
 
     sources_dir: Path = args.sources_dir
     sources_dir.mkdir(parents=True, exist_ok=True)
 
+    old_path = sources_dir / "sources_manifest.json"
+    old = json.loads(old_path.read_text(encoding="utf-8")) if old_path.exists() else {}
     manifest: dict[str, dict] = {}
     missing_required: list[str] = []
 
@@ -240,6 +323,8 @@ def main() -> int:
 
         extracted_dir = extract_if_zip(dest, sources_dir, src["key"])
 
+        sha = c.sha256_file(dest)
+        prev = old.get(src["key"], {})  # a cached, unchanged file keeps the date it was retrieved
         manifest[src["key"]] = {
             "filename": src["filename"],
             # Resolved (absolute) paths -- the manifest must stay valid no matter what
@@ -250,15 +335,13 @@ def main() -> int:
             "publisher": src["publisher"],
             "product": src["product"],
             "license": src["license"],
-            "retrieved_at": c.now_iso(),
+            "retrieved_at": prev["retrieved_at"] if prev.get("sha256") == sha else c.now_iso(),
             "size_bytes": dest.stat().st_size,
-            "sha256": c.sha256_file(dest),
+            "sha256": sha,
         }
         print(f"[fetch] {src['key']}: OK, sha256={manifest[src['key']]['sha256'][:12]}...")
 
     manifest_path = sources_dir / "sources_manifest.json"
-    import json
-
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"[fetch] wrote {manifest_path}")
 
@@ -268,6 +351,14 @@ def main() -> int:
             print(f"  - {f}")
         print("Place the files above in the sources directory and re-run this script.")
         return 1
+
+    if args.input_root is not None:
+        problems = fetch_hdx(args.input_root, args.boundaries_dir)
+        if problems:
+            print("\n[fetch] HDX files missing:")
+            for x in problems:
+                print(f"  - {x}")
+            return 1
 
     print("\n[fetch] all required sources present. You can run build_boundaries.py now.")
     return 0
