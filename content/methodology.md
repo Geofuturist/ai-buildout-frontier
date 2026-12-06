@@ -618,6 +618,9 @@ abf-energync 0.1.1 under CC BY-NC 4.0.
   | Taiwan | 22: 6 special municipalities, 13 counties, 3 cities | — | Ministry of the Interior (NLSC), villages merged, OGDL 1.0 |
   | Thailand | 77: 76 provinces and Bangkok | — | via OCHA (HDX), CC BY 3.0 IGO |
   | Vietnam | 34 provinces and cities | — | via OCHA (HDX), CC BY 3.0 IGO |
+  | 39 countries | 612 units: the top level of ISO 3166-2 | — | World Bank Official Boundaries, CC BY 4.0; as is or merged; codes and names from Unicode CLDR |
+  | Pakistan | 6: 4 provinces, Islamabad Capital Territory and Jammu and Kashmir (Pakistan-administered) | — | World Bank Official Boundaries, with its layer of areas of non-determined legal status |
+  | 7 countries | 151 units: Namibia 14, DR Congo 26, Tanzania 31, Chad 23, Mauritania 15, Mali 20, Libya 22 | — | national sources via OCHA (HDX), CC BY 3.0 IGO |
 
 - **The first level of the 104 countries** is the top level of ISO 3166-2, the international
   standard for subdivision codes, as recorded in Unicode CLDR release-48-2. Natural Earth units are
@@ -650,6 +653,23 @@ abf-energync 0.1.1 under CC BY-NC 4.0.
   Philippines: the Negros Island Region is Negros Occidental with Bacolod City, Negros Oriental and
   Siquijor (Republic Act No. 12000, Sec. 3); Sulu is assigned to Zamboanga Peninsula under Executive
   Order No. 91 of July 30, 2025.
+- **World Bank boundaries.** For 39 countries and Pakistan, the first level comes from World Bank
+  Official Boundaries (CC BY 4.0). The World Bank compiles them from the UN's Second Administrative
+  Level Boundaries (SALB), the Humanitarian Data Exchange and national sources and does not publish
+  the source of each unit's geometry. Each unit is tied to a code of ISO 3166-2 in Unicode CLDR
+  through a table the project reviewed; where the World Bank divides a country more finely than that
+  first level, its units are merged, for example the districts of Vojvodina in Serbia. The countries
+  were chosen where the World Bank's units match the first level of CLDR or of a more recent legal
+  act.
+- **Pakistan.** The World Bank's units of Pakistan do not include Azad Jammu and Kashmir and
+  Gilgit-Baltistan. The project adds as a sixth unit the area that the World Bank's layer of areas
+  of non-determined legal status assigns to Pakistan, named Jammu and Kashmir
+  (Pakistan-administered), with no ISO 3166-2 code. This follows the World Bank's treatment and
+  takes no position on the status of the area.
+- **Islands and lakes.** World Bank and OCHA units are not stretched to the frame's coastline: small
+  islands, coastal strips and lakes that the frame draws outside them belong to the country but to
+  no first-level unit. In small island states this is a large share of the area; where it exceeds 1%
+  of a country, the pieces are listed in coverage_v040.csv.
 - **Indonesia.** The provinces are merged from BIG's regencies and cities. The map service of the
   source generalized each regency separately, so neighbors did not share one line; overlaps between
   provinces were removed, and narrow gaps remain, listed in the known limitations. Coordinates are
@@ -660,10 +680,12 @@ abf-energync 0.1.1 under CC BY-NC 4.0.
   are shown as each national file draws them; the project takes no position on sovereignty.
 - **What may be out of date.** For the 104 countries added in version 0.2.0, ADM1 follows the top
   level of ISO 3166-2 as recorded in Unicode CLDR release-48-2; reforms after that release may not
-  be reflected. National first levels are as of the dates of their files. Algeria, Burkina Faso,
-  Mali and Burundi reorganized their first level, and no open boundaries of the new division were
-  found: they show national borders only, like the other 115 countries and territories without a
-  checked first level. An outdated division on a site about checkable data would be worse than none.
+  be reflected. National first levels and the copies of the World Bank and OCHA are as of the dates
+  of their files. Algeria and Burkina Faso reorganized their first level, and no open boundaries of
+  the new division were found; the World Bank's boundaries of the new first level of Burundi and
+  Ethiopia are not yet checked against an official document. They show national borders only, like
+  the other countries and territories without a checked first level. An outdated division on a site
+  about checkable data would be worse than none.
 - **Fitting national data to the frame.** National boundaries are fitted to the frame along land
   borders with neighbors only, within about 11 km of the border. The coastline stays national.
 - **Two geometries.** Calculations use the official boundaries at full resolution: for the United
@@ -687,6 +709,10 @@ abf-energync 0.1.1 under CC BY-NC 4.0.
   (`PHL-1-18` is the Negros Island Region, `TWN-1-64000` is Kaohsiung), or the ISO 3166-2 code for
   Luxembourg and Ireland. A unit assembled by the project carries a code made of the source codes it
   joins: `KOR-1-X2436`.
+  For World Bank units, the code ends with the ISO 3166-2 suffix (`KAZ-1-43` is Kyzylorda Region).
+  For the countries from OCHA's copies, it ends with OCHA's P-code, which need not follow ISO
+  numbering (`TZA-1-01` is Dodoma, ISO TZ-03). Jammu and Kashmir (Pakistan-administered) is
+  `PAK-1-XJK`.
 - **Checks run at every build.** No overlaps between units. No gaps except a reviewed list of seas,
   disputed areas and slivers. No land outside every country: the country layer is compared with the
   land of the Natural Earth admin-1 file, and an uncovered area of 100 km² or more stops the build.
@@ -697,13 +723,19 @@ abf-energync 0.1.1 under CC BY-NC 4.0.
   Indonesia, whose coordinates are rounded, the limit is 1 km² per pair and 5 km² for the country.
   Two overlaps between islands claimed by more than one state are listed with the reason and
   allowed. All units of the previous version are compared with it by hash.
+  Along long shared borders, the two lines may carry vertices at different spacing; measured as they
+  are, they show slivers of false overlap. Before measuring an overlap that fails the limit, the
+  build therefore adds vertices to both lines every 0.001 degrees and measures again; in this
+  release one pair passed only after that (Kazakhstan and Russia, 0.056 km² before, 0.00005 km²
+  after), while a test with a real overlap of 0.121 km² still fails.
 - **License.** CC BY 4.0 for the boundary set. Each unit carries its own source and license: Natural
   Earth (public domain), the U.S. Census Bureau (public domain), Kartverket, Stats NZ, Tailte
-  Éireann and the State Land Service of Latvia (CC BY 4.0), Luxembourg (CC0), Peru (ODC-By), Taiwan
-  (Open Government Data License 1.0), OCHA's copies (CC BY 3.0 IGO), and the terms of DANE,
-  DATA.GOV.HK and data.go.kr; the boundaries of Indonesia are published by BIG without license terms
-  and are included on the basis of Indonesian copyright law. Codes and English names of the first
-  level come from Unicode CLDR (© Unicode, Inc., Unicode License v3).
+  Éireann and the State Land Service of Latvia (CC BY 4.0), World Bank Official Boundaries (CC BY
+  4.0), Luxembourg (CC0), Peru (ODC-By), Taiwan (Open Government Data License 1.0), OCHA's copies
+  (CC BY 3.0 IGO), and the terms of DANE, DATA.GOV.HK and data.go.kr; the boundaries of Indonesia
+  are published by BIG without license terms and are included on the basis of Indonesian copyright
+  law. Codes and English names of the first level come from Unicode CLDR (© Unicode, Inc., Unicode
+  License v3).
 
 ## Counties, county-equivalents and cities
 
@@ -807,12 +839,13 @@ publication checks them by checksum. Corrections come as a new version.
   could not identify are missed, and the points are at commune precision.
 - **World data centers** are placed at towns, not at sites; 22.3% of Atlas records have no place below the country, and a town taken from the record name is the same town as the address gives in about 87% of tested cases. The county counts follow the county each Atlas record names; 124 U.S. records name none we can identify, and 17 units are shown as not covered.
 - **World power plants:** GEM's thresholds leave out small plants; GEM's trackers have different dates; about half of the plant points in abf-energy are approximate, and the map does not set them apart; solar capacities mix AC and DC values; data-center flags are GEM's and unchecked; U.S. figures are not reconciled with EIA-860.
-- **Boundaries** outside the United States, Norway and 15 countries with national sources are
-  generalized at 1:10 million; first levels of 104 countries follow CLDR release-48-2, which may
-  miss later reforms. 119 countries and territories have national borders only. National files keep
-  their own coastlines and the islands they claim. In Indonesia, narrow gaps remain between
-  provinces. Crimea and Sevastopol are shown under Russia, the state in control, by a stated rule;
-  Ukraine's claim is in the layer contested_areas.
+- **Boundaries** outside the United States, Norway and 62 countries with national sources or World
+  Bank and OCHA compilations are generalized at 1:10 million; first levels of 104 countries follow
+  CLDR release-48-2, which may miss later reforms. 72 countries and territories have national
+  borders only. National files keep their own coastlines and the islands they claim; World Bank and
+  OCHA units leave small islands and lakes outside, most visibly in small island states. In
+  Indonesia, narrow gaps remain between provinces. Crimea and Sevastopol are shown under Russia, the
+  state in control, by a stated rule; Ukraine's claim is in the layer contested_areas.
 
 ## What we do not publish
 

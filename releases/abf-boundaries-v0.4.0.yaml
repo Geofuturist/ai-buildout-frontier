@@ -1,0 +1,160 @@
+# Release of the boundaries dataset, version 0.4.0: the finished output of CODE-BND (05-06 December 2026), copied under the names of SPEC section 4.2.
+# Before the final build V sets `doi` (the DOI reserved as a "New version" of the abf-boundaries record, 10.5281/zenodo.24403851 is 0.3.0) and `published_at`:
+#   python scripts\publish\set_release_doi.py releases\abf-boundaries-v0.4.0.yaml 10.5281/zenodo.NNNNNNN 2026-MM-DD
+# The four SHA-256 values marked FILL are taken from release_sha256.txt of the CODE-BND output by
+#   python scripts\publish\fill_sha_bnd_v040.py releases\abf-boundaries-v0.4.0.yaml
+dataset: abf-boundaries
+version: 0.4.0
+tag: abf-boundaries-v0.4.0
+doi: null
+published_at: null
+built_at: null
+boundary_release: null
+boundaries:
+  dir: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0'
+  registry: 'boundaries\boundary_registry.csv'
+layers:
+  - 'layers\abf_boundaries.yaml'
+# Mapping: file of the CODE-BND output (without extension) -> name in the release.
+file_map:
+  display/adm0: adm0
+  display/adm1: adm1
+  display/adm2: adm2
+  display/adm0_disputed_unassigned: disputed_unassigned
+  display/contested_areas: contested_areas
+  analysis/USA_adm1_cb2023_500k: analysis_usa_adm1
+  analysis/USA_adm2_cb2023_500k: analysis_usa_adm2
+  analysis/NOR_adm1_inndelingsbase_20260101: analysis_nor_adm1
+  analysis/NOR_adm2_inndelingsbase_20260101: analysis_nor_adm2
+  analysis/COL_adm1_dane_mgn2018_2018: analysis_col_adm1
+  analysis/EST_adm1_maaamet_maakond_20261104: analysis_est_adm1
+  analysis/HKG_adm1_had_districts_20261115: analysis_hkg_adm1
+  analysis/IDN_adm1_big_provinsi_20240905: analysis_idn_adm1
+  analysis/IRL_adm1_tailte_counties_2024_2024: analysis_irl_adm1
+  analysis/KOR_adm1_sgis_sido_2025q2_20250630: analysis_kor_adm1
+  analysis/LUX_adm1_limadmin_20261005: analysis_lux_adm1
+  analysis/LVA_adm1_vzd_aw_20261007: analysis_lva_adm1
+  analysis/MEX_adm1_inegi_via_hdx_20210618: analysis_mex_adm1
+  analysis/NZL_adm1_statsnz_2025_2025: analysis_nzl_adm1
+  analysis/PER_adm1_ign_departamentos_20261109: analysis_per_adm1
+  analysis/PHL_adm1_psa_via_hdx_admin2_20250213: analysis_phl_adm1
+  analysis/THA_adm1_dopa_via_hdx_20220122: analysis_tha_adm1
+  analysis/TWN_adm1_nlsc_village_dissolved_20260817: analysis_twn_adm1
+  analysis/VNM_adm1_gso_via_hdx_20250925: analysis_vnm_adm1
+  # 0.4.0: first-level units from the World Bank (39 countries and Pakistan) and from OCHA copies (7 countries)
+  analysis/AFG_adm1_wb_20261021: analysis_afg_adm1
+  analysis/BGD_adm1_wb_20261021: analysis_bgd_adm1
+  analysis/BHS_adm1_wb_20261021: analysis_bhs_adm1
+  analysis/BIH_adm1_wb_20261021: analysis_bih_adm1
+  analysis/CIV_adm1_wb_20261021: analysis_civ_adm1
+  analysis/CUB_adm1_wb_20261021: analysis_cub_adm1
+  analysis/CYP_adm1_wb_20261021: analysis_cyp_adm1
+  analysis/GHA_adm1_wb_20261021: analysis_gha_adm1
+  analysis/GNQ_adm1_wb_20261021: analysis_gnq_adm1
+  analysis/HRV_adm1_wb_20261021: analysis_hrv_adm1
+  analysis/IRN_adm1_wb_20261021: analysis_irn_adm1
+  analysis/IRQ_adm1_wb_20261021: analysis_irq_adm1
+  analysis/ISL_adm1_wb_20261021: analysis_isl_adm1
+  analysis/KAZ_adm1_wb_20261021: analysis_kaz_adm1
+  analysis/KEN_adm1_wb_20261021: analysis_ken_adm1
+  analysis/KHM_adm1_wb_20261021: analysis_khm_adm1
+  analysis/KIR_adm1_wb_20261021: analysis_kir_adm1
+  analysis/KNA_adm1_wb_20261021: analysis_kna_adm1
+  analysis/LAO_adm1_wb_20261021: analysis_lao_adm1
+  analysis/LBN_adm1_wb_20261021: analysis_lbn_adm1
+  analysis/LBR_adm1_wb_20261021: analysis_lbr_adm1
+  analysis/LCA_adm1_wb_20261021: analysis_lca_adm1
+  analysis/MAR_adm1_wb_20261021: analysis_mar_adm1
+  analysis/MDA_adm1_wb_20261021: analysis_mda_adm1
+  analysis/MMR_adm1_wb_20261021: analysis_mmr_adm1
+  analysis/MOZ_adm1_wb_20261021: analysis_moz_adm1
+  analysis/NPL_adm1_wb_20261021: analysis_npl_adm1
+  analysis/OMN_adm1_wb_20261021: analysis_omn_adm1
+  analysis/PNG_adm1_wb_20261021: analysis_png_adm1
+  analysis/SDN_adm1_wb_20261021: analysis_sdn_adm1
+  analysis/SLB_adm1_wb_20261021: analysis_slb_adm1
+  analysis/SLE_adm1_wb_20261021: analysis_sle_adm1
+  analysis/SOM_adm1_wb_20261021: analysis_som_adm1
+  analysis/SRB_adm1_wb_20261021: analysis_srb_adm1
+  analysis/SYR_adm1_wb_20261021: analysis_syr_adm1
+  analysis/TJK_adm1_wb_20261021: analysis_tjk_adm1
+  analysis/TUN_adm1_wb_20261021: analysis_tun_adm1
+  analysis/TUV_adm1_wb_20261021: analysis_tuv_adm1
+  analysis/YEM_adm1_wb_20261021: analysis_yem_adm1
+  analysis/PAK_adm1_wb_20261021: analysis_pak_adm1
+  analysis/COD_adm1_hdx_20261126: analysis_cod_adm1
+  analysis/LBY_adm1_hdx_20180507: analysis_lby_adm1
+  analysis/MLI_adm1_hdx_20250904: analysis_mli_adm1
+  analysis/MRT_adm1_hdx_20240327: analysis_mrt_adm1
+  analysis/NAM_adm1_hdx_20200109: analysis_nam_adm1
+  analysis/TCD_adm1_hdx_20250212: analysis_tcd_adm1
+  analysis/TZA_adm1_hdx_20181019: analysis_tza_adm1
+  # reference tables of 0.4.0 in the CODE-BND output (listed in reference_files below)
+# The build stops if the counts of the files differ (SPEC_BND section 6 item 1).
+expected_counts: {adm0: 242, adm1: 2861, adm2: 3602}
+# Shares of verification, computed from the registry of the release (SPEC_BND section 3 item 3c).
+# Countries counted: verified ADM1 countries outside exclude_iso3: the countries of 0.1.0 (USA, FRA, GBR, NOR), the 15
+# countries of 0.3.0 and the 47 countries of 0.4.0, which were each checked against an official list, a legal act or a code
+# table, not sampled (ARCH8, SPEC_BND r8 section 11 item 6). The sample of 0.2.0 is unchanged.
+# Expected: 104 countries, 27 with a verdict, 431 units. A difference is a warning in dev and a stop in final.
+verification_from_registry:
+  exclude_iso3: [USA, FRA, GBR, NOR, COL, EST, HKG, IDN, IRL, LVA, LUX, MEX, NZL, PER, PHL, KOR, TWN, THA, VNM, AFG, BGD, BHS, BIH, CIV, COD, CUB, CYP, GHA, GNQ, HRV, IRN, IRQ, ISL, KAZ, KEN, KHM, KIR, KNA, LAO, LBN, LBR, LBY, LCA, MAR, MDA, MLI, MMR, MOZ, MRT, NAM, NPL, OMN, PAK, PNG, SDN, SLB, SLE, SOM, SRB, SYR, TCD, TJK, TUN, TUV, TZA, YEM]
+  expected_countries: 104
+  expected_verdicts: {confirmed: 22, disputed: 3, refer_arch: 2}
+  expected_units: 431
+# The numbers of known_gaps item 11 (types of first-level units): counted from the registry, a stop in final if they differ.
+# Counted for the 166 countries outside USA, FRA, GBR and NOR (the national, World Bank and OCHA countries included):
+# "/" in unit_type_local or unit_type_en = a list of types.
+registry_unit_types:
+  exclude_iso3: [USA, FRA, GBR, NOR]
+  multi_type: 54
+  empty: 21
+# Rows of the registry that were in version 0.3.0 stay identical to it: reference = the registry published with v0.3.0
+# (data\abf-boundaries\v0.3.0\boundary_registry.csv). The 47 new rows are new, no row is changed on purpose.
+registry_frozen_rows:
+  reference: 'releases\reference\boundary_registry_abf-boundaries-v0.3.0.csv'
+  changed_rows: []
+# The CODE-BND layer contested_areas has six columns; the other five (frame_unit_ids, sources, check) come from
+# contested_areas.csv by area_id (the site card needs the source links, SPEC_WEB section 11). To publish six columns only,
+# remove this line and the five names from published_columns.contested_areas.
+contested_areas_columns_from_reference: true
+# Reference files: the first ten live in the repository, the next ones in the CODE-BND output (with the SHA-256 of the
+# handoff of 6 December, section 10: the build stops if a file changed), the last one is the CLDR notice found by its SHA-256
+# among the downloaded CLDR files. The names national_adm1_*_v040 replace the _v030 ones.
+reference_files:
+  registry: 'boundaries\boundary_registry.csv'
+  adm0_overrides: 'boundaries\adm0_overrides.csv'
+  adm0_patches: 'boundaries\adm0_patches.csv'
+  name_overrides: 'boundaries\name_overrides.csv'
+  contested_areas: 'boundaries\contested_areas.csv'
+  adm1_plan: 'boundaries\adm1_plan.csv'
+  adm1_leftovers: 'boundaries\adm1_leftovers.csv'
+  code_overrides: 'boundaries\code_overrides.csv'
+  holes_whitelist: 'boundaries\holes_whitelist.geojson'
+  overlap_whitelist: 'boundaries\overlap_whitelist.csv'
+  validation_report:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\validation_report.json'
+    sha256: c320a306ba707f4fd4d14aa49122a6c9808caffae9b8ebecd6dd02c8bca7f06e
+  unit_hashes:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\unit_hashes.csv'
+    sha256: 97f38373b90ee79ec360f46dc8389bb9687126426918caac6c1f0c0cebc31e18
+  national_adm1_units:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\national_adm1_units_v040.csv'
+    sha256: 6c04f322ce11d53b0ce90a644c80f2d660a29ba56368f872a56e48a08fd333cc
+  national_adm1_report:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\national_adm1_report_v040.json'
+    sha256: 547faa47c780e4378df236aa9389ed839a7c481446a76b0e48b6b477feef04c1
+  diag_outside_adm0:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\diag_outside_adm0_v030.json'
+    sha256: 4f6d898089fe5d42bc7d0878de13a89b3c0c071024025faf83162bbdeddb64cf
+  coverage:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\coverage_v040.csv'
+    sha256: f1745ed02d2743038a4b47c2e104f28d3a1adaadfe1db41e31f16892b840c0a9
+  neighbour_losses:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\neighbour_losses_v040.csv'
+    sha256: 27369ab8bfe7a08c75c95a521714918fcdb7443e6c21dc0552fcc0e4a7096019
+  license_unicode:
+    find: 'D:\GISData\Boundaries\sources'
+    name: '*LICENSE*'
+    sha256: b49d0e9f8ead51ca8b7df6fec89cc3ae6809198b4b9d43c74216da0118f23f5b
+    publish_as: LICENSE_Unicode-3.0.txt
