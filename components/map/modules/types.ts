@@ -16,6 +16,8 @@ export interface ModuleCtx {
   layerFilters: LayerFilters;
   /** id of the first label layer of the basemap: our layers go under it */
   before: string;
+  /** where the fills of a module go (the basemap's water layer); a module without fills keeps `before` */
+  beforeFill?: string;
 }
 
 /** One drawing module per geometry type (SPEC_WEB 0.3). Chosen by tiles.geometry_type. */
