@@ -3,23 +3,25 @@ layer_id: abf_boundaries
 title: "Administrative boundaries · ADM0, ADM1, ADM2"
 title_ru: "Административные границы · ADM0, ADM1, ADM2"
 description: >-
-  Administrative units of the world: countries (ADM0) everywhere, first-level units (ADM1) for 123
+  Administrative units of the world: countries (ADM0) everywhere, first-level units (ADM1) for 170
   countries and second-level units (ADM2) for the United States, France and Norway, in the countries
   whose entry in the boundary registry has been verified. Every unit has a code unit_id: ISO3 for
   countries, ISO3-level-national code below them (for example USA-2-51059, POL-1-24 or PHL-1-18).
-  Units carry the geometry used on the map; for the United States, Norway and the 15 countries with
-  national first-level boundaries, the national geometry used for calculations is published in
-  separate analysis files. Boundaries follow the U.S. government's point of view, with one
-  rule-based exception, and do not express a position of the project. The exception: where sources
-  show that another recognized state controls whole units of the frame and has made them part of its
-  own administrative division, the frame shows the state in control. In this release this applies to
-  Crimea and Sevastopol, shown under Russia. The contested_areas layer lists areas of disputed
-  control: the state in control, the state that claims the area, the date from which control is
-  counted, and the sources for both. Areas that the U.S. point of view assigns to no country are a
-  separate layer. Changes from 0.2.0: first-level units from national sources for 15 countries (425
-  units): Colombia, Estonia, Hong Kong, Indonesia, Ireland, Latvia, Luxembourg, Mexico, New Zealand,
-  Peru, the Philippines, South Korea, Taiwan, Thailand and Vietnam; Svalbard added to the analysis
-  file of Norway; all units of version 0.2.0 unchanged.
+  Units carry the geometry used on the map; for the United States, Norway and the 62 countries whose
+  first level comes from national sources, the World Bank or OCHA, the geometry used for
+  calculations is published in separate analysis files. Boundaries follow the U.S. government's
+  point of view, with one rule-based exception, and do not express a position of the project. The
+  exception: where sources show that another recognized state controls whole units of the frame and
+  has made them part of its own administrative division, the frame shows the state in control. In
+  this release this applies to Crimea and Sevastopol, shown under Russia. The contested_areas layer
+  lists areas of disputed control: the state in control, the state that claims the area, the date
+  from which control is counted, and the sources for both. Areas that the U.S. point of view assigns
+  to no country are a separate layer. Changes from 0.3.0: first-level units for 47 more countries
+  (769 units): 39 countries and five units of Pakistan from World Bank Official Boundaries; seven
+  countries from OCHA's copies on the Humanitarian Data Exchange (Namibia, the Democratic Republic
+  of the Congo, Tanzania, Chad, Mauritania, Mali and Libya); and a sixth unit of Pakistan from the
+  World Bank's layer of areas of non-determined legal status. All units of version 0.3.0 are
+  unchanged.
 license: {id: CC-BY-4.0, name: Creative Commons Attribution 4.0 International, url: "https://creativecommons.org/licenses/by/4.0/", family: attribution, attribution_text: ""}
 published_columns:
   adm0: [unit_id, iso3, level, parent_id, name, unit_type_local, unit_type_en, method, source, source_vintage, license, boundary_vintage, src_ref, adm0_status, ne_type]
@@ -32,9 +34,9 @@ fields:
   - {name: iso3, type: string, nullable: false, description: "ISO 3166-1 alpha-3 code of the country."}
   - {name: level, type: string, nullable: false, description: "Administrative level of the unit: ADM0 (country), ADM1 or ADM2."}
   - {name: parent_id, type: string, nullable: true, null_meaning: "The unit is a country and has no parent.", description: "unit_id of the unit one level up."}
-  - {name: name, type: string, nullable: false, description: "Name of the unit. For first-level units added in versions 0.2.0 and 0.3.0, the English name of the code in Unicode CLDR where CLDR has one and it is not outdated or truncated; otherwise the name given by the national source. The choice for each unit of version 0.3.0, with the reason for every departure from CLDR, is in national_adm1_units_v030.csv. In France, the name in the official geographic code of INSEE; elsewhere, as given by the source. For a contested area, its English name."}
-  - {name: unit_type_local, type: string, nullable: true, null_meaning: "No type is given: the source gives none, or the types of this country are not filled in this release.", description: "Type of the unit in the national language. For the United States, France, the United Kingdom and Norway, the type of the unit itself, for example county or commune. For first-level units added in versions 0.2.0 and 0.3.0, the types of first-level units in the country, from the boundary registry: one value if the country has one type, otherwise all types separated by \"/\"; \"|\" separates alternative names of one type."}
-  - {name: unit_type_en, type: string, nullable: true, null_meaning: "No type is given: the source gives none, or the types of this country are not filled in this release.", description: "Type of the unit in English. For the United States, France, the United Kingdom and Norway, the type of the unit itself. For first-level units added in versions 0.2.0 and 0.3.0, the types of first-level units in the country, from the boundary registry: one value if the country has one type, otherwise all types separated by \"/\"; \"|\" separates alternative names of one type."}
+  - {name: name, type: string, nullable: false, description: "Name of the unit. For first-level units added in versions 0.2.0 to 0.4.0, the English name of the code in Unicode CLDR where CLDR has one and it is not outdated, truncated or not in English; otherwise the name given by the source. The choice for each unit from a national source, the World Bank or OCHA, with the reason for every departure from CLDR, is in national_adm1_units_v040.csv. In France, the name in the official geographic code of INSEE; elsewhere, as given by the source. For a contested area, its English name."}
+  - {name: unit_type_local, type: string, nullable: true, null_meaning: "No type is given: the source gives none, or the types of this country are not filled in this release.", description: "Type of the unit in the national language. For the United States, France, the United Kingdom and Norway, the type of the unit itself, for example county or commune. For first-level units added in versions 0.2.0 to 0.4.0, the types of first-level units in the country, from the boundary registry: one value if the country has one type, otherwise all types separated by \"/\"; \"|\" separates alternative names of one type."}
+  - {name: unit_type_en, type: string, nullable: true, null_meaning: "No type is given: the source gives none, or the types of this country are not filled in this release.", description: "Type of the unit in English. For the United States, France, the United Kingdom and Norway, the type of the unit itself. For first-level units added in versions 0.2.0 to 0.4.0, the types of first-level units in the country, from the boundary registry: one value if the country has one type, otherwise all types separated by \"/\"; \"|\" separates alternative names of one type."}
   - {name: method, type: string, nullable: true, null_meaning: "Not applicable to the unit.", description: "How the unit was made: taken as it is from the source, dissolved from smaller units, or conformed to a national list."}
   - {name: source, type: string, nullable: false, description: "Publisher or product the unit comes from."}
   - {name: source_vintage, type: string, nullable: true, null_meaning: "The source gives no edition.", description: "Edition or date of the source."}
@@ -128,7 +130,7 @@ sources:
     product: "Unicode CLDR: subdivision codes and English subdivision names"
     url: "https://github.com/unicode-org/cldr/tree/release-48-2"
     edition: "release-48-2"
-    retrieved_at: bnd_meta   # the build takes the download date from the boundaries meta.json
+    retrieved_at: "2026-12-05"   # CLDR files fetched on 2026-10-17 (four) and 2026-12-05 (supplementalData.xml): the latest day
     current_through: null
     bnd_match: ["CLDR"]
     license:
@@ -474,9 +476,185 @@ sources:
       checked_by: "agent:RES7"
       evidence_url: "https://data.humdata.org/dataset/cod-ab-vnm"
     publication_mode: open_licence
+  - source_id: wb_official_boundaries
+    role: geometry
+    publisher: "World Bank"
+    product: "World Bank Official Boundaries: Admin 1; Non-Determined Legal Status Areas (NDLSA)"
+    url: "https://datacatalog.worldbank.org/search/dataset/0038272"
+    edition: "version 3, 2026-10-21 (june26 updates)"
+    retrieved_at: "2026-12-02"
+    current_through: null
+    bnd_match: ["World Bank Official Boundaries"]
+    license:
+      id: CC-BY-4.0
+      name: "Creative Commons Attribution 4.0 International"
+      url: "https://creativecommons.org/licenses/by/4.0/"
+      family: attribution
+      attribution_text: "World Bank Official Boundaries (CC BY 4.0)"
+    rights_basis:
+      type: license
+      text: "The dataset page of World Bank Official Boundaries states the license CC BY 4.0. Compiled by the World Bank from SALB, UN HDX and national sources; the World Bank does not publish the source of each unit's geometry."
+      checked_at: "2026-12-02"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://datacatalog.worldbank.org/search/dataset/0038272"
+    publication_mode: open_licence
+  - source_id: nam_nsa_via_hdx
+    role: geometry
+    publisher: "Namibia Statistics Agency (NSA)"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: nam_admin1)"
+    url: "https://data.humdata.org/dataset/cod-ab-nam"
+    edition: "2020-01-09"
+    retrieved_at: "2026-12-04"
+    current_through: null
+    bnd_match: ["nam_admin1"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: Namibia Statistics Agency (NSA)"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-04"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-nam"
+    publication_mode: open_licence
+  - source_id: cod_grid3_via_hdx
+    role: geometry
+    publisher: "GRID3 (CIESIN, Columbia University) and Ministère de la Santé Publique, Hygiène et Prévention, DRC"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: cod_admin1)"
+    url: "https://data.humdata.org/dataset/cod-ab-cod"
+    edition: "2026-11-26"
+    retrieved_at: "2026-12-04"
+    current_through: null
+    bnd_match: ["cod_admin1"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: GRID3 (CIESIN, Columbia University) and Ministère de la Santé Publique, Hygiène et Prévention, DRC; modified with WHO"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-04"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-cod"
+    publication_mode: open_licence
+  - source_id: tza_nbs_via_hdx
+    role: geometry
+    publisher: "Tanzania National Bureau of Statistics / UN OCHA ROSA"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: tza_admbnda_adm1_20181019)"
+    url: "https://data.humdata.org/dataset/cod-ab-tza"
+    edition: "2018-10-19"
+    retrieved_at: "2026-12-05"
+    current_through: null
+    bnd_match: ["tza_admbnda_adm1"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: Tanzania National Bureau of Statistics / UN OCHA ROSA"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-05"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-tza"
+    publication_mode: open_licence
+  - source_id: tcd_inseed_via_hdx
+    role: geometry
+    publisher: "Institut National de la Statistique, des Etudes Economiques et Démographiques du Tchad"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: tcd_admin1)"
+    url: "https://data.humdata.org/dataset/cod-ab-tcd"
+    edition: "2025-02-12"
+    retrieved_at: "2026-12-04"
+    current_through: null
+    bnd_match: ["tcd_admin1"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: Institut National de la Statistique, des Etudes Economiques et Démographiques du Tchad"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-04"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-tcd"
+    publication_mode: open_licence
+  - source_id: mrt_ansade_via_hdx
+    role: geometry
+    publisher: "Agence Nationale de la Statistique, de l'Analyse Démographique et Economique (ANSADE)"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: mrt_admin1)"
+    url: "https://data.humdata.org/dataset/cod-ab-mrt"
+    edition: "2024-03-27"
+    retrieved_at: "2026-12-04"
+    current_through: null
+    bnd_match: ["mrt_admin1"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: Agence Nationale de la Statistique, de l'Analyse Démographique et Economique (ANSADE)"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-04"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-mrt"
+    publication_mode: open_licence
+  - source_id: mli_igm_via_hdx
+    role: geometry
+    publisher: "Mali Institut Géographique (IGM)"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: mli_admin1)"
+    url: "https://data.humdata.org/dataset/cod-ab-mli"
+    edition: "2025-09-04"
+    retrieved_at: "2026-12-04"
+    current_through: null
+    bnd_match: ["mli_admin1"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: Mali Institut Géographique (IGM)"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-04"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-mli"
+    publication_mode: open_licence
+  - source_id: lby_unosat_via_hdx
+    role: geometry
+    publisher: "UNITAR-UNOSAT, Libyan Bureau of Statistics, WFP, Global Logistics Cluster and International Organisation for Migration (IOM)"
+    product: "Subnational administrative boundaries (via OCHA, HDX COD-AB: lby_admin2)"
+    url: "https://data.humdata.org/dataset/cod-ab-lby"
+    edition: "2018-05-07"
+    retrieved_at: "2026-12-04"
+    current_through: null
+    bnd_match: ["lby_admin2"]
+    license:
+      id: CC-BY-3.0-IGO
+      name: "Creative Commons Attribution 3.0 IGO"
+      url: "https://creativecommons.org/licenses/by/3.0/igo/"
+      family: attribution
+      attribution_text: "via OCHA (HDX, COD-AB); source: UNITAR-UNOSAT, Libyan Bureau of Statistics, WFP, Global Logistics Cluster and International Organisation for Migration (IOM)"
+    rights_basis:
+      type: license
+      text: "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file."
+      checked_at: "2026-12-04"
+      checked_by: "script:check_bnd_phrases_v040.py"
+      evidence_url: "https://data.humdata.org/dataset/cod-ab-lby"
+    publication_mode: open_licence
 freshness: {source_cadence: irregular, next_check: "2027-03-31"}
 coverage:
-  geography: "World (ADM0); ADM1 for 123 countries and ADM2 for the United States, France and Norway, the countries with a verified entry in the boundary registry"
+  geography: "World (ADM0); ADM1 for 170 countries and ADM2 for the United States, France and Norway, the countries with a verified entry in the boundary registry"
   known_gaps:
     - >-
       Ten areas, about 487 km² together, belong to a country but to none of its first-level units,
@@ -495,22 +673,27 @@ coverage:
       For the 104 countries added in version 0.2.0, ADM1 follows the top level of ISO 3166-2 as
       recorded in Unicode CLDR release-48-2; reforms after that release may not be reflected.
       Algeria (69 wilayas, Law No. 26-06 of 2026), Burkina Faso (17 regions, decided by the Council
-      of Ministers on July 2, 2025), Mali (19 regions and the District of Bamako, Law No. 2023-006)
-      and Burundi (5 provinces, Organic Law No. 1/05 of March 16, 2023) have reorganized their first
-      level; no open boundaries of the new division were found, so these countries have ADM0 only.
+      of Ministers on July 2, 2025) have reorganized their first level, and no open boundaries of
+      the new division were found. Burundi (5 provinces, Organic Law No. 1/05 of March 16, 2023) and
+      Ethiopia (regions created since 2020) have open boundaries of their new division in World Bank
+      Official Boundaries, which have not yet been checked against an official document. These four
+      countries have ADM0 only. Mali, listed here in version 0.3.0, now has its new first level (see
+      below).
     - >-
       First-level units built from Natural Earth are cut to the outline of their country. Where
       Natural Earth draws a first-level unit beyond that outline, the part outside is left out; the
       largest is 2,268 km² of Ladakh (IND-1-LA) inside the outline of China in the U.S. point of
       view. All such losses are listed in validation_report.json.
     - >-
-      ADM1 units exist only for countries whose registry entry has been verified (123 in this
-      release); ADM2 units exist for the United States, France and Norway. The other 119 countries
+      ADM1 units exist only for countries whose registry entry has been verified (170 in this
+      release); ADM2 units exist for the United States, France and Norway. The other 72 countries
       and territories have ADM0 only.
     - >-
-      First-level units outside the United States, Norway and the 15 countries added in version
-      0.3.0, and the departments of France, are built from Natural Earth 1:10m units. They are
-      generalized and are not the official national boundaries.
+      First-level units outside the United States, Norway and the 62 countries whose first level
+      comes from national sources, the World Bank or OCHA, and the departments of France, are built
+      from Natural Earth 1:10m units. They are generalized and are not the official national
+      boundaries. The units of the World Bank and of OCHA's copies are more detailed, but they are
+      compilations and copies, not the files of the national publishers.
     - >-
       Disputed and unassigned areas are not part of any country.
     - >-
@@ -529,10 +712,10 @@ coverage:
       OKATO classifier, not ISO 3166-2 codes: ISO 3166-2 lists these units under Ukraine (UA-43,
       UA-40).
     - >-
-      For first-level units added in versions 0.2.0 and 0.3.0, unit_type_local and unit_type_en give
-      the types of first-level units in the country, not the type of each unit. In 32 countries with
-      more than one type, such as municipalities and state cities, all types are listed, separated
-      by "/". In 21 countries the types are not filled in this release. The type of each unit is
+      For first-level units added in versions 0.2.0 to 0.4.0, unit_type_local and unit_type_en give
+      the types of first-level units in the country, not the type of each unit. In 54 countries with
+      more than one type, such as provinces and a capital city, all types are listed, separated by
+      "/". In 21 countries the types are not filled in this release. The type of each unit is
       planned for a later version.
     - >-
       First-level units from national sources keep the national coastline. Where it lies outside the
@@ -540,7 +723,9 @@ coverage:
       islands that Natural Earth does not draw, are not cut: from about 70 km² in Latvia to about
       32,300 km² in Indonesia, at most 3.4% of a country's area (South Korea). In Hong Kong, whose
       districts include sea areas, the map shows the districts cut to the coastline of the frame
-      (1,036 km² of 2,755 km²); the analysis file keeps the official districts.
+      (1,036 km² of 2,755 km²); the analysis file keeps the official districts. First-level units
+      from the World Bank and OCHA, added in version 0.4.0, are treated the same way: their
+      coastline is not cut to the frame.
     - >-
       National files include islands that other states also claim or control. Each file is shown as
       published; the project takes no position on sovereignty. Khanh Hoa (VNM-1-56) includes the
@@ -570,12 +755,16 @@ coverage:
       Peru: the Instituto Geográfico Nacional publishes the departmental boundaries as reference
       boundaries ("límites referenciales").
     - >-
-      Mexico, the Philippines, Thailand and Vietnam come from OCHA's copies of national boundaries
-      on the Humanitarian Data Exchange, not from the national publishers; we could not compare the
-      copies with the national files. Their dates are those of the HDX datasets, not of the national
-      sources: Mexico 2021-06-18, Thailand 2022-01-22, the Philippines 2025-02-13, Vietnam
-      2025-09-25. The regions of the Philippines are assembled from OCHA's provinces under current
-      law (see the methodology).
+      Mexico, the Philippines, Thailand and Vietnam (since version 0.3.0) and Namibia, the
+      Democratic Republic of the Congo, Tanzania, Chad, Mauritania, Mali and Libya (version 0.4.0)
+      come from OCHA's copies of boundaries on the Humanitarian Data Exchange, not from the national
+      publishers; we could not compare the copies with the national files. Their dates are those of
+      the HDX datasets, not of the national sources: Mexico 2021-06-18, Thailand 2022-01-22, the
+      Philippines 2025-02-13, Vietnam 2025-09-25, Namibia 2020-01-09, the Democratic Republic of the
+      Congo 2026-11-26, Tanzania 2018-10-19, Chad 2025-02-12, Mauritania 2024-03-27, Mali 2025-09-04
+      and Libya 2018-05-07. The regions of the Philippines are assembled from OCHA's provinces under
+      current law (see the methodology). The notes of the files of Mauritania and Tanzania report
+      topological errors; the build found no overlaps inside these files.
     - >-
       New Zealand: small islands that belong to no regional council, apart from the Chatham Islands
       Territory, are not part of any first-level unit.
@@ -587,6 +776,72 @@ coverage:
     - >-
       Dates of the national files: where the source gives no edition date, the date is the day the
       file was retrieved (Peru 2026-11-09, Hong Kong 2026-11-15).
+    - >-
+      World Bank Official Boundaries (version 3, October 21, 2026) give the first level of 39
+      countries and five units of Pakistan. The World Bank compiles them from SALB, UN HDX and
+      national sources and does not publish the source of each unit's geometry; these units have not
+      been compared with national files.
+    - >-
+      In seven countries, World Bank units were merged into the first level of ISO 3166-2 as
+      recorded in CLDR: Kazakhstan (Baikonur into Kyzylorda Region), Iraq (Erbil, Duhok and
+      Sulaymaniyah into Kurdistan), Serbia (seven districts into Vojvodina), Equatorial Guinea
+      (seven provinces into two regions), Kiribati (four units of the Gilbert Islands into one),
+      Saint Kitts and Nevis (14 parishes into two) and Tuvalu (Niulakita into Niutao). In Cambodia,
+      the area that the World Bank labels "Under National Administration", about 2,552 km² and
+      mostly the Tonle Sap lake, has no first-level code and belongs to no first-level unit
+      (adm1_leftovers.csv).
+    - >-
+      Pakistan has six first-level units: the five of the World Bank file and Jammu and Kashmir
+      (Pakistan-administered) (PAK-1-XJK). The sixth is the polygon of the World Bank's layer of
+      areas of non-determined legal status that the World Bank assigns to Pakistan, cut to the
+      frame's outline of Pakistan (76,560 of 78,431 km²). It covers the areas that ISO 3166-2 lists
+      as Azad Jammu and Kashmir and Gilgit-Baltistan and has no ISO 3166-2 code. Its status is not
+      determined; the project takes no position. About 6,337 km² of Pakistan, nearly all of it along
+      the coast, belongs to no first-level unit.
+    - >-
+      Morocco has 11 first-level units, not the 12 of ISO 3166-2: the frame shows Western Sahara as
+      a separate territory, and the World Bank file draws Dakhla-Oued Ed-Dahab entirely inside it;
+      Laâyoune-Sakia El Hamra covers only its part inside the frame's outline of Morocco.
+    - >-
+      Libya: the 22 districts (shabiyat) of 2007, which ISO 3166-2 lists as the first level, come
+      from the second level of OCHA's file (2018). Local government has run through municipalities
+      since 2013 (Cabinet Decision No. 180 of 2013), so the districts may not match current
+      administration.
+    - >-
+      Mali: 19 regions and the District of Bamako under Laws No. 2023-005 and 2023-006, as listed in
+      the 2025 atlas of the national directorate of land planning (DNAT). Nine of the new regions
+      have no ISO 3166-2 code in CLDR release-48-2 and keep the names of OCHA's file.
+    - >-
+      First-level units from the World Bank and OCHA are not stretched to the frame's coastline and
+      islands. Land of a country that lies outside its first-level units, mostly small islands,
+      coastal strips and lakes, belongs to the country only. It exceeds 1% of the country's area in
+      17 countries, most of them small island states: Tuvalu 73.4%, Kiribati 54.7%, the Bahamas
+      19.1%, Saint Kitts and Nevis 10.4%, the Solomon Islands 8.4%, Tanzania 6.1%, Cuba 5.2%,
+      Bangladesh 4.7%, Saint Lucia 4.2%, Cyprus 3.6%, Sierra Leone 2.4%, Papua New Guinea 2.3%,
+      Iceland 1.7%, Cambodia 1.6%, Equatorial Guinea 1.4%, Myanmar 1.2% and Lebanon 1.0%.
+      coverage_v040.csv lists the pieces by class.
+    - >-
+      Tanzania: 57,739 km² belong to no first-level unit, mostly lakes that OCHA's file leaves out:
+      50,989 km² of lakes that Natural Earth draws, such as Victoria and Tanganyika, and a piece of
+      5,038 km² at 32.17°E, 7.96°S that is, by its position, Lake Rukwa, which Natural Earth does
+      not include among its lakes. Lakes are not filled. OCHA's file dates from 2018 (the dataset
+      date; no validity date is given), and its notes say that the P-code of Songwe Region was
+      assigned by UNICEF.
+    - >-
+      Democratic Republic of the Congo: OCHA's file builds the provinces from the health zones of
+      GRID3; it is not an official layer of administrative boundaries. Lakes on the borders lie
+      outside the units, and OCHA's notes say that GRID3's health areas of Kongo-Central are
+      incomplete.
+    - >-
+      World Bank units do not everywhere match the Natural Earth outlines of neighboring countries;
+      parts that fall inside a neighbor are cut off. Five units lose more than 10% of their area:
+      Basarabeasca (21.0%), Briceni (20.2%), Transnistria (15.1%) and Taraclia (14.4%) in Moldova,
+      and Dubrovnik-Neretva (11.9%) in Croatia. neighbour_losses_v040.csv lists all such losses.
+    - >-
+      For the seven countries from OCHA, unit codes use OCHA's P-codes, as for Mexico, the
+      Philippines and Vietnam in version 0.3.0, and need not follow the numbering of ISO 3166-2:
+      TZA-1-01 is Dodoma, whose ISO 3166-2 code is TZ-03. The ISO 3166-2 code of each unit is in
+      national_adm1_units_v040.csv.
 verification:
   levels: {source_as_is: 0.0, script_rules: 1.0, human: 0.0}
   method: >-
@@ -599,8 +854,14 @@ verification:
     official lists could be retrieved. For the 15 countries added in version 0.3.0, a script found
     the license statement on the publisher's saved page, recorded the SHA-256 of each file, and
     compared the number of units with an official list or legal act; units assembled under a law
-    were checked with control points. Every build compares all units with the previous version by
-    hash. The validation report of the build is published next to the units.
+    were checked with control points. For the 47 countries added in version 0.4.0, a script found
+    the license statement on the World Bank's saved dataset page and in OCHA's records on the
+    Humanitarian Data Exchange, recorded the SHA-256 of each file, tied each unit to a code of
+    Unicode CLDR where one exists, through a table reviewed by the project, and compared the number
+    of units with CLDR or, for Mali, with the national atlas. Overlaps along long shared borders are
+    measured after densifying the borders to 0.001 degrees, so that different spacing of vertices
+    does not show as overlap. Every build compares all units with the previous version by hash. The
+    validation report of the build is published next to the units.
   sample_share: {}   # the build adds sample_share and levels.agent_sample from the registry
 display:
   geometry_type: polygon

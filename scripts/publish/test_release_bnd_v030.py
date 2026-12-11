@@ -309,5 +309,13 @@ class PhraseCheck(unittest.TestCase):
             self.assertIn("THA: missing", out)
 
 
+# From version 0.4.0 the shared files (layers\abf_boundaries.yaml, content\methodology.md, boundaries\boundary_registry.csv)
+# hold the texts and numbers of 0.4.0, so these checks of the 0.3.0 state are replaced by test_release_bnd_v040.py.
+for _name in ("test_sources_against_synthetic_meta", "test_verification_share", "test_known_gaps_numbers",
+              "test_methodology_numbers", "test_patches_are_idempotent", "test_registry_numbers"):
+    setattr(ReleaseFiles, _name, unittest.skip("superseded by test_release_bnd_v040.py (shared files are at 0.4.0)")(
+        getattr(ReleaseFiles, _name)))
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)
