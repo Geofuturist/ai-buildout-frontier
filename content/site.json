@@ -177,6 +177,8 @@
         "energy_plants_gem_units": "No GEM plant above GEM's thresholds.",
         "energy_plants_gem_tzsam_units": "No GEM plant above GEM's thresholds."
       },
+      "card_not_indexed": "Not yet in the territory index: this unit was added to the boundaries after the index was built. For now, records here are counted for {parent}.",
+      "card_not_indexed_short": "Not yet indexed",
       "card_unit_note": {
         "ambiguous_name": "The county the record names shares its name with an independent city",
         "connecticut": "Connecticut: the Atlas gives former counties",

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { buildRowsCsv, cutRows } from '@/lib/csv';
 import type { IndexSource } from '@/lib/data';
-import { approximateCount, basisOf, countryOnly, crossCounts, fillTemplate, fmtInt, fmtMw, levelColumn, noteCounts, parseRows, summarize } from '@/lib/indexCard';
+import { approximateCount, basisOf, countryOnly, crossCounts, fillTemplate, fmtInt, fmtMw, indexState, levelColumn, noteCounts, parseRows, summarize } from '@/lib/indexCard';
 import type { Joint, Row, Summary } from '@/lib/indexCard';
 import type { UnitRef } from './types';
 
@@ -45,7 +45,7 @@ const lab = (tx: Record<string, any>, field: string, v: string) => {
  * The records of the chosen unit, counted by the published territory index (SPEC_INDEX_territory r5 §8). Counts are made
  * only from what the index declares additive; the card names the file and the basis of the assignment.
  */
-export default function UnitIndex({ index, iso3, unit, countryName }: { index: IndexSource; iso3: string; unit: UnitRef; countryName: string }) {
+export default function UnitIndex({ index, iso3, unit, countryName, parentName }: { index: IndexSource; iso3: string; unit: UnitRef; countryName: string; parentName?: string }) {
   const [data, setData] = useState<SetData[] | 'loading' | 'failed'>('loading');
   const tx = index.card.texts;
 
@@ -83,19 +83,23 @@ export default function UnitIndex({ index, iso3, unit, countryName }: { index: I
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{index.card.title}</p>
       {index.sets.map((s) => {
         const d = data.find((x) => x.id === s.id);
-        return d ? <SetBlock key={s.id} index={index} set={s} d={d} iso3={iso3} unit={unit} countryName={countryName} /> : null;
+        return d ? <SetBlock key={s.id} index={index} set={s} d={d} iso3={iso3} unit={unit} countryName={countryName} parentName={parentName} /> : null;
       })}
     </div>
   );
 }
 
-export function SetBlock({ index, set, d, iso3, unit, countryName }: { index: IndexSource; set: IndexSource['sets'][number]; d: SetData; iso3: string; unit: UnitRef; countryName: string }) {
+export function SetBlock({ index, set, d, iso3, unit, countryName, parentName }: { index: IndexSource; set: IndexSource['sets'][number]; d: SetData; iso3: string; unit: UnitRef; countryName: string; parentName?: string }) {
   const c = index.card;
   const tx = c.texts;
   const summaries = useMemo(() => summarize(set.meta, d.rows), [set.meta, d.rows]);
   const lids = Object.keys(set.meta.layers);
   const cross = useMemo(() => crossCounts(d.other, iso3, unit.unit_id, unit.level), [d.other, iso3, unit]);
   const levels = set.meta.levels_by_country[iso3];
+  // The index does not lay out this level for this country (built on older boundaries): not "0", but a line saying so
+  const state = indexState(levels, unit.level);
+  // the nearest unit above that the index lays out: the country, or, for a second-level unit, the first-level unit
+  const parent = !state.indexed && state.parent === 1 && parentName ? parentName : countryName;
 
   return (
     <>
@@ -110,12 +114,14 @@ export function SetBlock({ index, set, d, iso3, unit, countryName }: { index: In
               <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-white [&::-webkit-details-marker]:hidden" style={{ backgroundColor: color, opacity: rows.length === 0 ? 0.75 : 1 }}>
                 <span className="text-[13px] font-semibold leading-snug">{c.layer_titles[lid] ?? lid}</span>
                 <span className="flex items-center gap-1.5 text-[13px] font-semibold tabular-nums">
-                  {fmtInt(rows.length)}
+                  {state.indexed ? fmtInt(rows.length) : tx.card_not_indexed_short}
                   <span aria-hidden className="text-xs transition-transform group-open:rotate-90">›</span>
                 </span>
               </summary>
               <div className="px-3 pb-3 pt-1">
-                {rows.length === 0 ? (
+                {!state.indexed ? (
+                  <p className="mt-1 text-ink2">{fillTemplate(tx.card_not_indexed, { parent })}</p>
+                ) : rows.length === 0 ? (
                   <p className="mt-1 text-ink2">{tx.card_zero?.[lid] ?? ''}</p>
                 ) : (
                   <>
