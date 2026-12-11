@@ -194,7 +194,20 @@ export function countryOnly(rows: Row[], hasAdm1: boolean): number {
   return hasAdm1 ? rows.filter((r) => !r.adm1).length : 0;
 }
 
-export const fillTemplate = (t: string, v: Record<string, string | number>): string => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
+/**
+ * Does the index lay out units of this level for the country? A level is "not indexed" only when levels_by_country says
+ * so (false) for a level below the country: such a unit has no rows in the index because the index was built on older
+ * boundaries, not because nothing is there, so the card must not show "0". A country is always laid out; a country
+ * missing from levels_by_country has no records at all, and "0" is true for it.
+ * parent: the level of the nearest unit above that the index does lay out (0 = the country, 1 = the first level).
+ */
+export function indexState(levels: { adm1: boolean; adm2: boolean } | undefined, level: number): { indexed: true } | { indexed: false; parent: 0 | 1 } {
+  if (!levels || level <= 0) return { indexed: true };
+  if (level === 1) return levels.adm1 === false ? { indexed: false, parent: 0 } : { indexed: true };
+  return levels.adm2 === false ? { indexed: false, parent: levels.adm1 ? 1 : 0 } : { indexed: true };
+}
+
+export const fillTemplate =(t: string, v: Record<string, string | number>): string => t.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 
 /** thousands with a comma from 1,000, as in every published text (RES_texts_INDEX r4 4) */
 export const fmtInt = (n: number): string => n.toLocaleString('en-US');
