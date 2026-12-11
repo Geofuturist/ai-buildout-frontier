@@ -30,7 +30,7 @@ const polygonModule: GeometryModule = {
             id={`${l.layer_id}-fill`}
             type="fill"
             source-layer={sl}
-            beforeId={ctx.before}
+            beforeId={ctx.beforeFill ?? ctx.before}
             filter={COVERED}
             layout={{ visibility: vis }}
             paint={{ 'fill-color': fillColorExpression(field, d.breaks ?? [], l.domain, Boolean(d.breaks_fixed)) }}
@@ -40,7 +40,7 @@ const polygonModule: GeometryModule = {
               id={`${l.layer_id}-zero`}
               type="line"
               source-layer={sl}
-              beforeId={ctx.before}
+              beforeId={ctx.beforeFill ?? ctx.before}
               filter={['all', COVERED, ['==', ['get', field], 0]] as ExpressionSpecification}
               layout={{ visibility: vis }}
               paint={{ 'line-color': COLORS.zeroStroke, 'line-width': 0.5 }}
@@ -51,7 +51,7 @@ const polygonModule: GeometryModule = {
             id={`${l.layer_id}-nc`}
             type="line"
             source-layer={sl}
-            beforeId={ctx.before}
+            beforeId={ctx.beforeFill ?? ctx.before}
             filter={NOT_COVERED}
             layout={{ visibility: vis }}
             paint={{ 'line-color': COLORS.notCovered, 'line-width': 0.8, 'line-dasharray': [2, 2] }}
@@ -69,7 +69,7 @@ const polygonModule: GeometryModule = {
             id={`${l.layer_id}-sel-under`}
             type="line"
             source-layer={sl}
-            beforeId={ctx.before}
+            beforeId={ctx.beforeFill ?? ctx.before}
             filter={['==', ['get', 'unit_id'], sel ?? ''] as ExpressionSpecification}
             layout={{ visibility: vis === 'visible' && sel ? 'visible' : 'none' }}
             paint={{ 'line-color': COLORS.surface, 'line-width': 5 }}
@@ -78,7 +78,7 @@ const polygonModule: GeometryModule = {
             id={`${l.layer_id}-sel`}
             type="line"
             source-layer={sl}
-            beforeId={ctx.before}
+            beforeId={ctx.beforeFill ?? ctx.before}
             filter={['==', ['get', 'unit_id'], sel ?? ''] as ExpressionSpecification}
             layout={{ visibility: vis === 'visible' && sel ? 'visible' : 'none' }}
             paint={{ 'line-color': COLORS.selected, 'line-width': 2.5 }}

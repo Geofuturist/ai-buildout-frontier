@@ -19,6 +19,8 @@ import { selectBoundaryLayers, selectDataLayers } from './select';
 registerPmtiles();
 
 const BEFORE = 'labels-start';
+/** Fills and outlines of the frame go under the water of the basemap: the Natural Earth coast does not match the coast of the basemap, and a fill over the sea shows as a strip along the shore */
+const UNDER_WATER = 'water';
 const HIT = ['adm0-hit', 'adm1-hit', 'adm2-hit'];
 const STYLE_URL = process.env.NEXT_PUBLIC_BASEMAP_STYLE || '/styles/abf-base.json';
 
@@ -264,7 +266,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
   );
 
   const layerIdSet = useMemo(() => new Set(data.layers.map((l) => l.layer_id)), [data]);
-  const ctx = useMemo(() => ({ metas: data.metas, visible, selected, typeFilter, layerFilters, before: BEFORE }), [data.metas, visible, selected, typeFilter, layerFilters]);
+  const ctx = useMemo(() => ({ metas: data.metas, visible, selected, typeFilter, layerFilters, before: BEFORE, beforeFill: UNDER_WATER }), [data.metas, visible, selected, typeFilter, layerFilters]);
 
   return (
     <MapGL
@@ -309,7 +311,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
             id="data-countries"
             type="fill"
             source-layer={bnd.adm0.tiles.source_layer}
-            beforeId={BEFORE}
+            beforeId={UNDER_WATER}
             paint={{ 'fill-color': COLORS.dataCountry, 'fill-opacity': FS_OPACITY('datac', 0.5) }}
           />
           {/* Plain polygons of the level the map shows when the indicator has no data at that level */}
@@ -321,7 +323,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
                     id={`neutral-${i}`}
                     type="fill"
                     source-layer={b.tiles.source_layer}
-                    beforeId={BEFORE}
+                    beforeId={UNDER_WATER}
                     paint={{ 'fill-color': COLORS.neutralUnit, 'fill-opacity': FS_OPACITY('neutral', 1) }}
                   />,
                 ]
@@ -332,7 +334,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
               id="disputed-fill"
               type="fill"
               source-layer={bnd.disputed.tiles.source_layer}
-              beforeId={BEFORE}
+              beforeId={UNDER_WATER}
               paint={{ 'fill-color': COLORS.disputedFill }}
             />
           )}
@@ -341,7 +343,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
               id="disputed-line"
               type="line"
               source-layer={bnd.disputed.tiles.source_layer}
-              beforeId={BEFORE}
+              beforeId={UNDER_WATER}
               paint={{ 'line-color': COLORS.disputedLine, 'line-width': 0.8, 'line-dasharray': [2, 2] }}
             />
           )}
@@ -366,7 +368,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
               id="adm2-lines"
               type="line"
               source-layer={bnd.adm2.tiles.source_layer}
-              beforeId={BEFORE}
+              beforeId={UNDER_WATER}
               minzoom={5}
               paint={{ 'line-color': COLORS.surface, 'line-width': 0.4 }}
             />
@@ -376,7 +378,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
               id="adm1-lines"
               type="line"
               source-layer={bnd.adm1.tiles.source_layer}
-              beforeId={BEFORE}
+              beforeId={UNDER_WATER}
               minzoom={3}
               paint={{ 'line-color': COLORS.adm1, 'line-width': 0.8 }}
             />
@@ -392,7 +394,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
             id="adm0-lines"
             type="line"
             source-layer={bnd.adm0.tiles.source_layer}
-            beforeId={BEFORE}
+            beforeId={UNDER_WATER}
             paint={{ 'line-color': COLORS.adm0, 'line-width': 1 }}
           />
           {/* The whole world chosen: one translucent body */}
@@ -400,7 +402,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
             id="world-tint"
             type="fill"
             source-layer={bnd.adm0.tiles.source_layer}
-            beforeId={BEFORE}
+            beforeId={UNDER_WATER}
             layout={{ visibility: worldOn ? 'visible' : 'none' }}
             paint={{ 'fill-color': COLORS.selected, 'fill-opacity': 0.3 }}
           />
@@ -413,7 +415,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
                     id={`sel-tint-${i}`}
                     type="fill"
                     source-layer={b.tiles.source_layer}
-                    beforeId={BEFORE}
+                    beforeId={UNDER_WATER}
                     paint={{ 'fill-color': COLORS.selected, 'fill-opacity': ['coalesce', ['feature-state', 'tint'], 0] as ExpressionSpecification }}
                   />,
                 ]
@@ -428,7 +430,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
                     id={`hov-line-${i}`}
                     type="line"
                     source-layer={b.tiles.source_layer}
-                    beforeId={BEFORE}
+                    beforeId={UNDER_WATER}
                     paint={{ 'line-color': COLORS.hover, 'line-width': 1.8, 'line-dasharray': [3, 1.5], 'line-opacity': FS_OPACITY('hov', 1) }}
                   />,
                 ]
