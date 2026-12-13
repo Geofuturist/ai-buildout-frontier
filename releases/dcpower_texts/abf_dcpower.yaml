@@ -136,7 +136,11 @@ tables:
         was quoted by others. One key for each organization; n_origins counts these keys.
       origin_type: "Type of the origin, with the values of publisher_type, assigned by the project."
       doc_title: "Title of the document, word for word: from its text or, for a web page, from its HTML title."
-      url: "Address of the document. Characters outside ASCII are percent-encoded."
+      url: >-
+        Address of the document. Characters outside ASCII are percent-encoded. The project saved each document on
+        retrieved_at, when its text was open; since then a page may have changed or moved, and some pages now ask for cookie
+        consent or a subscription before they show the text. The phrase and the figure are those of the saved copy
+        (doc_sha256).
       published_date: "Publication date as the document gives it: a day, a month or a year (see published_precision)."
       published_precision: "How precise published_date is: day, month or year."
       language: "Language of the document (ISO 639-1)."
