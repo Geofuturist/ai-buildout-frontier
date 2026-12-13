@@ -326,7 +326,6 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
       <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-line pt-3 text-xs">
         <button type="button" className="rounded-md border border-line px-3 py-1 text-accent hover:bg-[#eef6f5]" onClick={download}>{t.card_download_csv}</button>
         {view.doi && <a href={doiUrl(view.doi) ?? undefined}>DOI {view.doi}</a>}
-        <CopyButton text={citeText(view.citation.text, { version: view.version, doi: view.doi })} label="Cite this dataset" className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-xs text-accent hover:bg-[#eef6f5]" />
       </div>
     </div>
   );
