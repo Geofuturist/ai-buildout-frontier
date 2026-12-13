@@ -100,10 +100,13 @@ tables:
         all large loads or data centers together with crypto-mining; see note_en).
       scope_term: "The document's own term for what the figure covers, word for word, in the document's language."
       quantity: >-
-        What the figure measures: operating_capacity, under_construction, planned_or_pipeline, grid_requests (capacity
-        requested, reserved or granted for grid connection), capacity_unspecified, load (power drawn), consumption
-        (electricity used in a period), consumption_share (share of national electricity consumption), projection (a figure
-        for a future year) or additions (capacity commissioned or due in a period).
+        What the figure measures: operating_capacity (capacity of data centers in operation at the stated or current date; a
+        total named for a past or current date is counted here unless the document speaks of construction or plans),
+        under_construction, planned_or_pipeline, grid_requests (capacity requested, reserved or granted for the grid
+        connection of projects; the grid capacity of data centers already in operation is operating_capacity with
+        power_basis grid), capacity_unspecified (capacity whose status the document does not make clear), load (power drawn),
+        consumption (electricity used in a period), consumption_share (share of national electricity consumption), projection
+        (a figure for a future year) or additions (capacity commissioned or due in a period).
       power_basis: >-
         What a power figure is measured on, if the document says: it (IT load), facility (power of the whole site) or grid
         (connected, contracted or requested grid capacity); unspecified if the document does not say.
