@@ -1,0 +1,82 @@
+{
+  "schema_version": "abf-manifest-1.0",
+  "dataset": "abf-dcpower",
+  "version": "0.1.0",
+  "tag": "abf-dcpower-v0.1.0",
+  "doi": "10.5281/zenodo.25161904",
+  "published_at": "2026-12-14",
+  "boundary_release": "abf-boundaries-v0.3.0",
+  "base_path": "abf-dcpower/v0.1.0/",
+  "layers": [],
+  "extra_files": [
+    {
+      "path": "tables/corrections_log.csv",
+      "bytes": 67501,
+      "sha256": "50ec51040ae53a316798017e2a34f9807e957c3283f76bad47fd3bd3aba94703",
+      "description": "Every change the build made to the collected rows, with the rule or reason. Some changes concern columns that are kept only in the project's internal files, such as the figure as a number in the unit of the document."
+    }
+  ],
+  "source_archives": [],
+  "kind": "table",
+  "meta": {
+    "path": "meta.json",
+    "bytes": 32813,
+    "sha256": "67b5056448a435e074c53cd5b1c68a043ed4a88379d2b37a0a1804c95ad08f96"
+  },
+  "build_meta": {
+    "path": "build_meta.json",
+    "bytes": 3356,
+    "sha256": "cb426cd414e6dd1254e1fd71366e94806ffeb2f689cf5e8fc2c35151d841f7c3"
+  },
+  "tables": [
+    {
+      "table_id": "mentions",
+      "rows": 322,
+      "files": {
+        "csv": {
+          "path": "tables/mentions.csv",
+          "bytes": 210542,
+          "sha256": "fd933dfe0f84a20d1e651e62587156d0ec02aceb2377fe40b44f79afa9804938"
+        },
+        "parquet": {
+          "path": "tables/mentions.parquet",
+          "bytes": 70525,
+          "sha256": "9d68d3b1e4711087120108c838e68c2f4399e528292d5a5554cfdaeaf70c074f"
+        }
+      }
+    },
+    {
+      "table_id": "country_summary",
+      "rows": 254,
+      "files": {
+        "csv": {
+          "path": "tables/country_summary.csv",
+          "bytes": 28111,
+          "sha256": "6fb927cfc1874736e63e193d05c2a14e01b70f60b0e64e2be2f019cfde59975c"
+        },
+        "parquet": {
+          "path": "tables/country_summary.parquet",
+          "bytes": 12845,
+          "sha256": "b3bddc22ba16b19f6df8f0c16f81f80bf664d6e0f6ea4ef80f6d462d937b0f5c"
+        }
+      }
+    },
+    {
+      "table_id": "country_layer",
+      "rows": 242,
+      "files": {
+        "csv": {
+          "path": "tables/country_layer.csv",
+          "bytes": 6231,
+          "sha256": "5384d18b869a24ec81418e79b169fdf2b34157eccf66a7c6d517a6e7e2b8f3f3"
+        }
+      }
+    }
+  ],
+  "license": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "family": "attribution"
+  }
+}
