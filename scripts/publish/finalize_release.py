@@ -94,6 +94,14 @@ def compose_manifest(plan: dict[str, Any], work: Path) -> dict[str, Any]:
     }
     if plan.get("kind") == "index":
         manifest["kind"] = "index"
+    if plan.get("kind") == "table":
+        manifest["kind"] = "table"
+        manifest["meta"] = file_ref(work / plan["meta"], plan["meta"])
+        manifest["build_meta"] = file_ref(work / plan["build_meta"], plan["build_meta"])
+        manifest["tables"] = [{
+            "table_id": t["table_id"], "rows": t["rows"],
+            "files": {fmt: file_ref(work / path, path) for fmt, path in t["files"].items()},
+        } for t in plan["tables"]]
     if plan.get("license"):
         manifest["license"] = plan["license"]
     if plan.get("indexes"):
@@ -139,6 +147,10 @@ def files_for_git(manifest: dict[str, Any], plan: dict[str, Any]) -> list[str]:
         out += [e["path"] for e in manifest.get("extra_files", []) if e["path"].endswith(".csv")]
     for ix in manifest.get("indexes", []):
         out.append(ix["meta"]["path"])   # of the index only meta.json (CSV of the countries are in data/index/ made by CODE-GEM)
+    if manifest.get("kind") == "table":   # tables are small: meta, build_meta and every CSV go to git (the Parquet files stay in R2 and Zenodo)
+        out += [manifest["meta"]["path"], manifest["build_meta"]["path"]]
+        out += [t["files"]["csv"]["path"] for t in manifest["tables"]]
+        out += [e["path"] for e in manifest.get("extra_files", []) if e["path"].endswith(".csv")]
     out.append("manifest.json")
     return out
 
@@ -174,6 +186,12 @@ def manifest_files(manifest: dict[str, Any], work: Path | None = None) -> dict[s
         add(ref)
     for ref in manifest["source_archives"]:
         add(ref)
+    if manifest.get("kind") == "table":
+        add(manifest["meta"])
+        add(manifest["build_meta"])
+        for t in manifest["tables"]:
+            for ref in t["files"].values():
+                add(ref)
     for ix in manifest.get("indexes", []):
         for ref in (ix["meta"], ix["build_meta"], ix["adm0_other"], ix["summary"], ix["archive"], ix["country_files"]["listing"],
                     *ix.get("rules", [])):
@@ -278,6 +296,12 @@ def run(args: argparse.Namespace) -> int:
     for lp in plan.get("indexes", []):
         for name in (lp["meta"], lp["build_meta"], lp["adm0_other"], lp["summary"], lp["archive"], lp["country_files"]["listing"],
                      *lp.get("rules", [])):
+            if not (work / name).exists():
+                raise GateError("stage", f"file of the plan is missing in staging: {name}")
+
+    if plan.get("kind") == "table":
+        for name in (plan["meta"], plan["build_meta"], *(e["path"] for e in plan.get("extra_files", [])),
+                     *(p for t in plan["tables"] for p in t["files"].values())):
             if not (work / name).exists():
                 raise GateError("stage", f"file of the plan is missing in staging: {name}")
 

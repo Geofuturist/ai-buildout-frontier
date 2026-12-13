@@ -8,7 +8,7 @@ Looks for: British spelling (licence, kilometre), [RES], {placeholders} outside 
 Cyrillic (always checked, A-062): no Cyrillic letter in any public text of the release folder. Public texts are the meta.json files,
 manifest.json, index/*/build_meta.json, listing.json and every other .json / .csv / .txt / .md / .geojson file of the folder except
 (a) the data files of the layers (<layer_id>.csv, .parquet, .geojson, .csv.gz: source records may keep original-script names, and the build
-checks their columns itself, G7), (b) the files that are not published (build_log.json, build_plan.json, release_report.md, zenodo_files.txt,
+checks their columns itself, G7), (b) the data tables of a set of the kind table (folder tables/, checked by the build, G7), (c) the files that are not published (build_log.json, build_plan.json, release_report.md, zenodo_files.txt,
 the country files and archives of an index). The one allowed place is the field title_ru of a meta.json (G7).
 The names "Licence Ouverte" / "Open Licence" / "International Licence" (the Atlas title of CC BY 4.0), the code open_licence and script names (script:06_licences.py) are allowed; so are the {n} of display.unit_card_line and the {field} slots of display.popup and display.popup_title (filled in by the site). Nothing is changed.
 """
@@ -64,6 +64,8 @@ def public_text_files(root: Path) -> list[Path]:
             continue
         if len(rel.parts) == 1 and any(f.name == i + suf for i in ids for suf in LAYER_DATA_SUFFIXES):
             continue                                   # data file of a layer
+        if rel.parts[0] == "tables":
+            continue                                   # data tables of a set of the kind table (abf-dcpower): quoted columns keep the language of the documents; table_build.py checks the columns (G7)
         if rel.parts[0] == "index" and len(rel.parts) > 3 and rel.parts[2] not in ("rules",):
             continue                                   # country files and the like inside an index folder
         out.append(f)
@@ -100,7 +102,8 @@ def main(argv: list[str]) -> int:
     for folder in argv[1:]:
         root = Path(folder)
         # the meta.json of a release of layers/boundaries, and the public meta.json of every territory index (index/<set>/meta.json)
-        for f in sorted(root.glob("*.meta.json")) + sorted(root.glob("index/*/meta.json")):
+        # and meta.json of the folder root (a set of the kind table, abf-dcpower)
+        for f in sorted(root.glob("*.meta.json")) + sorted(root.glob("index/*/meta.json")) + sorted(root.glob("meta.json")):
             name = f.relative_to(root).as_posix()
             meta = json.loads(f.read_text(encoding="utf-8"))
             for path, text in walk(meta):

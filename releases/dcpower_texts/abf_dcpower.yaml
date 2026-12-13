@@ -1,0 +1,381 @@
+# Public texts of abf-dcpower 0.1.0: from RES_texts_DCPOWER_v0_1_0.md r2 (R-077, A-077), sections 1-7.
+# Laid out by table_build.py. English, American spelling. The column lists are checked against the CSV files (G14):
+# a column without a text, or a text for a column that does not exist, stops the build.
+# Section 8 of the RES texts (strings of the site) is not here: it belongs to the site code.
+
+title: "Data center power · statements by source · country"
+title_ru: "Мощность ЦОД · высказывания источников · страна"
+description: >-
+  Statements about the power of data centers in 23 countries: one row for each figure that a source gives in one
+  document, whether operating, planned or requested capacity, load, electricity consumption, its share of national
+  consumption or a forecast. Each row keeps the figure as written, the document, its publisher, whom it names as the
+  author of the figure, the date, the link and the sentence with the figure, word for word. The registry records what
+  sources say; it is not an estimate of national data-center power, and its figures are not added up, averaged or
+  reconciled.
+
+license:
+  id: CC-BY-4.0
+  name: Creative Commons Attribution 4.0 International
+  url: https://creativecommons.org/licenses/by/4.0/
+  family: attribution
+  attribution_text: >-
+    AI Buildout Frontier, Data center power statements by country (abf-dcpower), version 0.1.0, CC BY 4.0. Compiled
+    from public documents of the publishers named in each row; the quoted sentences remain the text of their
+    publishers.
+
+rights_note: >-
+  The columns phrase, value_as_written, scope_term, doc_title, publisher and attributed_to quote the source documents
+  word for word, in their original language. These quotations are given with the source and a link and remain the text
+  of their publishers; the CC BY 4.0 license covers the project's compilation (the selection, classification,
+  converted values and notes), not the quoted text. The project's saved copies of the documents are not published:
+  each row gives the link, the date and the SHA-256 of the copy that was read.
+
+# One source for all documents (SPEC_DCPOWER r6 section 7 item 5, as VA DEQ in SPEC_META 3.2).
+# The fields that the schema asks for and RES did not give are marked CONFIRM in the notes for ARCH8.
+source:
+  source_id: public_documents
+  role: primary
+  publisher: "The publishers named in each row"
+  product: "Public web pages and PDF documents that give figures on the power of data centers"
+  url: "Per row: column url of mentions.csv"
+  edition: "Documents saved on the dates of column retrieved_at (2026-10-25 to 2026-11-05)"
+  retrieved_at: "2026-10-25 to 2026-11-05"
+  current_through: null
+  publication_mode: derived_facts
+  license:
+    id: LicenseRef-none-stated
+    name: "None stated (various publishers)"
+    url: "https://aibuildoutfrontier.org/methodology"
+    family: none_stated
+    attribution_text: >-
+      The documents carry no license of their own. Each quoted sentence is given with its publisher and link and
+      remains the text of its publisher.
+  rights_basis:
+    type: facts_only
+    text: >-
+      Facts only (the figure, its unit, period and scope, the publisher, date and link of the document) and the sentence
+      that carries the figure, quoted word for word with its source. The documents are not republished; the project
+      keeps saved copies for checking.
+    checked_at: "2026-12-05"
+    checked_by: "ARCH8 (decision A-077 item 4)"
+    evidence_url: "https://aibuildoutfrontier.org/methodology"
+
+citation:
+  text: >-
+    AI Buildout Frontier (2026). Data center power statements by country (abf-dcpower), version {version} [Data set].
+    {doi_url}
+  record_pattern: >-
+    AI Buildout Frontier (2026). Data center power statements by country (abf-dcpower), version {version}, statement
+    {record_key}. {doi_url}
+
+freshness:
+  source_current_through: "2026-11-05"
+  source_cadence: static
+  next_check: null
+
+coverage_geography: "23 countries searched; the other 219 countries of the boundary frame are not checked"
+
+# Files that are not tables of the set: their description goes to the manifest.
+file_descriptions:
+  corrections_log: >-
+    Every change the build made to the collected rows, with the rule or reason. Some changes concern columns that are
+    kept only in the project's internal files, such as the figure as a number in the unit of the document.
+  build_meta: "Technical record of the build: inputs with SHA-256, tool versions, row counts, hashes of the files."
+
+tables:
+  mentions:
+    description: "One row for each figure named in one document (322 statements)."
+    fields:
+      mention_id: "Key of the statement: country code and number, such as IRL-002."
+      row_origin: >-
+        How the row entered the registry: collection (found by the collecting agent), ver_missed (found by the independent
+        re-check in a document already saved) or dcrus_aggregate (a national figure for Russia from a separate review of
+        Russian industry sources).
+      iso3: "Country of the statement (ISO 3166-1 alpha-3, as in abf-boundaries)."
+      geo_scope: "country: the figure covers the whole country; subnational: a part of it, named in region."
+      region: "The part of the country that the figure covers, in English: a city, region, state or grid area."
+      dc_scope: >-
+        Which data centers the figure covers, by the words of the document: all_dc (data centers in general), ai_dc (AI data
+        centers), hyperscale, colocation (commercial or colocation data centers) or other (a wider or different set, such as
+        all large loads or data centers together with crypto-mining; see note_en).
+      scope_term: "The document's own term for what the figure covers, word for word, in the document's language."
+      quantity: >-
+        What the figure measures: operating_capacity, under_construction, planned_or_pipeline, grid_requests (capacity
+        requested, reserved or granted for grid connection), capacity_unspecified, load (power drawn), consumption
+        (electricity used in a period), consumption_share (share of national electricity consumption), projection (a figure
+        for a future year) or additions (capacity commissioned or due in a period).
+      power_basis: >-
+        What a power figure is measured on, if the document says: it (IT load), facility (power of the whole site) or grid
+        (connected, contracted or requested grid capacity); unspecified if the document does not say.
+      value_as_written: "The figure as written in the document, word for word."
+      value_low_std: >-
+        The figure as a number, converted to the unit in unit_std by the unit table of the build. For a single figure
+        value_low_std and value_high_std are equal; for a range they are its ends. Only conversions within one dimension are
+        made: GW to MW, GWh to TWh. MVA are not converted to MW.
+      value_high_std: "Upper end of the figure, converted as value_low_std."
+      unit_std: "Unit of the converted values: MW, MVA, TWh or %."
+      dimension: "What the converted value measures: power (MW), apparent_power (MVA), energy (TWh) or share (%)."
+      ref_period: >-
+        The period the figure refers to, as recorded from the document: a year, a quarter, a month, the end of a year or a
+        range; unspecified if the document gives none.
+      period_year: >-
+        Year of ref_period, read by script: the year; for a range or a fiscal year, its last year. Empty if ref_period names
+        no year; the year of publication is not used instead.
+      target_year: "For a forecast or a plan, the year the figure is for, as recorded from the document."
+      publisher: "Who published the document."
+      publisher_type: >-
+        Type of publisher: statistics_office, government, regulator, system_operator (grid operator or utility),
+        parliament, intergovernmental, research, think_tank, industry_association, consultancy (including real-estate
+        brokers), market_research, company, news, trade_press or other.
+      attributed_to: "Whom the document names as the author of the figure, word for word from the document."
+      origin_key: >-
+        The origin of the figure, in English: the organization that named it, whether it published the document itself or
+        was quoted by others. One key for each organization; n_origins counts these keys.
+      origin_type: "Type of the origin, with the values of publisher_type, assigned by the project."
+      doc_title: "Title of the document, word for word: from its text or, for a web page, from its HTML title."
+      url: "Address of the document. Characters outside ASCII are percent-encoded."
+      published_date: "Publication date as the document gives it: a day, a month or a year (see published_precision)."
+      published_precision: "How precise published_date is: day, month or year."
+      language: "Language of the document (ISO 639-1)."
+      retrieved_at: "Date on which the project saved its copy of the document."
+      doc_sha256: >-
+        SHA-256 of the project's saved copy of the document. The copies are not published; the hash lets anyone with the
+        same file confirm that it is the one that was read.
+      phrase: "The sentence of the document that carries the figure, word for word, in the document's language."
+      phrase_check: >-
+        Result of the re-check by script: FOUND means the phrase was found in the saved copy (spaces, quotation marks and
+        dashes normalized; for PDF text, also with hyphenated line breaks joined).
+      copies_seen: >-
+        Number of saved documents in which the collection found the same statement (same origin, figure and period). Such
+        repeats are counted here, not added as rows.
+      verification: >-
+        Re-check of the statement: confirmed; disputed_fixed (the independent re-check disputed a field, and the reviewer's
+        value was taken); unclear (the re-check could not decide; the row is kept as recorded); not_sampled (checked by
+        script only).
+      note_en: >-
+        The project's note in English: what the figure covers where the quoted words leave it unclear, who named it, or a
+        contradiction in the document.
+    null_meaning:
+      region: "The figure covers the whole country (geo_scope = country)."
+      scope_term: >-
+        No term for what the figure covers could be kept word for word from the document; the phrase shows what it covers.
+      period_year: "ref_period names no year (year not stated)."
+      target_year: "Not a forecast or a plan, or the document names no year for it."
+      attributed_to: >-
+        The document gives the figure as its own, or it names the author in words that could not be kept word for word. The
+        origin is always in origin_key.
+      doc_title: "A PDF whose title is not found word for word in its text."
+      published_date: "The document gives no publication date."
+      published_precision: "published_date is empty."
+      note_en: "No note."
+      publisher: "The same document as the row it was found with; see that row's publisher."
+
+  country_summary:
+    description: >-
+      One row for each country and group of comparable statements (one territory, one indicator, one year or forecast
+      year), with the number of statements and origins and the smallest and largest figure named.
+    fields:
+      iso3: "Country (ISO 3166-1 alpha-3)."
+      geo_scope: "country or subnational, as in mentions.csv."
+      region: "The part of the country, for subnational groups."
+      dc_scope: "Which data centers, as in mentions.csv."
+      quantity: "What the figures measure, as in mentions.csv."
+      dimension: "power, apparent_power, energy or share."
+      period_year: "Year the figures refer to, as in mentions.csv."
+      target_year: "Year a forecast or plan is for."
+      ref_period: "For additions only: the period of the additions."
+      n_mentions: "Number of statements in the group."
+      n_origins: "Number of different origins (origin_key) in the group."
+      value_min: >-
+        Smallest figure named in the group, from the converted values (the low end of a range). Figures in a group are not
+        measurements of one quantity: the spread shows how far sources differ, not an uncertainty range.
+      value_max: "Largest figure named in the group, from the converted values (the high end of a range)."
+      min_ids: "mention_id of the statements that name value_min, separated by semicolons."
+      max_ids: "mention_id of the statements that name value_max, separated by semicolons."
+      unit_std: "Unit of value_min, value_max, official_min and official_max."
+      n_official: >-
+        Number of statements in the group whose publisher is an official body: a statistics office, government, regulator,
+        system operator or parliament.
+      official_min: "Smallest figure among those statements."
+      official_max: "Largest figure among those statements."
+      latest_published: >-
+        Latest publication date in the group: the latest full date; if none, the latest month; if none, the latest year.
+      latest_published_precision: "How precise latest_published is: day, month or year."
+      status: "found: the collection found figures for this country."
+    null_meaning:
+      region: "The group covers the whole country."
+      period_year: "The statements of the group name no year (year not stated); their figures may refer to different years."
+      target_year: "Not a forecast or a plan, or no year is named for it."
+      ref_period: "Only groups of additions are kept apart by period."
+      official_min: "No statement in the group comes from an official publisher."
+      official_max: "As official_min."
+      latest_published: "No statement in the group gives a publication date."
+      latest_published_precision: "latest_published is empty."
+
+  country_layer:
+    description: "One row for each country of the frame (242): who names figures there (source_category), for the map."
+    fields:
+      iso3: "Country of the frame (ISO 3166-1 alpha-3)."
+      source_category: >-
+        Who names figures on data-center power in the country: official (an official body publishes a figure),
+        official_via_media (an official body is named as the author of a figure only in media reports), non_official_only,
+        not_found (searched, no figure found) or not_checked. This is a category of sources, not a measure of power.
+      n_mentions: "Number of statements for the country."
+      n_origins: >-
+        Number of different origins for the country. It depends on the cap on sources per country in the collection, so it
+        is not a measure of how many sources exist.
+      n_official: "Number of statements whose publisher is an official body."
+      latest_published: "Latest publication date among the country's statements, with the precision rule of country_summary."
+      latest_published_precision: "How precise latest_published is: day, month or year."
+    null_meaning:
+      latest_published: "The country was not checked, or none of its statements gives a publication date."
+      latest_published_precision: "latest_published is empty."
+      n_mentions: "The country was not checked (source_category = not_checked)."
+      n_origins: "The country was not checked (source_category = not_checked)."
+      n_official: "The country was not checked (source_category = not_checked)."
+
+value_labels:
+  source_category:
+    official: "Official figure"
+    official_via_media: "Official figure, via media only"
+    non_official_only: "Non-official sources only"
+    not_found: "Searched, no figure found"
+    not_checked: "Not checked"
+  dc_scope:
+    all_dc: "All data centers"
+    ai_dc: "AI data centers"
+    hyperscale: "Hyperscale data centers"
+    colocation: "Commercial (colocation) data centers"
+    other: "Other scope (see note)"
+  quantity:
+    operating_capacity: "Operating capacity"
+    under_construction: "Under construction"
+    planned_or_pipeline: "Planned or in the pipeline"
+    grid_requests: "Grid connection requests"
+    capacity_unspecified: "Capacity, status not stated"
+    load: "Load (power drawn)"
+    consumption: "Electricity consumption"
+    consumption_share: "Share of national electricity consumption"
+    projection: "Forecast"
+    additions: "Additions in a period"
+  power_basis:
+    it: "IT load"
+    facility: "Whole site"
+    grid: "Grid capacity"
+    unspecified: "Basis not stated"
+  geo_scope:
+    country: "Whole country"
+    subnational: "Part of the country"
+  verification:
+    confirmed: "Re-checked: confirmed"
+    disputed_fixed: "Re-checked: corrected"
+    unclear: "Re-checked: unclear"
+    not_sampled: "Checked by script only"
+  row_origin:
+    collection: "Collection"
+    ver_missed: "Found by the re-check"
+    dcrus_aggregate: "Review of Russian industry sources"
+  dimension:
+    power: "Power, MW"
+    apparent_power: "Apparent power, MVA"
+    energy: "Energy, TWh"
+    share: "Share, %"
+  publisher_type: &ptype
+    statistics_office: "Statistics office"
+    government: "Government"
+    regulator: "Regulator"
+    system_operator: "Grid operator or utility"
+    parliament: "Parliament"
+    intergovernmental: "Intergovernmental body"
+    research: "Research institute"
+    think_tank: "Think tank"
+    industry_association: "Industry association"
+    consultancy: "Consultancy or real-estate broker"
+    market_research: "Market research or financial analyst"
+    company: "Company"
+    news: "News media"
+    trade_press: "Trade press"
+    other: "Other"
+  origin_type: *ptype
+
+known_gaps:
+  - >-
+    This is a registry of statements, not a measurement. Figures for one country differ because they count different
+    things: all data centers or only commercial or AI ones; IT load, the whole site or grid capacity; operation,
+    construction, plans or connection requests. They also refer to different years. 236 of the 322 statements do not say
+    whether a power figure is IT load, site power or grid capacity (power_basis = unspecified).
+  - >-
+    The country summary gives the smallest and largest figure named for one territory, one indicator and one year, or
+    one forecast year. This is the spread among sources, not an uncertainty range and not an estimate. Of its 254 groups,
+    49 hold more than one statement, and in 42 of them the figures differ. 101 of the 322 statements give no reference
+    year; they form separate groups (period_year empty), and the figures in such a group may refer to different years
+    (16 of the 42 groups with differing figures).
+  - >-
+    23 countries were searched. The other 219 countries of the frame are not checked, which does not mean that they
+    have no published figures. Searches were made in English and in the official language of each country, with a cap
+    on the number of primary sources per country, so n_origins reflects the collection as much as the sources.
+  - >-
+    In 8 countries (Brazil, China, India, Indonesia, Malaysia, Russia, South Korea and Thailand), no figure was found in
+    a document of an official body. Official figures there are known only as reported by the media (source_category =
+    official_via_media).
+  - >-
+    The statements were collected on 25–26 October 2026; nine statements for Russia come from documents saved on 4–5
+    November 2026. Later statements are not included. Publication dates range from 2021 to 2026, most of them in 2025
+    and 2026.
+  - >-
+    Seven statements for Russia from a report of an industry association are not published, because the report has no
+    open web address.
+  - "Values in MVA (3 statements) are apparent power and are not converted to MW."
+  - >-
+    scope_term, attributed_to and doc_title are either word for word from the document or empty. Descriptions written by
+    the collecting agent were removed by rule where they were not found in the document; corrections_log.csv lists each
+    change. The origin of every figure is in origin_key, and the project's notes in English are in note_en.
+  - >-
+    An independent re-check covered 90 of the collected statements: all 50 from official publishers, all 17 on AI data
+    centers and one random statement per country. It confirmed 78, corrected 9 and left 3 unclear. The other 232
+    statements, including the 14 that the project added from saved documents, were checked by script only: the sentence
+    and the figure are in the saved copy.
+
+verification:
+  levels:                  # CONFIRM with ARCH8: how the other sets fill levels is not visible in the code
+    source_as_is: 0.0
+    script_rules: 1.0
+    human: 0.0
+    agent_sample: 0.2795
+  method: >-
+    Statements were collected by an AI agent from public documents, one row for each figure, with the sentence that
+    carries it. Each document was saved, and a script found the sentence and the figure in the saved copy for all 322
+    statements (PDF text read with Poppler pdftotext 24.02). An independent agent re-checked a sample of 90 statements
+    against the documents: of the collected statements, all 50 from official publishers, all 17 on AI data centers and
+    one random statement per country. It confirmed 78; 9 were disputed and corrected with the reviewer's values; 3 were
+    left as recorded and marked unclear. Nine values misread from the number format of the document's language were corrected by rule, and
+    descriptions that are not word for word in the document were removed from the quoted columns by rule. Every change
+    is listed in corrections_log.csv. A second run of the build gives byte-identical files.
+  sample_share:
+    re_check: 0.2795
+  automated_checks:
+    - {id: documents_sha256, description: "Every saved document matches its recorded SHA-256 (309 of 309 collection documents)."}
+    - {id: unit_table, description: "Every unit spelling is in the unit table; a new spelling stops the build."}
+    - {id: number_format, description: "The numbers read from value_as_written follow the number format of the document's language."}
+    - {id: phrase_found, description: "The phrase of every published statement is found in the saved copy of its document."}
+    - {id: verbatim_found, description: "Every non-empty quoted column (scope_term, attributed_to, value_as_written, doc_title) is found in the document."}
+    - {id: origin_type, description: "Every origin_key has an origin_type; every iso3 is in the boundary frame."}
+    - {id: summary_recount, description: "The country summary is recounted from the published mentions.csv and matches."}
+    - {id: language, description: "Letters outside the Latin alphabet appear only in the quoted columns."}
+
+# Numbers that the texts above state, recomputed from the data by table_build.py (G12). A difference stops the build.
+facts:
+  rows_mentions: 322
+  rows_country_summary: 254
+  rows_country_layer: 242
+  countries_with_statements: 23
+  power_basis_unspecified: 236
+  groups_with_several_statements: 49
+  groups_with_differing_figures: 42
+  groups_without_year_differing: 16
+  mentions_without_period_year_and_target_year: 101
+  mva_statements: 3
+  official_countries: 15
+  official_via_media_countries: 8
+  not_checked_countries: 219
+  via_media_iso3: [BRA, CHN, IDN, IND, KOR, MYS, RUS, THA]

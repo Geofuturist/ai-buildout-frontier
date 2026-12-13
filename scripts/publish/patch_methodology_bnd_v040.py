@@ -9,9 +9,8 @@ The section is made from the text of version 0.3.0 (patch_methodology_bnd_v030.p
 edits of RES section 7: three rows of the table, three new bullets after "Units defined by law", a sentence at the end of
 "Unit codes" and of "Checks run at every build", the bullets "What may be out of date" and "License". The rest of the file is
 kept byte for byte, line endings too.
-Not changed on purpose (RES section 7 does not name them; asked of RES8): the bullets "Two geometries" (says "Norway and
-the 15 countries with national first levels") and "Fitting national data to the frame" (says "National boundaries ... within
-about 11 km of the border").
+Also replaced, after the release (RES_texts_BND_v0_4_0.md r3 section 11.1, 13.12): the bullets "Fitting national data to the
+frame" and "Two geometries", which still named only the 15 national first levels; they now name the World Bank and OCHA files.
 """
 from __future__ import annotations
 
@@ -71,6 +70,19 @@ OUT_OF_DATE = bullet(
     "like the other countries and territories without a checked first level. An outdated division on a site about "
     "checkable data would be worse than none.")
 
+FITTING = bullet(
+    "**Fitting national data to the frame.** National, World Bank and OCHA boundaries are fitted to the frame along land "
+    "borders with neighbors only, within about 11 km of the border. The coastline stays as in the source.")
+
+TWO_GEOMETRIES = bullet(
+    "**Two geometries.** Calculations use each source at full resolution: for the United States, the Census 1:500,000 "
+    "files; for Norway, the 15 countries with national first levels and the 47 countries from the World Bank and OCHA, "
+    "the source files, published as analysis files. The map shows a version simplified with a tolerance of 0.0005 "
+    "degrees, about 50 m; no unit changes its area by more than 2%. Indonesia is not simplified further: the source is "
+    "already generalized. Both geometries carry the same unit codes, so what you see is what we counted on. The "
+    "subdivisions of the other countries come from Natural Earth and are generalized: they are not the official "
+    "national boundaries.")
+
 LICENSE_OLD = "the State Land Service of Latvia (CC BY 4.0), Luxembourg (CC0)"
 LICENSE_NEW = "the State Land Service of Latvia (CC BY 4.0), World Bank Official Boundaries (CC BY 4.0), Luxembourg (CC0)"
 
@@ -100,6 +112,11 @@ def make_section() -> str:
     # 5. what may be out of date
     i, j = _bullet_span(s, "- **What may be out of date.**")
     s = s[:i] + OUT_OF_DATE + s[j:]
+    # 6a. fitting national data and two geometries (RES r3 section 11.1)
+    i, j = _bullet_span(s, "- **Fitting national data to the frame.**")
+    s = s[:i] + FITTING + s[j:]
+    i, j = _bullet_span(s, "- **Two geometries.**")
+    s = s[:i] + TWO_GEOMETRIES + s[j:]
     # 6. license: one name inserted (the text is wrapped: look for the words in the unwrapped bullet)
     i, j = _bullet_span(s, "- **License.**")
     flat = re.sub(r"\n  ", " ", s[i:j])

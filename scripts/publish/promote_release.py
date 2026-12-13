@@ -97,6 +97,20 @@ def layer_unit_ids(store: Any, manifest: dict[str, Any], layer: dict[str, Any]) 
     return {row["unit_id"].strip() for row in reader if row["unit_id"].strip()}
 
 
+def table_unit_ids(store: Any, manifest: dict[str, Any]) -> set[str]:
+    """iso3 values of the tables of a set of the kind table (every CSV with a column iso3); iso3 = unit_id of ADM0."""
+    ids: set[str] = set()
+    for t in manifest["tables"]:
+        ref = t["files"]["csv"]
+        raw = store.get_bytes(manifest["base_path"] + ref["path"])
+        if raw is None:
+            raise GateError("promote", f"{manifest['base_path']}{ref['path']} does not exist in the public bucket")
+        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
+        if "iso3" in (reader.fieldnames or []):
+            ids.update(row["iso3"].strip() for row in reader if row["iso3"].strip())
+    return ids
+
+
 def promote(versions: dict[str, str]) -> int:
     import jsonschema
 
@@ -134,6 +148,13 @@ def promote(versions: dict[str, str]) -> int:
         if known_ids is None:
             known_ids = boundary_unit_ids(store, manifests[BOUNDARIES])
             log.info("boundaries v%s: %d unit_id", versions[BOUNDARIES], len(known_ids))
+        if manifest.get("kind") == "table":
+            used = table_unit_ids(store, manifest)
+            unknown = sorted(used - known_ids)
+            if unknown:
+                raise GateError("promote", f"{dataset}: {len(unknown)} iso3 of its tables are not units of {BOUNDARIES} "
+                                           f"v{versions[BOUNDARIES]}: {unknown[:5]}")
+            log.info("%s: %d iso3 in its tables, all in the boundaries", dataset, len(used))
         for layer in manifest["layers"]:
             used = layer_unit_ids(store, manifest, layer)
             unknown = sorted(used - known_ids)

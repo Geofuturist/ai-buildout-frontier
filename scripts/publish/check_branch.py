@@ -51,6 +51,16 @@ def check(dataset: str, version: str, channel: str, root: Path = ROOT) -> list[s
             problems.append(f"layer yaml {name} is not on this branch")
     if rel.get("kind") == "index" and not (root / "scripts/publish/index_build.py").exists():
         problems.append("the release has kind: index, but scripts/publish/index_build.py is not on this branch")
+    if rel.get("kind") == "table":
+        if not (root / "scripts/publish/table_build.py").exists() or "table_build" not in build_release:
+            problems.append("the release has kind: table, but scripts/publish/table_build.py is not on this branch (or build_release.py does not use it)")
+        if '"table"' not in schema:
+            problems.append("the release has kind: table, the schema of this branch has no such kind")
+        if '"table"' not in read(root / "schemas/manifest.schema.json"):
+            problems.append("the release has kind: table, schemas/manifest.schema.json of this branch has no such kind")
+        for t in rel.get("texts") or []:
+            if not (root / str(t).replace("\\", "/")).exists():
+                problems.append(f"texts file {t} is not on this branch")
     if rel.get("identity") and "def run_identity" not in build_release:
         problems.append("the release has an identity block, the code of this branch has no run_identity")
     if rel.get("phrase_check") and "def run_phrase_check" not in build_release:
