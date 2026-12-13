@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 import build_release as BR  # noqa: E402
 import check_branch as CB  # noqa: E402
 import finalize_release as FR  # noqa: E402
+import make_zenodo_folder as MZ  # noqa: E402
 import promote_release as PR  # noqa: E402
 import scan_meta_texts as SM  # noqa: E402
 import table_build as TB  # noqa: E402
@@ -245,6 +246,23 @@ class TableReleaseTest(unittest.TestCase):
         meta = json.loads((out3 / "meta.json").read_text(encoding="utf-8"))
         self.assertEqual((meta["release"]["doi"], meta["release"]["published_at"]), ("10.5281/zenodo.24999999", "2026-12-14"))
 
+    def test_zenodo_folder_of_a_table_set(self) -> None:
+        rel = copy.deepcopy(self.rel)
+        rel["doi"] = "10.5281/zenodo.24999999"
+        rel["published_at"] = "2026-12-14"
+        out = self.run_release(rel, "final")
+        plan = json.loads((out / "build_plan.json").read_text(encoding="utf-8"))
+        manifest = FR.compose_manifest(plan, out)
+        (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+        _, copies = MZ.plan_copies(out)
+        self.assertEqual(sorted(name for _, name in copies),
+                         sorted(["mentions.csv", "mentions.parquet", "country_summary.csv", "country_summary.parquet",
+                                 "country_layer.csv", "corrections_log.csv", "meta.json", "build_meta.json", "manifest.json"]))
+        self.assertTrue(all(src.is_file() for src, _ in copies))
+        (out / "tables" / "mentions.csv").write_bytes((out / "tables" / "mentions.csv").read_bytes() + b"x")
+        with self.assertRaises(SystemExit):
+            MZ.plan_copies(out)
+
     def stops(self, gate: str, mutate_rel=None) -> None:
         shutil.rmtree(self.tmp / "out", ignore_errors=True)
         rel = copy.deepcopy(self.rel)
@@ -390,7 +408,10 @@ class TableReleaseTest(unittest.TestCase):
 
     def test_check_branch_on_the_real_release(self) -> None:
         self.assertEqual(CB.check("abf-dcpower", "0.1.0", "dev"), [])
-        self.assertTrue(any("doi" in p for p in CB.check("abf-dcpower", "0.1.0", "final")))
+        # Before the DOI is set, final must stop on it; once it is set, final must not mention it.
+        has_doi = load_yaml(REAL_YAML).get("doi") is not None
+        doi_problems = [p for p in CB.check("abf-dcpower", "0.1.0", "final") if "doi" in p]
+        self.assertEqual(bool(doi_problems), not has_doi)
 
     def test_real_yaml_and_texts(self) -> None:
         r = load_yaml(REAL_YAML)
