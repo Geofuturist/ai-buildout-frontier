@@ -248,5 +248,221 @@
       "card_level_missing_adm1": "{country} has no first-level units (such as states, provinces or regions) in the boundary frame of this version, so records are counted for the country only.",
       "card_level_missing_adm2": "{country} has no second-level units (such as counties or departments) in the boundary frame of this version; this is the smallest unit in which records are counted."
     }
+  },
+  "table_views": {
+    "abf-dcpower": {
+      "_note": "Dataset of kind table (never found by name in code). map_table is the table the map reads at build time; category_field is its column; the other tables are read in the browser when the card block opens. Colors: three steps of the data-center plum for the three categories with a figure, warm grey for not_found, no fill for not_checked. Meaning is carried by the labels as well.",
+      "map_table": "country_layer",
+      "summary_table": "country_summary",
+      "statements_table": "mentions",
+      "category_field": "source_category",
+      "categories": [
+        "official",
+        "official_via_media",
+        "non_official_only",
+        "not_found",
+        "not_checked"
+      ],
+      "colors": {
+        "official": "#7a1f64",
+        "official_via_media": "#b5559c",
+        "non_official_only": "#e0a9d2",
+        "not_found": "#c9c2b4",
+        "not_checked": null
+      },
+      "empty_texts": {
+        "not_found": "card_not_found",
+        "not_checked": "card_not_checked"
+      },
+      "official_types": [
+        "statistics_office",
+        "government",
+        "regulator",
+        "system_operator",
+        "parliament"
+      ],
+      "groups_open": 20,
+      "value_labels": {
+        "source_category": {
+          "official": "Official figure",
+          "official_via_media": "Official figure, via media only",
+          "non_official_only": "Non-official sources only",
+          "not_found": "Searched, no figure found",
+          "not_checked": "Not checked"
+        },
+        "dc_scope": {
+          "all_dc": "All data centers",
+          "ai_dc": "AI data centers",
+          "hyperscale": "Hyperscale data centers",
+          "colocation": "Commercial (colocation) data centers",
+          "other": "Other scope (see note)"
+        },
+        "quantity": {
+          "operating_capacity": "Operating capacity",
+          "under_construction": "Under construction",
+          "planned_or_pipeline": "Planned or in the pipeline",
+          "grid_requests": "Grid connection requests",
+          "capacity_unspecified": "Capacity, status not stated",
+          "load": "Load (power drawn)",
+          "consumption": "Electricity consumption",
+          "consumption_share": "Share of national electricity consumption",
+          "projection": "Forecast",
+          "additions": "Additions in a period"
+        },
+        "power_basis": {
+          "it": "IT load",
+          "facility": "Whole site",
+          "grid": "Grid capacity",
+          "unspecified": "Basis not stated"
+        },
+        "geo_scope": {
+          "country": "Whole country",
+          "subnational": "Part of the country"
+        },
+        "verification": {
+          "confirmed": "Re-checked: confirmed",
+          "disputed_fixed": "Re-checked: corrected",
+          "unclear": "Re-checked: unclear",
+          "not_sampled": "Checked by script only"
+        },
+        "row_origin": {
+          "collection": "Collection",
+          "ver_missed": "Found by the re-check",
+          "dcrus_aggregate": "Review of Russian industry sources"
+        },
+        "dimension": {
+          "power": "Power, MW",
+          "apparent_power": "Apparent power, MVA",
+          "energy": "Energy, TWh",
+          "share": "Share, %"
+        },
+        "publisher_type": {
+          "statistics_office": "Statistics office",
+          "government": "Government",
+          "regulator": "Regulator",
+          "system_operator": "Grid operator or utility",
+          "parliament": "Parliament",
+          "intergovernmental": "Intergovernmental body",
+          "research": "Research institute",
+          "think_tank": "Think tank",
+          "industry_association": "Industry association",
+          "consultancy": "Consultancy or real-estate broker",
+          "market_research": "Market research or financial analyst",
+          "company": "Company",
+          "news": "News media",
+          "trade_press": "Trade press",
+          "other": "Other"
+        }
+      },
+      "columns": {
+        "country_layer": [
+          "iso3",
+          "source_category",
+          "n_mentions",
+          "n_origins",
+          "n_official",
+          "latest_published",
+          "latest_published_precision"
+        ],
+        "country_summary": [
+          "iso3",
+          "geo_scope",
+          "region",
+          "dc_scope",
+          "quantity",
+          "dimension",
+          "period_year",
+          "target_year",
+          "ref_period",
+          "n_mentions",
+          "n_origins",
+          "value_min",
+          "value_max",
+          "min_ids",
+          "max_ids",
+          "unit_std",
+          "n_official",
+          "official_min",
+          "official_max",
+          "latest_published",
+          "latest_published_precision",
+          "status"
+        ],
+        "mentions": [
+          "mention_id",
+          "row_origin",
+          "iso3",
+          "geo_scope",
+          "region",
+          "dc_scope",
+          "scope_term",
+          "quantity",
+          "power_basis",
+          "value_as_written",
+          "value_low_std",
+          "value_high_std",
+          "unit_std",
+          "dimension",
+          "ref_period",
+          "period_year",
+          "target_year",
+          "publisher",
+          "publisher_type",
+          "attributed_to",
+          "origin_key",
+          "origin_type",
+          "doc_title",
+          "url",
+          "published_date",
+          "published_precision",
+          "language",
+          "retrieved_at",
+          "doc_sha256",
+          "phrase",
+          "phrase_check",
+          "copies_seen",
+          "verification",
+          "note_en"
+        ]
+      },
+      "texts": {
+        "layer_legend_note": "Colors show who names figures on data-center power, not how much power there is.",
+        "card_block_title": "Statements on data center power",
+        "card_counts": "Statements: {n_mentions} · Sources of figures: {n_origins} · Published by official bodies: {n_official}",
+        "card_intro": "Figures named by the sources below, as they wrote them. They are not our estimate and are not added up or averaged.",
+        "card_not_found": "Searched: no published figure on data center power was found in the sources we checked. This does not mean that none exists.",
+        "card_not_checked": "Not checked yet: we have not searched this country's sources. This does not mean that no figures are published.",
+        "card_official_filter": "Official publishers only",
+        "card_group_range": "Smallest and largest named figure, {period_year}: {value_min}–{value_max} {unit_std}",
+        "card_group_range_forecast": "Smallest and largest named figure for {target_year}: {value_min}–{value_max} {unit_std}",
+        "card_group_no_year": "Named figures, year not stated: they may refer to different years.",
+        "card_group_single": "One named figure: {value} {unit_std}",
+        "card_group_range_official": "Official publishers, {period_year}: {official_min}–{official_max} {unit_std}",
+        "card_group_range_forecast_official": "Official publishers, forecast for {target_year}: {official_min}–{official_max} {unit_std}",
+        "card_group_single_official": "Official publisher: {official_min} {unit_std}",
+        "card_official_none": "No statement for this country is published by an official body.",
+        "card_basis_unspecified": "The source does not say whether this is IT load, site power or grid capacity.",
+        "card_quote_language": "Quoted in the language of the document.",
+        "card_field_origin": "Named by",
+        "card_field_publisher": "Published by",
+        "card_field_attributed": "Attributed to",
+        "card_field_period": "Refers to",
+        "card_field_target_year": "Forecast for",
+        "card_field_published": "Published",
+        "card_field_document": "Document",
+        "card_field_basis": "Basis",
+        "card_field_note": "Note",
+        "card_copies_seen": "Also reported in {n} other documents.",
+        "card_copies_seen_one": "Also reported in one other document.",
+        "card_show_all": "Show all {n} statements",
+        "card_download_csv": "Download these statements (CSV)",
+        "card_cite": "Cite this statement",
+        "chart_x_year": "Year",
+        "chart_x_target_year": "Forecast year",
+        "chart_y": "Named figure, {unit_std}",
+        "chart_caption": "Each dot is one statement; filled dots are published by official bodies, and a vertical line is a range given in the document. The dots are not joined: they are separate statements, not a time series.",
+        "card_failed": "The statements could not be loaded. Please try again later, or download the files from the data page."
+      }
+    }
   }
 }

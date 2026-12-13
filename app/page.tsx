@@ -13,6 +13,7 @@ export default function HomePage() {
     source_logos: d.source_logos,
     status_legend: d.status_legend,
     index: d.index,
+    table_views: d.table_views,
     unit_words: d.unit_words,
     countries: d.countries,
   };

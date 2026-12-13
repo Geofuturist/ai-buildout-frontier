@@ -15,7 +15,7 @@ export interface LicenseInfo {
   id: string;
   name: string;
   url: string;
-  family: 'public_domain' | 'attribution' | 'share_alike' | 'non_commercial';
+  family: 'public_domain' | 'attribution' | 'share_alike' | 'non_commercial' | 'none_stated';
   attribution_text: string;
 }
 
@@ -185,7 +185,7 @@ export interface LayerEntry {
 export interface DatasetInfo {
   dataset: string;
   /** 'boundaries' when the metadata of the dataset have kind = boundaries, otherwise 'layers' */
-  kind: 'boundaries' | 'layers' | 'index';
+  kind: 'boundaries' | 'layers' | 'index' | 'table';
   version: string;
   tag: string;
   doi: string | null;
@@ -244,8 +244,51 @@ export interface IndexSource {
   };
 }
 
+/**
+ * A dataset of kind table as the site reads it (scripts/web/table-manifest.mjs; content/site.json table_views). The map
+ * colors countries by `countries` (iso3 -> [category, n_mentions, n_origins, n_official]); the other two tables are loaded in
+ * the browser from `files`.
+ */
+export interface TableView {
+  dataset: string;
+  version: string;
+  doi: string | null;
+  published_at: string;
+  title: string;
+  domain: string;
+  description: string;
+  license: LicenseInfo;
+  rights_note: string;
+  coverage: { geography: string; iso3?: string | string[] | null; n_units_frame: number | null; n_units_covered: number | null; n_records: number; known_gaps: string[] };
+  freshness: { source_current_through: string | null; source_cadence: string; built_at: string; next_check: string | null };
+  verification: { levels?: Record<string, number>; method: string; sample_share?: Record<string, number> };
+  citation: { text: string; record_pattern: string };
+  sources: SourceInfo[];
+  fields: Record<string, { file: string; description: string; rows: number }>;
+  map_table: string;
+  summary_table: string;
+  statements_table: string;
+  category_field: string;
+  categories: string[];
+  /** category -> #rrggbb, or null for no fill */
+  colors: Record<string, string | null>;
+  /** category of a country without statements -> key of `texts` of the one line the card shows while the layer is on */
+  empty_texts: Record<string, string>;
+  official_types: string[];
+  groups_open: number;
+  value_labels: Record<string, Record<string, string>>;
+  texts: Record<string, string>;
+  countries: Record<string, [string, number, number, number]>;
+  /** countries that have statements, sorted */
+  statement_countries: string[];
+  files: { summary?: { url: string; bytes: number }; statements?: { url: string; bytes: number } };
+  tables: { table_id: string; rows: number; files: Record<string, FileRef> }[];
+}
+
 export interface AbfData {
   index: IndexSource | null;
+  /** datasets of kind table, by dataset name */
+  table_views: Record<string, TableView>;
   generated_at: string;
   channel: 'final' | 'dev';
   base_url: string;

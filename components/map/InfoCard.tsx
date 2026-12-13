@@ -7,10 +7,15 @@ import DownloadMenu from './DownloadMenu';
 import { Downloads } from './parts';
 import { ItemsCard, PlaceCard, PopupCard, RecordShell } from './RecordViews';
 import Shell from './Shell';
+import TableInfo from './TableInfo';
 import type { CardState, MapData } from './types';
 
 export default function InfoCard({ data, card, typeFilter, onClose }: { data: MapData; card: CardState; typeFilter: string | null; onClose: () => void }) {
   if (!card) return null;
+  if (card.type === 'table') {
+    const view = data.table_views[card.dataset];
+    return view ? <TableInfo view={view} onClose={onClose} /> : null;
+  }
   const layer = data.layers.find((l) => l.layer_id === card.layerId);
   if (!layer) return null;
   const meta = data.metas[layer.meta_id];
