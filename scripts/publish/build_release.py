@@ -32,6 +32,7 @@ import check_dc_phrases
 import check_gem_phrases
 import check_layers_phrases
 import index_build
+import table_build
 import layer_build
 import rollup_check
 import superset_check
@@ -467,8 +468,8 @@ def run(args: argparse.Namespace) -> int:
     tmp_dir.mkdir(parents=True, exist_ok=True)
 
     # a release of the kind index (abf-index) has no layers and needs no boundary files: only the index files (SPEC_INDEX r8 section 7)
-    if rel.get("kind") == "index" and rel.get("layers"):
-        raise GateError("G14", "a release of the kind index must not list layers")
+    if rel.get("kind") in ("index", "table") and rel.get("layers"):
+        raise GateError("G14", f"a release of the kind {rel['kind']} must not list layers")
     boundaries = load_boundaries(rel) if rel.get("layers") or dataset == "abf-boundaries" else None
     if boundaries is not None:
         registry_report(boundaries, report)
@@ -535,6 +536,13 @@ def run(args: argparse.Namespace) -> int:
     if index_entries:
         plan_extra += [{"path": e["listing_file"], "description": f"List of the country files of {e['index_id']} with their SHA-256 and row counts"}
                        for e in index_entries]
+    table_result = table_build.build_tables(rel, out, report, doi, built_at, published_at)
+    if table_result is not None:
+        table_entry, table_meta_path, table_meta = table_result
+        metas.append((table_meta_path, table_meta))
+        check_lists[table_meta["layer_id"]] = [c["id"] for c in table_meta["verification"]["automated_checks"]]
+    else:
+        table_entry = None
     if rel.get("identity"):
         run_identity(rel["identity"], out, report)
     if rel.get("phrase_check"):
@@ -567,6 +575,9 @@ def run(args: argparse.Namespace) -> int:
     }
     if rel.get("kind") == "index":
         plan["kind"] = "index"
+    if table_entry is not None:
+        plan["kind"] = "table"
+        plan.update(table_entry)
     if index_entries:
         plan["indexes"] = index_entries
     if rel.get("license"):
@@ -584,6 +595,8 @@ def run(args: argparse.Namespace) -> int:
     names += [e["path"] for e in plan_extra if not e["path"].startswith("index/")]
     names += [a["path"] for a in source_archives]
     names += index_build.index_zenodo_names(index_entries)
+    if table_entry is not None:
+        names += table_build.table_zenodo_names(table_entry)
     names.append("manifest.json  (after verify_release.py --save-manifest)")
     seen: list[str] = []
     for n in names:

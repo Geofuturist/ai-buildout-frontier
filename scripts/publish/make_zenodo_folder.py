@@ -60,6 +60,12 @@ def manifest_refs(manifest: dict) -> dict[str, dict]:
         add(ref)
     for ref in manifest.get("source_archives", []):
         add(ref)
+    if manifest.get("kind") == "table":
+        add(manifest["meta"])
+        add(manifest["build_meta"])
+        for table in manifest["tables"]:
+            for ref in table["files"].values():
+                add(ref)
     for ix in manifest.get("indexes", []):
         for key in ("meta", "build_meta", "adm0_other", "summary", "archive"):
             add(ix[key])
@@ -102,6 +108,9 @@ def plan_copies(release_dir: Path) -> tuple[dict, list[tuple[Path, str]]]:
     seen: dict[str, str] = {}
     for name in listed_names(zf.read_text(encoding="utf-8")):
         src = release_dir / name
+        if not src.is_file() and manifest.get("kind") == "table" and (release_dir / "tables" / name).is_file():
+            name = f"tables/{name}"         # a table set: the tables are in the sub-folder tables, Zenodo gets them flat
+            src = release_dir / name
         if not src.is_file():
             raise SystemExit(f"STOP: {name} is listed in zenodo_files.txt but is not in the release folder")
         target = src.name

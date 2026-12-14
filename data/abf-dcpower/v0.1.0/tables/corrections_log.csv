@@ -1,0 +1,542 @@
+mention_id,field,was,became,basis
+AUS-001,doc_title,2026 ESOO Data Centre Forecasting Overview,,not found in the document: field emptied
+AUS-001,geo_scope,country,subnational,verification verdict disputed: proposed value
+AUS-001,region,,NEM,verification verdict disputed: proposed value
+AUS-001,region,NEM,National Electricity Market (NEM),"AEMO NEM ESOO: shared document SHA-256, document address (/nem_esoo/), phrase of AUS-022 'across the NEM' (SPEC r3)"
+AUS-002,doc_title,2026 ESOO Data Centre Forecasting Overview,,not found in the document: field emptied
+AUS-002,geo_scope,country,subnational,verification verdict disputed: proposed value
+AUS-002,region,,NEM,verification verdict disputed: proposed value
+AUS-002,region,NEM,National Electricity Market (NEM),"AEMO NEM ESOO: shared document SHA-256, document address (/nem_esoo/), phrase of AUS-022 'across the NEM' (SPEC r3)"
+AUS-003,doc_title,2026 ESOO Data Centre Forecasting Overview,,not found in the document: field emptied
+AUS-003,geo_scope,country,subnational,verification verdict disputed: proposed value
+AUS-003,power_basis,grid,unspecified,verification verdict disputed: proposed value
+AUS-003,quantity,grid_requests,planned_or_pipeline,verification verdict disputed: proposed value
+AUS-003,region,,NEM,verification verdict disputed: proposed value
+AUS-003,region,NEM,National Electricity Market (NEM),"AEMO NEM ESOO: shared document SHA-256, document address (/nem_esoo/), phrase of AUS-022 'across the NEM' (SPEC r3)"
+AUS-004,attributed_to,"AEMO, 2026 Electricity Statement of Opportunities",AEMO,rule R3: longest initial segment of whole parts found in the document
+AUS-005,attributed_to,"AEMO, 2026 Electricity Statement of Opportunities",AEMO,rule R3: longest initial segment of whole parts found in the document
+AUS-006,attributed_to,"AEMO, 2026 Electricity Statement of Opportunities",AEMO,rule R3: longest initial segment of whole parts found in the document
+AUS-007,attributed_to,"AEMO, 2026 Electricity Statement of Opportunities",AEMO,rule R3: longest initial segment of whole parts found in the document
+AUS-008,attributed_to,"AEMO, 2026 ESOO",AEMO,rule R3: longest initial segment of whole parts found in the document
+AUS-008,scope_term,data centre sector annual consumption,,not found in the document: field emptied
+AUS-009,attributed_to,"AEMO, 2026 ESOO",AEMO,rule R3: longest initial segment of whole parts found in the document
+AUS-009,scope_term,data centre sector annual consumption,,not found in the document: field emptied
+AUS-010,attributed_to,"CommBank estimates, based on public announcements",CommBank estimates,rule R3: longest initial segment of whole parts found in the document
+AUS-012,attributed_to,[non-Latin text: kept in the internal build log],Nvidia,"RES table of agent notes, check = found_in_doc"
+AUS-018,attributed_to,CBRE (latest report),CBRE,rule R2: text in parentheses removed
+AUS-019,attributed_to,CBRE (latest report),CBRE,rule R2: text in parentheses removed
+AUS-020,attributed_to,[non-Latin text: kept in the internal build log],AEMO,"RES table of agent notes, check = found_in_doc"
+AUS-021,attributed_to,[non-Latin text: kept in the internal build log],AEMO,"RES table of agent notes, check = found_in_doc"
+AUS-022,doc_title,2026 ESOO Data Centre Forecasting Overview,,not found in the document: field emptied
+AUS-022,geo_scope,country,subnational,verification verdict disputed: proposed value
+AUS-022,region,,NEM,verification verdict disputed: proposed value
+AUS-022,region,NEM,National Electricity Market (NEM),"AEMO NEM ESOO: shared document SHA-256, document address (/nem_esoo/), phrase of AUS-022 'across the NEM' (SPEC r3)"
+AUS-022,scope_term,"data centre demand (average monthly, NEM)",data centre demand,rule R2: text in parentheses removed
+AUS-023,doc_title,2026 ESOO Data Centre Forecasting Overview,,not found in the document: field emptied
+AUS-023,geo_scope,country,subnational,verification verdict disputed: proposed value
+AUS-023,region,,NEM,verification verdict disputed: proposed value
+AUS-023,region,NEM,National Electricity Market (NEM),"AEMO NEM ESOO: shared document SHA-256, document address (/nem_esoo/), phrase of AUS-022 'across the NEM' (SPEC r3)"
+AUS-023,scope_term,"data centre demand (average monthly, NEM)",data centre demand,rule R2: text in parentheses removed
+BRA-001,attributed_to,CBRE (pesquisa divulgada pelo Neofeed),CBRE,rule R2: text in parentheses removed
+BRA-002,attributed_to,"Marcio Rea, diretor-geral do ONS (workshop da ANEEL)",Marcio Rea,rule R3: longest initial segment of whole parts found in the document
+BRA-002,origin_key,ONS,"ONS (National Electric System Operator, Brazil)",English origin_key (RES table)
+BRA-003,attributed_to,"Thiago Prado, presidente da EPE",Thiago Prado,rule R3: longest initial segment of whole parts found in the document
+BRA-003,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-004,attributed_to,"Thiago Prado, presidente da EPE (entrevista ao energy talks)",Thiago Prado,rule R3: longest initial segment of whole parts found in the document
+BRA-004,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-005,attributed_to,"Thiago Prado, presidente da EPE (entrevista ao energy talks)",Thiago Prado,rule R3: longest initial segment of whole parts found in the document
+BRA-005,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-006,attributed_to,ONS (pedidos de conexão formalizados),ONS,rule R2: text in parentheses removed
+BRA-006,origin_key,ONS,"ONS (National Electric System Operator, Brazil)",English origin_key (RES table)
+BRA-007,origin_key,ONS,"ONS (National Electric System Operator, Brazil)",English origin_key (RES table)
+BRA-008,attributed_to,"Thiago Ivanoski, diretor da EPE",Thiago Ivanoski,rule R3: longest initial segment of whole parts found in the document
+BRA-008,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-009,attributed_to,PDE 2034 (EPE),PDE 2034,rule R2: text in parentheses removed
+BRA-009,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-010,attributed_to,PDE 2035 apresentado pela EPE,,not found in the document: field emptied
+BRA-010,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-010,region,Nordeste,Northeast Region (Nordeste),English form of region (RES table)
+BRA-011,attributed_to,MME (material do encontro),MME,rule R2: text in parentheses removed
+BRA-011,origin_key,MME,"MME (Ministry of Mines and Energy, Brazil)",English origin_key (RES table)
+BRA-011,scope_term,projetos de data centers com pareceres de acesso aprovados,,not found in the document: field emptied
+BRA-012,attributed_to,"Camila Ramos, CEO da Clean Energy Latin America (CELA)",Camila Ramos,rule R3: longest initial segment of whole parts found in the document
+BRA-012,doc_title,Redata e a demanda de energia (MobileTime),"Redata traz demandas de energia dos data centers, diz CEO",not found in the document: replaced by the HTML <title>
+BRA-012,origin_key,CELA,CELA (Clean Energy Latin America),English origin_key (RES table)
+BRA-012,scope_term,pedidos de conexão (primeiras 24 horas após a sanção do Redata),pedidos de conexão,rule R2: text in parentheses removed
+BRA-013,doc_title,Brazil consolidates position as digital hub with accelerated data center expansion,Brazil Consolidates Position as Digital Hub with Accelerated Data Center Expansion,rule R1: spelling of the document (case only)
+BRA-013,origin_key,ABDC,ABDC (Brazilian Data Center Association),English origin_key (RES table)
+BRA-014,doc_title,Brazil consolidates position as digital hub with accelerated data center expansion,Brazil Consolidates Position as Digital Hub with Accelerated Data Center Expansion,rule R1: spelling of the document (case only)
+BRA-014,origin_key,ABDC,ABDC (Brazilian Data Center Association),English origin_key (RES table)
+BRA-015,attributed_to,"datacenterHawk, dados divulgados pela ABDC",datacenterHawk,rule R3: longest initial segment of whole parts found in the document
+BRA-015,origin_key,ABDC,ABDC (Brazilian Data Center Association),English origin_key (RES table)
+BRA-017,attributed_to,[non-Latin text: kept in the internal build log],MME e EPE,"RES table of agent notes, check = found_in_doc"
+BRA-017,attributed_to,MME e EPE,,not found in the document: field emptied
+BRA-017,origin_key,EPE,"EPE (Energy Research Office, Brazil)",English origin_key (RES table)
+BRA-018,scope_term,demanda de energia dos data centers,,not found in the document: field emptied
+BRA-023,attributed_to,[non-Latin text: kept in the internal build log],Scala Data Centers,"RES table of agent notes, check = found_in_doc"
+BRA-023,scope_term,"data centers de IA (Scala AI City, Eldorado do Sul)",data centers de IA,rule R2: text in parentheses removed
+BRA-024,(row added),,VM-BRA,addition: ver_missed
+BRA-024,origin_key,MME,"MME (Ministry of Mines and Energy, Brazil)",English origin_key (RES table)
+CAN-001,origin_key,CER,CER (Canada Energy Regulator),English origin_key (RES table)
+CAN-002,origin_key,CER,CER (Canada Energy Regulator),English origin_key (RES table)
+CAN-003,origin_key,CER,CER (Canada Energy Regulator),English origin_key (RES table)
+CAN-004,origin_key,CER,CER (Canada Energy Regulator),English origin_key (RES table)
+CAN-004,scope_term,data centre load growth,Data centre load growth,rule R1: spelling of the document (case only)
+CAN-005,origin_key,CER,CER (Canada Energy Regulator),English origin_key (RES table)
+CAN-007,scope_term,"total IT capacity ... live, under construction, committed, and early-stage projects",,not found in the document: field emptied
+CAN-009,attributed_to,Hydro-Québec (communiqué de presse du 19 février),Hydro-Québec,rule R2: text in parentheses removed
+CAN-010,attributed_to,Hydro-Québec (communiqué de presse du 19 février),Hydro-Québec,rule R2: text in parentheses removed
+CAN-011,attributed_to,Hydro-Québec Distribution,,not found in the document: field emptied
+CAN-012,attributed_to,"federal presentation prepared by a government department (ISED) for the AI minister, obtained by CP",,not found in the document: field emptied
+CAN-012,origin_key,[non-Latin text: kept in the internal build log],ISED (federal presentation),English origin_key (RES table)
+CAN-013,attributed_to,"federal presentation prepared by a government department (ISED) for the AI minister, obtained by CP",,not found in the document: field emptied
+CAN-013,origin_key,[non-Latin text: kept in the internal build log],ISED (federal presentation),English origin_key (RES table)
+CAN-014,attributed_to,"The Canadian Press; federal document of Innovation, Science and Economic Development Canada",The Canadian Press,rule R3: longest initial segment of whole parts found in the document
+CAN-014,origin_key,[non-Latin text: kept in the internal build log],ISED (federal presentation),English origin_key (RES table)
+CAN-015,attributed_to,"The Canadian Press; federal document of Innovation, Science and Economic Development Canada",The Canadian Press,rule R3: longest initial segment of whole parts found in the document
+CAN-015,dc_scope,all_dc,ai_dc,phrase '337 megawatts now in operation' found in the saved document
+CAN-015,origin_key,[non-Latin text: kept in the internal build log],ISED (federal presentation),English origin_key (RES table)
+CAN-015,scope_term,proposed data centre projects,AI data centre capacity,"RES table of agent notes, check = found_in_doc"
+CAN-016,doc_title,AESO Data Centre Update September 2025,,not found in the document: field emptied
+CAN-017,doc_title,AESO Data Centre Update September 2025,,not found in the document: field emptied
+CAN-019,doc_title,Data centres in Canada: current state,Data centres in Canada: Current state,rule R1: spelling of the document (case only)
+CAN-020,doc_title,[non-Latin text: kept in the internal build log],Canada Data Center Portfolio,"RES table of agent notes, check = found_in_doc"
+CAN-020,scope_term,operational capacity (Toronto),operational capacity,rule R2: text in parentheses removed
+CAN-021,doc_title,[non-Latin text: kept in the internal build log],Canada Data Center Portfolio,"RES table of agent notes, check = found_in_doc"
+CAN-021,scope_term,future data center capacity pipeline,,not found in the document: field emptied
+CAN-022,attributed_to,federal presentation prepared by a government department for the AI minister,,not found in the document: field emptied
+CAN-022,origin_key,[non-Latin text: kept in the internal build log],ISED (federal presentation),English origin_key (RES table)
+CAN-023,attributed_to,federal presentation prepared by a government department for the AI minister,,not found in the document: field emptied
+CAN-023,origin_key,[non-Latin text: kept in the internal build log],ISED (federal presentation),English origin_key (RES table)
+CHN-005,attributed_to,Chinese government figures (as cited by Carbon Brief),,not found in the document: field emptied
+CHN-005,origin_key,[non-Latin text: kept in the internal build log],Government of China (figures cited by Carbon Brief),English origin_key (RES table)
+CHN-005,scope_term,China's data centers (electricity demand),China's data centers,rule R2: text in parentheses removed
+CHN-006,attributed_to,Chinese government figures (as cited by Carbon Brief),,not found in the document: field emptied
+CHN-006,origin_key,[non-Latin text: kept in the internal build log],Government of China (figures cited by Carbon Brief),English origin_key (RES table)
+CHN-006,scope_term,China's data centers (electricity demand),China's data centers,rule R2: text in parentheses removed
+CHN-007,attributed_to,Chinese government figures (as cited by Carbon Brief),,not found in the document: field emptied
+CHN-007,origin_key,[non-Latin text: kept in the internal build log],Government of China (figures cited by Carbon Brief),English origin_key (RES table)
+CHN-007,scope_term,China's data centers (electricity demand),China's data centers,rule R2: text in parentheses removed
+CHN-008,origin_key,[non-Latin text: kept in the internal build log],National Data Administration (China),English origin_key (RES table)
+CHN-009,origin_key,[non-Latin text: kept in the internal build log],National Data Administration (China),English origin_key (RES table)
+CHN-010,origin_key,[non-Latin text: kept in the internal build log],China Electricity Council (CEC),English origin_key (RES table)
+CHN-011,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+CHN-012,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+DEU-001,doc_title,Presseinformation: Rechenzentren in Deutschland: KI treibt das Wachstum,Rechenzentren in Deutschland: KI treibt das Wachstum,rule R4: genre label removed
+DEU-001,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-001,value_high,2.980,2980,number parsed by the separator rule of the document language
+DEU-001,value_low,2.980,2980,number parsed by the separator rule of the document language
+DEU-002,doc_title,Presseinformation: Rechenzentren in Deutschland: KI treibt das Wachstum,Rechenzentren in Deutschland: KI treibt das Wachstum,rule R4: genre label removed
+DEU-002,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-002,scope_term,Rechenzentren (Marke),Rechenzentren,rule R2: text in parentheses removed
+DEU-002,value_high,5.000,5000,number parsed by the separator rule of the document language
+DEU-002,value_low,5.000,5000,number parsed by the separator rule of the document language
+DEU-003,doc_title,Presseinformation: Rechenzentren in Deutschland: KI treibt das Wachstum,Rechenzentren in Deutschland: KI treibt das Wachstum,rule R4: genre label removed
+DEU-003,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-003,scope_term,Rechenzentren (Marke),Rechenzentren,rule R2: text in parentheses removed
+DEU-003,value_high,3.000,3000,number parsed by the separator rule of the document language
+DEU-003,value_low,3.000,3000,number parsed by the separator rule of the document language
+DEU-004,doc_title,Presseinformation: Rechenzentren in Deutschland: KI treibt das Wachstum,Rechenzentren in Deutschland: KI treibt das Wachstum,rule R4: genre label removed
+DEU-004,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-004,scope_term,KI-Kapazitäten (KI-Rechenzentren),KI-Kapazitäten,rule R2: text in parentheses removed
+DEU-005,doc_title,Presseinformation: Rechenzentren in Deutschland: KI treibt das Wachstum,Rechenzentren in Deutschland: KI treibt das Wachstum,rule R4: genre label removed
+DEU-005,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-005,scope_term,KI-Kapazitäten (KI-Rechenzentren),KI-Kapazitäten,rule R2: text in parentheses removed
+DEU-005,value_high,2.020,2020,number parsed by the separator rule of the document language
+DEU-005,value_low,2.020,2020,number parsed by the separator rule of the document language
+DEU-006,doc_title,Presseinformation: Rechenzentren in Deutschland: KI treibt das Wachstum,Rechenzentren in Deutschland: KI treibt das Wachstum,rule R4: genre label removed
+DEU-006,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-006,scope_term,Energiebedarf (Rechenzentren),Energiebedarf,rule R2: text in parentheses removed
+DEU-007,attributed_to,Bundesregierung (Antwort),Bundesregierung,rule R2: text in parentheses removed
+DEU-007,origin_key,Bundesregierung,Federal Government (Germany),English origin_key (RES table)
+DEU-008,attributed_to,[non-Latin text: kept in the internal build log],Gutachten im Auftrag des Bundeswirtschaftsministeriums,"RES table of agent notes, check = found_in_doc"
+DEU-008,origin_key,BMWK-Gutachten,BMWK-commissioned study (cited by the Federal Government),English origin_key (RES table)
+DEU-009,attributed_to,[non-Latin text: kept in the internal build log],Gutachten im Auftrag des Bundeswirtschaftsministeriums,"RES table of agent notes, check = found_in_doc"
+DEU-009,origin_key,BMWK-Gutachten,BMWK-commissioned study (cited by the Federal Government),English origin_key (RES table)
+DEU-010,scope_term,Rechenzentren (Anteil in Deutschland),Rechenzentren,rule R2: text in parentheses removed
+DEU-011,scope_term,Rechenzentren (Energieverbrauch in Deutschland),Rechenzentren,rule R2: text in parentheses removed
+DEU-012,doc_title,Blickpunkt: Energieverbrauch von Datenzentren,,not found in the document: field emptied
+DEU-012,scope_term,Rechenzentren (aktiv am Netz),Rechenzentren,rule R2: text in parentheses removed
+DEU-013,doc_title,Designing Tomorrow's Data Centres Today (Germany's next generation),Designing Tomorrow's Data Centres Today,rule R2: text in parentheses removed
+DEU-014,attributed_to,Borderstep Institut (Studie im Auftrag von Bitkom),Borderstep Institut,rule R2: text in parentheses removed
+DEU-014,doc_title,Rechenzentren in Deutschland: Aktuelle Marktentwicklungen - Update 2025 (Studienbericht),,not found in the document: field emptied
+DEU-014,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-014,value_high,1.450,1450,number parsed by the separator rule of the document language
+DEU-014,value_low,1.450,1450,number parsed by the separator rule of the document language
+DEU-015,attributed_to,Borderstep Institut (Studie im Auftrag von Bitkom),Borderstep Institut,rule R2: text in parentheses removed
+DEU-015,doc_title,Rechenzentren in Deutschland: Aktuelle Marktentwicklungen - Update 2025 (Studienbericht),,not found in the document: field emptied
+DEU-015,origin_key,Bitkom (Borderstep),Bitkom (Borderstep study),English origin_key (RES table)
+DEU-015,scope_term,installierte Kapazitäten aller Rechenzentren und kleineren IT-Installationen,,not found in the document: field emptied
+DEU-015,value_high,2.980,2980,number parsed by the separator rule of the document language
+DEU-015,value_low,2.980,2980,number parsed by the separator rule of the document language
+DEU-016,attributed_to,Mitnetz Strom (Netzbetreiber),Mitnetz Strom,rule R2: text in parentheses removed
+DEU-016,region,"Mitnetz-Gebiet (Brandenburg, Sachsen, Sachsen-Anhalt, Thüringen)","Mitnetz area (Brandenburg, Saxony, Saxony-Anhalt, Thuringia)",English form of region (RES table)
+DEU-016,scope_term,Anschlussanfragen für Datacenter (Mitnetz Strom),Anschlussanfragen für Datacenter,rule R2: text in parentheses removed
+DEU-017,attributed_to,Stromnetz Berlin (Zuteilungsverfahren 2025),Stromnetz Berlin,rule R2: text in parentheses removed
+DEU-017,scope_term,Anschlussanfragen (Stromnetz Berlin),Anschlussanfragen,rule R2: text in parentheses removed
+DEU-018,scope_term,puissance totale (Allemagne),puissance totale,rule R2: text in parentheses removed
+ESP-001,doc_title,Nota de prensa: proyecto de Real Decreto sobre centros de datos,,not found in the document: field emptied
+ESP-001,scope_term,potencia de computación (Estrategia de Inteligencia Artificial),potencia de computación,rule R2: text in parentheses removed
+ESP-002,doc_title,Nota de prensa: proyecto de Real Decreto sobre centros de datos,,not found in the document: field emptied
+ESP-002,scope_term,demanda eléctrica de la potencia de computación (Estrategia de IA),,not found in the document: field emptied
+ESP-003,doc_title,Nota de prensa: proyecto de Real Decreto sobre centros de datos,,not found in the document: field emptied
+ESP-003,scope_term,derechos de acceso y conexión a la red eléctrica (centros de datos),derechos de acceso y conexión a la red eléctrica,rule R2: text in parentheses removed
+ESP-006,attributed_to,Colliers (Data Centers Iberian Region Snapshot),Colliers,rule R2: text in parentheses removed
+ESP-006,region,Península Ibérica (España y Portugal),Iberian Peninsula (Spain and Portugal),English form of region (RES table)
+ESP-007,attributed_to,Colliers (Data Centers Iberian Region Snapshot),Colliers,rule R2: text in parentheses removed
+ESP-008,scope_term,potencia (centenar de centros de datos),potencia,rule R2: text in parentheses removed
+ESP-009,scope_term,potencia (centenar de centros de datos),potencia,rule R2: text in parentheses removed
+ESP-009,value_high,2.537,2537,number parsed by the separator rule of the document language
+ESP-009,value_low,2.537,2537,number parsed by the separator rule of the document language
+ESP-010,attributed_to,Bank of America Global Research,,not found in the document: field emptied
+ESP-010,origin_key,Bank of America,Bank of America Global Research,English origin_key (RES table)
+ESP-010,scope_term,carga informática (capacidad de los centros de datos),carga informática,rule R2: text in parentheses removed
+ESP-011,scope_term,instalaciones de centros de datos (potencia),,not found in the document: field emptied
+FIN-001,scope_term,[non-Latin text: kept in the internal build log],grid connection enquiries for electricity consumption,"RES table of agent notes, check = found_in_doc"
+FIN-001,scope_term,grid connection enquiries for electricity consumption,,not found in the document: field emptied
+FIN-003,doc_title,Government prepares new grid connection priority rules in response to data centre boom,Government Prepares New Grid Connection Priority Rules in Response to Data Centre Boom,rule R1: spelling of the document (case only)
+FIN-003,scope_term,[non-Latin text: kept in the internal build log],agreed grid connection agreements,"RES table of agent notes, check = found_in_doc"
+FIN-004,scope_term,[non-Latin text: kept in the internal build log],kaikkien Suomen datakeskusten yhteenlaskettu kokonaiskulutus,"RES table of agent notes, check = found_in_doc"
+FIN-005,doc_title,Valtuustoaloite: Datakeskushankkeiden edistäminen Joensuussa vain ehdolla...,,not found in the document: field emptied
+FIN-005,origin_key,Valtioneuvosto (selvitys 11/2025),"Valtioneuvosto (Government of Finland, report 11/2025)",English origin_key (RES table)
+FIN-006,attributed_to,Fingrid (kantaverkkoyhtiö),Fingrid,rule R2: text in parentheses removed
+FIN-006,doc_title,Valtuustoaloite: Datakeskushankkeiden edistäminen Joensuussa vain ehdolla...,,not found in the document: field emptied
+FIN-006,scope_term,kyselyt datakeskusten sähköverkkoon liittymisestä,,not found in the document: field emptied
+FIN-007,attributed_to,Statnett (projections),Statnett,rule R2: text in parentheses removed
+FIN-007,scope_term,power consumption from data centres,Power consumption from data centres,rule R1: spelling of the document (case only)
+FRA-001,origin_key,Ministère de l'Economie (FR),Ministère de l'Economie (France),English origin_key (RES table)
+FRA-001,scope_term,puissance électrique recherchée (projets de datacenters IA),puissance électrique recherchée,rule R2: text in parentheses removed
+FRA-002,origin_key,Ministère de l'Economie (FR),Ministère de l'Economie (France),English origin_key (RES table)
+FRA-002,scope_term,puissance électrique recherchée (projets de datacenters IA),puissance électrique recherchée,rule R2: text in parentheses removed
+FRA-003,scope_term,centres de données (droits d'accès attribués),centres de données,rule R2: text in parentheses removed
+FRA-004,scope_term,droits d'accès au réseau de transport attribués (tous consommateurs),droits d'accès au réseau de transport attribués,rule R2: text in parentheses removed
+FRA-005,doc_title,Communiqué de presse: résultats annuels 2025,Résultats annuels 2025,rule R4: genre label removed
+FRA-006,origin_key,Fédération Nationale des Travaux Publics (FNTP),FNTP (Fédération Nationale des Travaux Publics),English origin_key (RES table)
+FRA-010,scope_term,Datacenters commerciaux (puissance disponible),Datacenters commerciaux,rule R2: text in parentheses removed
+FRA-011,scope_term,Datacenters commerciaux (puissance disponible),Datacenters commerciaux,rule R2: text in parentheses removed
+FRA-012,scope_term,capacité opérationnelle (Paris),capacité opérationnelle,rule R2: text in parentheses removed
+FRA-013,scope_term,en construction (Paris),en construction,rule R2: text in parentheses removed
+FRA-014,scope_term,planifiés (Paris),planifiés,rule R2: text in parentheses removed
+FRA-015,scope_term,capacité totale (Paris),capacité totale,rule R2: text in parentheses removed
+FRA-017,attributed_to,"SoftBank Group Corp. (announcement, Choose France 2026)",SoftBank Group Corp.,rule R2: text in parentheses removed
+GBR-001,scope_term,[non-Latin text: kept in the internal build log],demand connection applications,"RES table of agent notes, check = found_in_doc"
+GBR-003,attributed_to,Savills (Q1 2026 market report),Savills,rule R2: text in parentheses removed
+GBR-004,attributed_to,Savills (Q1 2026 market report),Savills,rule R2: text in parentheses removed
+GBR-005,ref_period,unspecified,Jun 2026,period stated in the phrase: 'Jun 2026'
+GBR-005,scope_term,Operational capacity (London),Operational capacity,rule R2: text in parentheses removed
+GBR-006,attributed_to,UK Compute Roadmap (DSIT and UKRI),UK Compute Roadmap,rule R2: text in parentheses removed
+GBR-006,origin_key,DSIT,"DSIT (UK Compute Roadmap, with UKRI)",English origin_key (RES table)
+GBR-006,publisher,[non-Latin text: kept in the internal build log],BeBeez,"RES table of agent notes, check = name"
+GBR-007,attributed_to,NESO (National Energy System Operator),NESO,rule R2: text in parentheses removed
+GBR-007,publisher,[non-Latin text: kept in the internal build log],BeBeez,"RES table of agent notes, check = name"
+GBR-008,attributed_to,NESO (National Energy System Operator),NESO,rule R2: text in parentheses removed
+GBR-008,publisher,[non-Latin text: kept in the internal build log],BeBeez,"RES table of agent notes, check = name"
+GBR-009,attributed_to,NESO (National Energy System Operator),NESO,rule R2: text in parentheses removed
+GBR-009,publisher,[non-Latin text: kept in the internal build log],BeBeez,"RES table of agent notes, check = name"
+GBR-010,attributed_to,NESO Future Energy Scenarios,,not found in the document: field emptied
+GBR-010,doc_title,Data centres and the renewable opportunity (webinar),Data centres and the renewable opportunity,rule R2: text in parentheses removed
+GBR-011,doc_title,Data Centres: What are data centres and how will they influence the future energy system?,,not found in the document: field emptied
+GBR-012,doc_title,Data Centres: What are data centres and how will they influence the future energy system?,,not found in the document: field emptied
+IDN-001,attributed_to,IDPRO (Ketua Umum Hendra Suryakusuma),IDPRO,rule R2: text in parentheses removed
+IDN-001,origin_key,IDPRO,IDPRO (Indonesia Data Center Provider Organization),English origin_key (RES table)
+IDN-002,attributed_to,IDPRO (Ketua Umum Hendra Suryakusuma),IDPRO,rule R2: text in parentheses removed
+IDN-002,origin_key,IDPRO,IDPRO (Indonesia Data Center Provider Organization),English origin_key (RES table)
+IDN-003,scope_term,kapasitas terpasang data center Indonesia,Kapasitas terpasang data center Indonesia,rule R1: spelling of the document (case only)
+IDN-004,scope_term,kapasitas terpasang data center Indonesia,Kapasitas terpasang data center Indonesia,rule R1: spelling of the document (case only)
+IDN-006,attributed_to,Kementerian ESDM (Staf Ahli Menteri Jisman Hutajulu),Kementerian ESDM,rule R2: text in parentheses removed
+IDN-006,origin_key,Kementerian ESDM,"Kementerian ESDM (Ministry of Energy and Mineral Resources, Indonesia)",English origin_key (RES table)
+IDN-006,value_high,5226,5.226,number parsed by the separator rule of the document language
+IDN-006,value_low,5226,5.226,number parsed by the separator rule of the document language
+IDN-007,attributed_to,Kementerian ESDM (Staf Ahli Menteri Jisman Hutajulu),Kementerian ESDM,rule R2: text in parentheses removed
+IDN-007,origin_key,Kementerian ESDM,"Kementerian ESDM (Ministry of Energy and Mineral Resources, Indonesia)",English origin_key (RES table)
+IDN-007,value_high,1098,1.098,number parsed by the separator rule of the document language
+IDN-007,value_low,1098,1.098,number parsed by the separator rule of the document language
+IND-001,attributed_to,"Jitin Prasada, Union MoS for Electronics and IT (written reply in the Lok Sabha)",Jitin Prasada,rule R3: longest initial segment of whole parts found in the document
+IND-002,attributed_to,"Jitin Prasada, Union MoS for Electronics and IT (written reply in the Lok Sabha)",Jitin Prasada,rule R3: longest initial segment of whole parts found in the document
+IND-003,attributed_to,"Jitin Prasada, Union MoS for Electronics and IT (written reply in the Lok Sabha)",Jitin Prasada,rule R3: longest initial segment of whole parts found in the document
+IND-004,attributed_to,Ministry of Electronics and IT (official statement; Jitin Prasada in Rajya Sabha),Ministry of Electronics and IT,rule R2: text in parentheses removed
+IND-005,attributed_to,[non-Latin text: kept in the internal build log],Government,"RES table of agent notes, check = found_in_doc"
+IND-005,origin_key,Ministry of Power,Ministry of Power (India),English origin_key (RES table)
+IND-005,target_year,FY32,2032,"target_year as a four-digit year, same rule as period_year (SPEC r5 §3)"
+IND-010,attributed_to,CBRE South Asia (Beyond Growth: India's Rise Among APAC's Leading Data Centre Markets),CBRE South Asia,rule R2: text in parentheses removed
+IND-013,attributed_to,"Jitin Prasada, Union MoS (written response in Rajya Sabha)",Jitin Prasada,rule R3: longest initial segment of whole parts found in the document
+IND-014,attributed_to,[non-Latin text: kept in the internal build log],Ministry of Power,"RES table of agent notes, check = found_in_doc"
+IND-014,target_year,FY32,2032,"target_year as a four-digit year, same rule as period_year (SPEC r5 §3)"
+IND-015,attributed_to,"Government (Jitin Prasada, Lok Sabha)",government,rule R2: text in parentheses removed
+IND-017,region,[non-Latin text: kept in the internal build log],top 7 cities,English form of region (RES table)
+IND-019,attributed_to,"Shripad Naik, Minister of State for Power (reply in Rajya Sabha, Dec 15)",Shripad Naik,rule R3: longest initial segment of whole parts found in the document
+IND-019,doc_title,Data centres consume 1 GW; power demand seen rising over 13 GW by 2031-32: MoS Power,"Data Centres Consume 1 GW Power, Demand Seen Rising Over 13 GW By 2031–32: MoS Power",not found in the document: replaced by the HTML <title>
+IND-019,origin_key,Ministry of Power,Ministry of Power (India),English origin_key (RES table)
+IND-020,attributed_to,"Shripad Naik, Minister of State for Power (reply in Rajya Sabha, Dec 15)",Shripad Naik,rule R3: longest initial segment of whole parts found in the document
+IND-020,doc_title,Data centres consume 1 GW; power demand seen rising over 13 GW by 2031-32: MoS Power,"Data Centres Consume 1 GW Power, Demand Seen Rising Over 13 GW By 2031–32: MoS Power",not found in the document: replaced by the HTML <title>
+IND-020,origin_key,Ministry of Power,Ministry of Power (India),English origin_key (RES table)
+IND-020,target_year,FY32,2032,"target_year as a four-digit year, same rule as period_year (SPEC r5 §3)"
+IRL-001,origin_key,CSO,"CSO (Central Statistics Office, Ireland)",English origin_key (RES table)
+IRL-001,scope_term,data centres (metered electricity consumption),data centres,rule R2: text in parentheses removed
+IRL-002,attributed_to,CSO (the statistics agency),CSO,rule R2: text in parentheses removed
+IRL-002,origin_key,CSO,"CSO (Central Statistics Office, Ireland)",English origin_key (RES table)
+IRL-003,attributed_to,CSO (the statistics agency),CSO,rule R2: text in parentheses removed
+IRL-003,origin_key,CSO,"CSO (Central Statistics Office, Ireland)",English origin_key (RES table)
+IRL-006,scope_term,data centre cluster (Dublin),data centre cluster,rule R2: text in parentheses removed
+IRL-007,scope_term,data centres (share of electricity demand),data centres,rule R2: text in parentheses removed
+ITA-001,doc_title,"Delega al Governo per l'organizzazione, la realizzazione, lo sviluppo e il potenziamento dei centri di elaborazione dati - Dossier n° 357/2",,not found in the document: field emptied
+ITA-001,origin_key,IDA,IDA (Italian Data Center Association),English origin_key (RES table)
+ITA-002,doc_title,"Delega al Governo per l'organizzazione, la realizzazione, lo sviluppo e il potenziamento dei centri di elaborazione dati - Dossier n° 357/2",,not found in the document: field emptied
+ITA-002,origin_key,IDA,IDA (Italian Data Center Association),English origin_key (RES table)
+ITA-003,attributed_to,Ministero delle imprese e del made in Italy (relazione illustrativa al d.l. n. 31 del 2026) e documento citato,,not found in the document: field emptied
+ITA-003,doc_title,"Delega al Governo per l'organizzazione, la realizzazione, lo sviluppo e il potenziamento dei centri di elaborazione dati - Dossier n° 357/2",,not found in the document: field emptied
+ITA-003,origin_key,MIMIT,MIMIT (Ministry of Enterprises and Made in Italy),English origin_key (RES table)
+ITA-004,doc_title,"Delega al Governo per l'organizzazione, la realizzazione, lo sviluppo e il potenziamento dei centri di elaborazione dati - Dossier n° 357/2",,not found in the document: field emptied
+ITA-004,origin_key,Osservatorio Politecnico di Milano,"Osservatorio Data Center, Politecnico di Milano",English origin_key (RES table)
+ITA-004,region,Milano (area metropolitana),Milan (metropolitan area),English form of region (RES table)
+ITA-005,attributed_to,Associazione (IDA),Associazione,rule R2: text in parentheses removed
+ITA-005,doc_title,"Delega al Governo per l'organizzazione, la realizzazione, lo sviluppo e il potenziamento dei centri di elaborazione dati - Dossier n° 357/2",,not found in the document: field emptied
+ITA-005,origin_key,IDA,IDA (Italian Data Center Association),English origin_key (RES table)
+ITA-006,origin_key,Osservatorio Politecnico di Milano,"Osservatorio Data Center, Politecnico di Milano",English origin_key (RES table)
+ITA-007,origin_key,Osservatorio Politecnico di Milano,"Osservatorio Data Center, Politecnico di Milano",English origin_key (RES table)
+ITA-008,attributed_to,Terna (richieste presentate a Terna),Terna,rule R2: text in parentheses removed
+ITA-009,scope_term,"richieste (Terna, cumulati in tutta Italia)",richieste,rule R2: text in parentheses removed
+ITA-010,attributed_to,"Pasqualino Monti, amministratore delegato di Terna",Pasqualino Monti,rule R3: longest initial segment of whole parts found in the document
+ITA-010,scope_term,richieste di connessione (data center),richieste di connessione,rule R2: text in parentheses removed
+ITA-011,attributed_to,Terna (dati aggiornati a maggio 2025),Terna,rule R2: text in parentheses removed
+ITA-011,scope_term,richieste totali di connessione,Richieste totali di connessione,rule R1: spelling of the document (case only)
+ITA-012,attributed_to,,Osservatorio Data Center del Politecnico di Milano,verification verdict disputed: proposed value
+ITA-012,origin_key,Infobuild,Osservatorio Politecnico di Milano,verification verdict disputed: proposed value
+ITA-012,origin_key,Osservatorio Politecnico di Milano,"Osservatorio Data Center, Politecnico di Milano",English origin_key (RES table)
+ITA-012,scope_term,"data center attivi (potenza IT, solo sale dati)",,not found in the document: field emptied
+ITA-016,(row added),,VM-ITA,addition: ver_missed
+ITA-016,attributed_to,Associazione (IDA),Associazione,rule R2: text in parentheses removed
+ITA-016,doc_title,"Delega al Governo per l'organizzazione, la realizzazione, lo sviluppo e il potenziamento dei centri di elaborazione dati - Dossier n° 357/2",,not found in the document: field emptied
+ITA-016,origin_key,IDA,IDA (Italian Data Center Association),English origin_key (RES table)
+ITA-016,scope_term,data center della Pubblica amministrazione e Enterprise data center,,not found in the document: field emptied
+JPN-004,scope_term,[non-Latin text: kept in the internal build log],データセンター,"RES table of agent notes, check = found_in_doc"
+JPN-006,scope_term,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+JPN-007,scope_term,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+JPN-010,doc_title,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+JPN-010,scope_term,[non-Latin text: kept in the internal build log],必要となる受電容量,rule R2: text in parentheses removed
+JPN-011,attributed_to,"OCCTO report, Nikkei analysis",,not found in the document: field emptied
+JPN-011,scope_term,new and expanded data centers (additional demand),new and expanded data centers,rule R2: text in parentheses removed
+JPN-012,attributed_to,"OCCTO report, Nikkei analysis",,not found in the document: field emptied
+JPN-012,scope_term,new and expanded data centers (additional demand),new and expanded data centers,rule R2: text in parentheses removed
+JPN-013,attributed_to,[non-Latin text: kept in the internal build log],CBRE,"RES table of agent notes, check = found_in_doc"
+JPN-014,scope_term,upcoming pipeline (57 new data centers),upcoming pipeline,rule R2: text in parentheses removed
+KOR-001,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+KOR-001,origin_key,[non-Latin text: kept in the internal build log],MOTIE / KEPCO (Korea),English origin_key (RES table)
+KOR-001,region,[non-Latin text: kept in the internal build log],Seoul Metropolitan Area,English form of region (RES table)
+KOR-001,scope_term,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+KOR-002,attributed_to,[non-Latin text: kept in the internal build log],산업통상자원부 자료,rule R2: text in parentheses removed
+KOR-002,origin_key,[non-Latin text: kept in the internal build log],MOTIE / KEPCO (Korea),English origin_key (RES table)
+KOR-002,scope_term,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+KOR-004,ref_period,unspecified,Q1 2026,period stated in the phrase: 'As of the first quarter of 2026'
+KOR-005,scope_term,new data centre power demand (SMA),new data centre power demand,rule R2: text in parentheses removed
+KOR-006,attributed_to,[non-Latin text: kept in the internal build log],SK텔레콤,rule R2: text in parentheses removed
+KOR-006,scope_term,[non-Latin text: kept in the internal build log],데이터센터,rule R2: text in parentheses removed
+KOR-007,attributed_to,[non-Latin text: kept in the internal build log],산업통상부,rule R2: text in parentheses removed
+KOR-007,origin_key,[non-Latin text: kept in the internal build log],"Ministry of Trade and Industry (Korea), mega-projects plan",English origin_key (RES table)
+KOR-007,publisher,[non-Latin text: kept in the internal build log],Brunch,"RES table of agent notes, check = name"
+KOR-008,(row added),,VM-KOR,addition: ver_missed
+KOR-008,attributed_to,[non-Latin text: kept in the internal build log],산업통상부,rule R2: text in parentheses removed
+KOR-008,origin_key,[non-Latin text: kept in the internal build log],"Ministry of Trade and Industry (Korea), mega-projects plan",English origin_key (RES table)
+MYS-001,origin_key,PETRA,"PETRA (Ministry of Energy Transition and Water Transformation, Malaysia)",English origin_key (RES table)
+MYS-001,region,Semenanjung Malaysia,Peninsular Malaysia,English form of region (RES table)
+MYS-001,scope_term,industri pusat data (Semenanjung),industri pusat data,rule R2: text in parentheses removed
+MYS-002,origin_key,PETRA,"PETRA (Ministry of Energy Transition and Water Transformation, Malaysia)",English origin_key (RES table)
+MYS-002,region,Semenanjung Malaysia,Peninsular Malaysia,English form of region (RES table)
+MYS-002,scope_term,industri pusat data (Semenanjung),industri pusat data,rule R2: text in parentheses removed
+MYS-003,attributed_to,Energy Commission (CEO Siti Safinah Salleh),Energy Commission,rule R2: text in parentheses removed
+MYS-004,attributed_to,Knight Frank (Data Centre Atlas 2026),Knight Frank,rule R2: text in parentheses removed
+MYS-005,attributed_to,Knight Frank (Data Centre Atlas 2026),Knight Frank,rule R2: text in parentheses removed
+MYS-006,attributed_to,JLL Malaysia (2Q2026 report),JLL Malaysia,rule R2: text in parentheses removed
+MYS-007,attributed_to,JLL Malaysia (2Q2026 report),JLL Malaysia,rule R2: text in parentheses removed
+MYS-008,attributed_to,JLL Malaysia (2Q2026 report),JLL Malaysia,rule R2: text in parentheses removed
+MYS-009,doc_title,IFAST Research — data centre / TNB (TNB newsclip 10.08.2026),,not found in the document: field emptied
+MYS-009,origin_key,TNB,TNB (Tenaga Nasional),English origin_key (RES table)
+MYS-009,publisher,[non-Latin text: kept in the internal build log],IFAST Research,"RES table of agent notes, check = name"
+MYS-009,scope_term,data centre projects (TNB),data centre projects,rule R2: text in parentheses removed
+MYS-010,attributed_to,[non-Latin text: kept in the internal build log],,"RES table of agent notes, check = empty"
+MYS-010,doc_title,"Data Centres, Energy Demand and Sustainability: Can Malaysia Strike the Right Balance? (Sara Loo)","Data Centres, Energy Demand and Sustainability: Can Malaysia Strike the Right Balance?",rule R2: text in parentheses removed
+MYS-010,origin_key,ISEAS,ISEAS - Yusof Ishak Institute,English origin_key (RES table)
+MYS-011,attributed_to,RimbaWatch (study),RimbaWatch,rule R2: text in parentheses removed
+NLD-001,attributed_to,CBS (Statistics Netherlands),CBS,rule R2: text in parentheses removed
+NLD-001,origin_key,CBS,CBS (Statistics Netherlands),English origin_key (RES table)
+NLD-002,attributed_to,CBS (Statistics Netherlands),CBS,rule R2: text in parentheses removed
+NLD-002,origin_key,CBS,CBS (Statistics Netherlands),English origin_key (RES table)
+NLD-003,origin_key,CBS,CBS (Statistics Netherlands),English origin_key (RES table)
+NLD-004,origin_key,CBS,CBS (Statistics Netherlands),English origin_key (RES table)
+NLD-005,attributed_to,"Dutch grid operators (Netbeheer Nederland, via Nieuwsuur)",Dutch grid operators,rule R2: text in parentheses removed
+NLD-005,scope_term,[non-Latin text: kept in the internal build log],requested electricity capacity on the waiting list for new grid connections,"RES table of agent notes, check = found_in_doc"
+NLD-006,scope_term,operational capacity (Amsterdam),operational capacity,rule R2: text in parentheses removed
+NLD-007,scope_term,operational capacity (Amsterdam),operational capacity,rule R2: text in parentheses removed
+NLD-008,attributed_to,CBRE (2026 market review),CBRE,rule R2: text in parentheses removed
+NLD-008,scope_term,[non-Latin text: kept in the internal build log],inventory (Amsterdam),"RES table of agent notes, check = found_in_doc"
+NLD-008,scope_term,inventory (Amsterdam),inventory,rule R2: text in parentheses removed
+NOR-001,attributed_to,Statnett (projections),Statnett,rule R2: text in parentheses removed
+NOR-001,scope_term,power consumption from data centres,Power consumption from data centres,rule R1: spelling of the document (case only)
+NOR-002,origin_key,"Altinget (debattkronikk, Naturvernforbundet)",Naturvernforbundet (op-ed in Altinget),English origin_key (RES table)
+NOR-002,scope_term,datasentre i kø for å få tildelt mer kraft,,not found in the document: field emptied
+NOR-003,origin_key,"Altinget (debattkronikk, Naturvernforbundet)",Naturvernforbundet (op-ed in Altinget),English origin_key (RES table)
+NOR-003,scope_term,kraftforbruk hvis anleggene går for fullt,,not found in the document: field emptied
+NOR-004,doc_title,Metodenotat: framskriving av datasentre (2026),,not found in the document: field emptied
+NOR-005,doc_title,Metodenotat: framskriving av datasentre (2026),,not found in the document: field emptied
+NOR-006,(row added),,VM-NOR-a,addition: ver_missed
+NOR-007,(row added),,VM-NOR-b,addition: ver_missed
+NOR-007,scope_term,capacity queue for data centres,,not found in the document: field emptied
+RUS-001,attributed_to,[non-Latin text: kept in the internal build log],правительство РФ,"RES table of agent notes, check = found_in_doc_ru"
+RUS-001,doc_title,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-001,doc_title,[non-Latin text: kept in the internal build log],"Правительство РФ прогнозирует увеличение энергопотребления ЦОДов в стране к 2030 году в 2,5 раза / Хабр",not found in the document: replaced by the HTML <title>
+RUS-001,origin_key,[non-Latin text: kept in the internal build log],Government of Russia (Ministry of Digital Development / Analytical Center),English origin_key (RES table)
+RUS-002,attributed_to,[non-Latin text: kept in the internal build log],правительство РФ,"RES table of agent notes, check = found_in_doc_ru"
+RUS-002,doc_title,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-002,doc_title,[non-Latin text: kept in the internal build log],"Правительство РФ прогнозирует увеличение энергопотребления ЦОДов в стране к 2030 году в 2,5 раза / Хабр",not found in the document: replaced by the HTML <title>
+RUS-002,origin_key,[non-Latin text: kept in the internal build log],Government of Russia (Ministry of Digital Development / Analytical Center),English origin_key (RES table)
+RUS-003,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-003,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-003,origin_key,[non-Latin text: kept in the internal build log],Government of Russia (Ministry of Digital Development / Analytical Center),English origin_key (RES table)
+RUS-004,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-004,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-004,origin_key,[non-Latin text: kept in the internal build log],Government of Russia (Ministry of Digital Development / Analytical Center),English origin_key (RES table)
+RUS-005,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-005,copies_seen,0,1,same figure repeated in another saved document (RU-03)
+RUS-005,origin_key,[non-Latin text: kept in the internal build log],Ministry of Energy (Russia),English origin_key (RES table)
+RUS-006,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-006,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-006,origin_key,[non-Latin text: kept in the internal build log],System Operator of the UES (Russia),English origin_key (RES table)
+RUS-006,publisher,[non-Latin text: kept in the internal build log],ComNews,"RES table of agent notes, check = name"
+RUS-006,scope_term,[non-Latin text: kept in the internal build log],объектов энергоемких вычислений,"RES table of agent notes, check = found_in_doc_ru"
+RUS-007,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-007,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-007,origin_key,[non-Latin text: kept in the internal build log],System Operator of the UES (Russia),English origin_key (RES table)
+RUS-007,publisher,[non-Latin text: kept in the internal build log],ComNews,"RES table of agent notes, check = name"
+RUS-007,scope_term,[non-Latin text: kept in the internal build log],объектов энергоемких вычислений,"RES table of agent notes, check = found_in_doc_ru"
+RUS-008,origin_key,[non-Latin text: kept in the internal build log],Ministry of Energy (Russia),English origin_key (RES table)
+RUS-009,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-009,origin_key,[non-Latin text: kept in the internal build log],System Operator of the UES (Russia),English origin_key (RES table)
+RUS-010,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-010,attributed_to,[non-Latin text: kept in the internal build log],Замглавы Минэнерго Пётр Конюшенко,rule R1: spelling of the document (case only)
+RUS-010,origin_key,[non-Latin text: kept in the internal build log],Ministry of Energy (Russia),English origin_key (RES table)
+RUS-010,scope_term,[non-Latin text: kept in the internal build log],мощности центров обработки данных,"RES table of agent notes, check = found_in_doc_ru"
+RUS-011,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-011,attributed_to,[non-Latin text: kept in the internal build log],Замглавы Минэнерго Пётр Конюшенко,rule R1: spelling of the document (case only)
+RUS-011,origin_key,[non-Latin text: kept in the internal build log],Ministry of Energy (Russia),English origin_key (RES table)
+RUS-012,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-012,attributed_to,[non-Latin text: kept in the internal build log],Михаил Саликов,rule R3: longest initial segment of whole parts found in the document
+RUS-012,origin_key,[non-Latin text: kept in the internal build log],Data Center Industry Association (Russia),English origin_key (RES table)
+RUS-012,scope_term,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-013,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-013,attributed_to,[non-Latin text: kept in the internal build log],Михаил Саликов,rule R3: longest initial segment of whole parts found in the document
+RUS-013,origin_key,[non-Latin text: kept in the internal build log],Data Center Industry Association (Russia),English origin_key (RES table)
+RUS-014,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-014,origin_key,[non-Latin text: kept in the internal build log],System Operator of the UES (Russia),English origin_key (RES table)
+RUS-016,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-017,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-017,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-017,origin_key,[non-Latin text: kept in the internal build log],unnamed analysts,English origin_key (RES table)
+RUS-017,scope_term,[non-Latin text: kept in the internal build log],отечественных ЦОД,"RES table of agent notes, check = found_in_doc_ru"
+RUS-018,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-018,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-018,origin_key,[non-Latin text: kept in the internal build log],unnamed analysts,English origin_key (RES table)
+RUS-018,scope_term,[non-Latin text: kept in the internal build log],отечественных ЦОД,"RES table of agent notes, check = found_in_doc_ru"
+RUS-021,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-021,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-021,origin_key,[non-Latin text: kept in the internal build log],System Operator of the UES (Russia),English origin_key (RES table)
+RUS-022,attributed_to,[non-Latin text: kept in the internal build log],"ООО ""НРА""","RES table of agent notes, check = found_in_doc_ru"
+RUS-022,origin_key,[non-Latin text: kept in the internal build log],"NRA (National Rating Agency, Russia)",English origin_key (RES table)
+RUS-023,attributed_to,[non-Latin text: kept in the internal build log],"ООО ""НРА""","RES table of agent notes, check = found_in_doc_ru"
+RUS-023,origin_key,[non-Latin text: kept in the internal build log],"NRA (National Rating Agency, Russia)",English origin_key (RES table)
+RUS-024,attributed_to,[non-Latin text: kept in the internal build log],"ООО ""НРА""","RES table of agent notes, check = found_in_doc_ru"
+RUS-024,origin_key,[non-Latin text: kept in the internal build log],"NRA (National Rating Agency, Russia)",English origin_key (RES table)
+RUS-025,attributed_to,[non-Latin text: kept in the internal build log],РБК,rule R3: longest initial segment of whole parts found in the document
+RUS-025,origin_key,[non-Latin text: kept in the internal build log],RBC (IT industry sources),English origin_key (RES table)
+RUS-025,publisher,[non-Latin text: kept in the internal build log],The Moscow Times,"RES table of agent notes, check = name"
+RUS-025,scope_term,[non-Latin text: kept in the internal build log],дата-центров для ИИ,"RES table of agent notes, check = found_in_doc_ru"
+RUS-026,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-026,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-026,copies_seen,0,1,same figure repeated in another saved document (RU-04)
+RUS-026,origin_key,[non-Latin text: kept in the internal build log],"Novak (Deputy Prime Minister, Russia)",English origin_key (RES table)
+RUS-026,publisher,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = name"
+RUS-027,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-027,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-027,copies_seen,0,1,same figure repeated in another saved document (RU-05)
+RUS-027,origin_key,[non-Latin text: kept in the internal build log],"Novak (Deputy Prime Minister, Russia)",English origin_key (RES table)
+RUS-027,publisher,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = name"
+RUS-028,attributed_to,[non-Latin text: kept in the internal build log],[non-Latin text: kept in the internal build log],"RES table of agent notes, check = found_in_doc_ru"
+RUS-028,attributed_to,[non-Latin text: kept in the internal build log],Сергей Сасим,rule R3: longest initial segment of whole parts found in the document
+RUS-028,origin_key,[non-Latin text: kept in the internal build log],HSE University (Sasim),English origin_key (RES table)
+RUS-028,scope_term,[non-Latin text: kept in the internal build log],рынок ЦОДов,"RES table of agent notes, check = found_in_doc_ru"
+RUS-029,(row added),,RU-01,addition: dcrus_aggregate
+RUS-029,url,[non-Latin text: kept in the internal build log],https://www.tadviser.ru/index.php/%D0%A1%D1%82%D0%B0%D1%82%D1%8C%D1%8F:%D0%A1%D1%82%D1%80%D0%BE%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%BE_%D0%B4%D0%B0%D1%82%D0%B0-%D1%86%D0%B5%D0%BD%D1%82%D1%80%D0%BE%D0%B2_%D0%B2_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8,non-ASCII characters percent-encoded
+RUS-030,(row added),,RU-02,addition: dcrus_aggregate
+RUS-030,url,[non-Latin text: kept in the internal build log],https://www.tadviser.ru/index.php/%D0%A1%D1%82%D0%B0%D1%82%D1%8C%D1%8F:%D0%A1%D1%82%D1%80%D0%BE%D0%B8%D1%82%D0%B5%D0%BB%D1%8C%D1%81%D1%82%D0%B2%D0%BE_%D0%B4%D0%B0%D1%82%D0%B0-%D1%86%D0%B5%D0%BD%D1%82%D1%80%D0%BE%D0%B2_%D0%B2_%D0%A0%D0%BE%D1%81%D1%81%D0%B8%D0%B8,non-ASCII characters percent-encoded
+RUS-037,(row added),,RU-13,addition: dcrus_aggregate
+RUS-037,region,[non-Latin text: kept in the internal build log],Moscow,English form of region (RES table)
+RUS-037,scope_term,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-038,(row added),,RU-14,addition: dcrus_aggregate
+RUS-039,(row added),,RU-15,addition: dcrus_aggregate
+RUS-040,(row added),,RU-16,addition: dcrus_aggregate
+RUS-040,attributed_to,[non-Latin text: kept in the internal build log],,not found in the document: field emptied
+RUS-040,origin_key,[non-Latin text: kept in the internal build log],Sovcombank,English origin_key (RES table)
+RUS-040,quantity,projection,additions,capacity put or announced for a period: quantity = additions (R-073)
+RUS-040,scope_term,[non-Latin text: kept in the internal build log],новых ЦОД,rule R2: text in parentheses removed
+RUS-041,(row added),,RU-17,addition: dcrus_aggregate
+RUS-041,publisher,[non-Latin text: kept in the internal build log],Telegram @dcunionru,"RES table of agent notes, check = name"
+RUS-041,quantity,planned_or_pipeline,additions,capacity put or announced for a period: quantity = additions (R-073)
+RUS-041,region,[non-Latin text: kept in the internal build log],Moscow region,English form of region (RES table)
+RUS-042,(row added),,RU-18,addition: dcrus_aggregate
+RUS-042,publisher,[non-Latin text: kept in the internal build log],Telegram @dcunionru,"RES table of agent notes, check = name"
+RUS-042,quantity,projection,additions,capacity put or announced for a period: quantity = additions (R-073)
+RUS-042,region,[non-Latin text: kept in the internal build log],Moscow region,English form of region (RES table)
+RUS-043,(row added),,RU-19,addition: dcrus_aggregate
+RUS-043,publisher,[non-Latin text: kept in the internal build log],Telegram @dcunionru,"RES table of agent notes, check = name"
+RUS-043,quantity,planned_or_pipeline,additions,capacity put or announced for a period: quantity = additions (R-073)
+RUS-043,region,[non-Latin text: kept in the internal build log],Moscow region,English form of region (RES table)
+SGP-001,doc_title,Launch of second Data Centre - Call for Application (DC-CFA2),LAUNCH OF SECOND DATA CENTRE - CALL FOR APPLICATION,rule R2: text in parentheses removed
+SGP-001,origin_key,EDB/IMDA,EDB/IMDA (Singapore),English origin_key (RES table)
+SGP-001,scope_term,"DC capacity (Data Centre - Call for Application, DC-CFA2)",DC capacity,rule R2: text in parentheses removed
+SGP-003,ref_period,unspecified,Q1 2026,period stated in the phrase: 'Q1 2026'
+SGP-006,attributed_to,EDB and IMDA (pilot DC-CFA),,not found in the document: field emptied
+SGP-006,origin_key,EDB/IMDA,EDB/IMDA (Singapore),English origin_key (RES table)
+SGP-006,scope_term,capacity allocated in pilot Data Centre - Call for Application,,not found in the document: field emptied
+SGP-007,doc_title,Written reply to PQ on electricity consumption when data centres' capacities rise by a third and impact on Singapore's greenhouse gas emissions,"Written reply to PQ on Electricity consumption when data centres' capacities rise by a third and impact on Singapore's greenhouse emissions | Ministry of Energy, Trade and Industry",not found in the document: replaced by the HTML <title>
+SGP-007,scope_term,additional data centre capacity (near term),additional data centre capacity,rule R2: text in parentheses removed
+SWE-001,attributed_to,Statnett (projections),Statnett,rule R2: text in parentheses removed
+SWE-001,scope_term,power consumption from data centres,Power consumption from data centres,rule R1: spelling of the document (case only)
+SWE-002,doc_title,Anslutningsprocess — rundabordssamtal (presentation 2025-11-24),,not found in the document: field emptied
+SWE-003,doc_title,Anslutningsprocess — rundabordssamtal (presentation 2025-11-24),,not found in the document: field emptied
+SWE-003,geo_scope,country,subnational,verification verdict disputed: proposed value
+SWE-003,region,"Mälardalen, Gävleborg, Uppsala och Stockholm","Mälardalen, Gävleborg, Uppsala and Stockholm",English form of region (RES table)
+SWE-004,attributed_to,[non-Latin text: kept in the internal build log],Svenska kraftnät,"RES table of agent notes, check = found_in_doc"
+SWE-004,scope_term,[non-Latin text: kept in the internal build log],datacenter,"RES table of agent notes, check = found_in_doc"
+SWE-005,attributed_to,[non-Latin text: kept in the internal build log],Svenska kraftnät,"RES table of agent notes, check = found_in_doc"
+SWE-005,attributed_to,Svenska kraftnät,Svenska Kraftnät,rule R1: spelling of the document (case only)
+SWE-005,region,elområde 3 (Stockholm–Göteborg),bidding zone SE3 (Stockholm–Gothenburg),English form of region (RES table)
+SWE-006,scope_term,upcoming data center projects (pipeline),upcoming data center projects,rule R2: text in parentheses removed
+THA-001,attributed_to,[non-Latin text: kept in the internal build log],PDP 2026,"RES table of agent notes, check = found_in_doc"
+THA-001,origin_key,PDP 2026,PDP 2026 (Thailand Power Development Plan),English origin_key (RES table)
+THA-002,attributed_to,[non-Latin text: kept in the internal build log],PDP 2026,"RES table of agent notes, check = found_in_doc"
+THA-002,origin_key,PDP 2026,PDP 2026 (Thailand Power Development Plan),English origin_key (RES table)
+THA-003,attributed_to,[non-Latin text: kept in the internal build log],,"RES table of agent notes, check = empty"
+THA-003,origin_key,[non-Latin text: kept in the internal build log],NT (via Thansettakij),English origin_key (RES table)
+THA-004,attributed_to,Thailand Board of Investment (BOI),,not found in the document: field emptied
+THA-004,origin_key,BOI,BOI (Thailand Board of Investment),English origin_key (RES table)
+THA-007,origin_key,[non-Latin text: kept in the internal build log],Ministry of Energy (Thailand),English origin_key (RES table)
+USA-001,attributed_to,Lawrence Berkeley National Laboratory (2024 United States Data Center Energy Usage Report),Lawrence Berkeley National Laboratory,rule R2: text in parentheses removed
+USA-001,origin_key,LBNL,LBNL (report for DOE),English origin_key (RES table)
+USA-002,attributed_to,Lawrence Berkeley National Laboratory (2024 United States Data Center Energy Usage Report),Lawrence Berkeley National Laboratory,rule R2: text in parentheses removed
+USA-002,origin_key,LBNL,LBNL (report for DOE),English origin_key (RES table)
+USA-003,attributed_to,Lawrence Berkeley National Laboratory (2024 United States Data Center Energy Usage Report),Lawrence Berkeley National Laboratory,rule R2: text in parentheses removed
+USA-003,origin_key,LBNL,LBNL (report for DOE),English origin_key (RES table)
+USA-004,dc_scope,all_dc,other,verification verdict disputed: proposed value
+USA-004,doc_title,ERCOT Senate July 29 Panel 1: Assessing The Grid,,not found in the document: field emptied
+USA-004,scope_term,Large Loads seeking interconnection (≈90% data centers),Large Loads seeking interconnection,rule R2: text in parentheses removed
+USA-005,dc_scope,all_dc,other,verification verdict disputed: proposed value
+USA-005,doc_title,"Interconnection and Grid Analysis Update (Board of Directors, April 2026)",Interconnection and Grid Analysis Update,rule R2: text in parentheses removed
+USA-005,scope_term,Large Loads seeking interconnection (≈90% data centers),Large Loads seeking interconnection,rule R2: text in parentheses removed
+USA-006,attributed_to,"ERCOT (testimony to Texas Senate, July 29)",ERCOT,rule R2: text in parentheses removed
+USA-006,scope_term,large-load requests identified as data centers,,not found in the document: field emptied
+USA-013,doc_title,Maryland OPC re: Large Load Adjustments for the 2026 Load Forecast,,not found in the document: field emptied
+USA-013,origin_key,Maryland OPC (PJM LLA),PJM large load adjustments (via Maryland OPC),English origin_key (RES table)
+USA-013,publisher,[non-Latin text: kept in the internal build log],Maryland Office of People's Counsel,"RES table of agent notes, check = name"
+USA-013,scope_term,[non-Latin text: kept in the internal build log],large load adjustments (LLA),"RES table of agent notes, check = found_in_doc"
+USA-013,scope_term,large load adjustments (LLA),large load adjustments,rule R2: text in parentheses removed
+USA-014,attributed_to,Electric Power Research Institute (EPRI),Electric Power Research Institute,rule R2: text in parentheses removed
+USA-015,attributed_to,Federal Energy Regulatory Commission (FERC) report,Federal Energy Regulatory Commission report,rule R2: text in parentheses removed

@@ -1,0 +1,104 @@
+{
+ "dataset": "abf-dcpower",
+ "version": "0.1.0",
+ "status": "built",
+ "boundary_release": "abf-boundaries-v0.3.0",
+ "tools": {
+  "python": "3.13.18",
+  "pyarrow": "26.0.1",
+  "poppler": "24.02.0"
+ },
+ "inputs": [
+  {
+   "input": "abf-scratch@bbca34930e6aa25ec0e41b3fb8ece9cf546e6b01:research/dc_power/mentions.csv",
+   "sha256": "1ebd67a415b0f32573a645c5c88667adb1b10db8531617e01fcbb60164c81319",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-scratch@bbca34930e6aa25ec0e41b3fb8ece9cf546e6b01:research/dc_power/manifest.csv",
+   "sha256": "df678f923ab7aba554d4ce23675efc0b48416414dc584a5a1d0fe25898330a62",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-scratch@d00345e4897dbfd3f5b10234dc7b011e5bd5b9d8:research/dc_power_ver/ver_verdicts.csv",
+   "sha256": "358459371adfd338885141af61f1c27fbea999ce3b2c4b8f57b4a428d91ee75c",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-scratch@d00345e4897dbfd3f5b10234dc7b011e5bd5b9d8:research/dc_power_ver/ver_missed.csv",
+   "sha256": "6590c38b068190533c74f81df8240c58b946e38f232af407e32babba1acc4505",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-scratch@19a08ebc5ff39a63beb1fb0f0233f574c038cd1e:research/dc_russia/REPORT_dc_russia.md",
+   "sha256": "1be9cb40c08df5b989fef577aedba848f9b5a60b8a4c3a9c40155a59e887a37b",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-scratch@19a08ebc5ff39a63beb1fb0f0233f574c038cd1e:research/dc_russia/manifest.csv",
+   "sha256": "5abdbb4afcf50cdae0a85a15eefa1a1996fc8d11f221e1e6228d49bfc137b796",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-scratch@19a08ebc5ff39a63beb1fb0f0233f574c038cd1e:research/dc_russia/dc_mentions.csv",
+   "sha256": "954a26719eab3063de3af7218d31e023f9563b490c23f15b4390336d114cb70c",
+   "pinned": "yes"
+  },
+  {
+   "input": "abf-boundaries/v0.3.0/units.csv",
+   "sha256": "17629e7a7d2e627a58eb36cc845e4edf9f10101c33ed918b30802cbb74724bb9",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_additions_candidates_v010.csv",
+   "sha256": "a02d77d4ec273f1dd5a760dd2f523f0f064ee7d09485aa3c59cbc14409fdd947",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_origin_types_RES_v010.csv",
+   "sha256": "da2549963f6c7f83f566e1766605e685c87cb04bc99c31703e12a8d61ffb1112",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_notes_en_v010.csv",
+   "sha256": "63cb7a8a4c19f873bc99fb0c537d0667375d5d8b2d61f20ab7fa6558b1244a04",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_notes_en_add_v010.csv",
+   "sha256": "99eb458d8b965e91d0b01c40f1c7a50325d2ddc47f41d85e30d6d9232aded3c5",
+   "pinned": "yes"
+  }
+ ],
+ "rows": {
+  "mentions": 322,
+  "country_summary": 254,
+  "country_layer": 242
+ },
+ "files": {
+  "corrections_log.csv": {
+   "bytes": 67501,
+   "sha256": "50ec51040ae53a316798017e2a34f9807e957c3283f76bad47fd3bd3aba94703"
+  },
+  "country_layer.csv": {
+   "bytes": 6231,
+   "sha256": "5384d18b869a24ec81418e79b169fdf2b34157eccf66a7c6d517a6e7e2b8f3f3"
+  },
+  "country_summary.csv": {
+   "bytes": 28111,
+   "sha256": "6fb927cfc1874736e63e193d05c2a14e01b70f60b0e64e2be2f019cfde59975c"
+  },
+  "country_summary.parquet": {
+   "bytes": 12845,
+   "sha256": "b3bddc22ba16b19f6df8f0c16f81f80bf664d6e0f6ea4ef80f6d462d937b0f5c"
+  },
+  "mentions.csv": {
+   "bytes": 210542,
+   "sha256": "fd933dfe0f84a20d1e651e62587156d0ec02aceb2377fe40b44f79afa9804938"
+  },
+  "mentions.parquet": {
+   "bytes": 70525,
+   "sha256": "9d68d3b1e4711087120108c838e68c2f4399e528292d5a5554cfdaeaf70c074f"
+  }
+ }
+}
