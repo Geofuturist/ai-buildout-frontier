@@ -531,6 +531,62 @@ The TransitionZero units, built into rows by the same rule as “Power plants”
 
 The 18,732 units behind “Solar plants”, one row per GEM unit or phase with GEM's fields unchanged, under CC BY-NC 4.0. Published as files; not drawn on the map.
 
+## World · Data center power statements · abf-dcpower
+
+The registry of statements on data-center power is a separate dataset, abf-dcpower, with its own DOI ({DOI:abf-dcpower}). It is a set of tables, not a map layer of points or areas: one row for each figure that a source gives in one document about the power of data centers in a country or a part of it. On the map, countries are colored by who names such figures; the figures themselves are in the country card.
+
+| Table | What it holds |
+|---|---|
+| mentions | 322 statements in 23 countries: the figure as written and converted, what it measures, the territory, the document, its publisher and the author of the figure, the date, the link and the sentence with the figure, word for word |
+| country_summary | 254 groups of comparable statements, with the smallest and largest figure named in each |
+| country_layer | the 242 countries and territories of the boundary frame, with the category of their sources, for the map |
+| corrections_log | every change the build made to the collected rows, with the rule or reason |
+
+- **A statement, not a measurement.** A row says that a publisher, in a document, named a figure.
+  Figures for one country differ because they count different things: all data centers or only
+  commercial or AI ones; IT load, the whole site or grid capacity; operation, plans or connection
+  requests; different years. The registry does not add them up, average or reconcile them, and it is
+  not an estimate of national data-center power.
+- **How statements were collected.** An AI agent searched 23 countries in English and in the
+  official language of each, in documents of official bodies, industry associations, analysts,
+  brokers and the press, with a cap on the number of primary sources per country. Each document was
+  saved with its SHA-256. A figure is published only if a script finds its sentence and the figure
+  in the saved copy. The quoted columns hold only words of the document; descriptions written by the
+  agent were removed by rule, and the project's notes are in a separate column, note_en.
+- **What a figure measures.** Operating capacity, capacity under construction, planned capacity,
+  grid connection requests, load, electricity consumption, its share of national consumption, a
+  forecast for a future year, or capacity added in a period. A total named for a past or current
+  date counts as operating capacity unless the document speaks of construction or plans. Grid
+  connection requests are capacity requested, reserved or granted for the connection of projects;
+  the grid capacity of data centers already in operation is operating capacity measured on the grid.
+  Where the document says so, a power figure is marked as IT load, site power or grid capacity.
+- **Who names the figure.** The publisher of the document and the origin of the figure are kept
+  apart: a news report of a ministry's figure has the newspaper as publisher and the ministry as
+  origin. Official bodies are statistics offices, governments, regulators, grid operators and
+  parliaments. A country is colored as having an official figure, an official figure known only from
+  media reports, non-official sources only, no figure found, or not checked. The colors show who
+  names figures, not how much power there is.
+- **Groups and spread.** The country summary groups statements that cover the same territory and the
+  same data centers, measure the same thing in the same unit and refer to the same year or forecast
+  year. For each group it gives the smallest and largest figure named and links them to their
+  statements. This is the spread among sources, not an uncertainty range: the figures are not
+  measurements of one quantity, a group usually holds one to three of them, and several may repeat
+  one source. Statements that name no year form groups of their own, and no spread is shown for
+  them.
+- **The chart in the card.** One chart for each unit of a territory. Each mark is one statement: its
+  color is the indicator, a filled mark is a figure for a past or current year, an outlined mark a
+  forecast, and its shape tells which data centers it covers. Indicators share one axis but are
+  different measures, and the marks are not joined: they are separate statements, not a time series.
+- **Checks.** Every published sentence and figure was found by script in the saved copy of its
+  document. An independent agent re-checked 90 statements against the documents (78 confirmed, 9
+  corrected, 3 left unclear). Numbers are read with the number format of the document's language,
+  and every unit spelling must be in the unit table. The country summary is recounted from the
+  published statements.
+- **Rights.** The quoted sentences and titles remain the text of their publishers; the CC BY 4.0
+  license covers the project's compilation. The saved copies are not published: each row gives the
+  link, the date and the SHA-256 of the copy that was read. Some pages now ask for cookie consent or
+  a subscription before they show the text; when they were saved, the text was open.
+
 ## Territory index
 
 When you select a country, a region or a county, the territory card lists and counts the records of our world point
@@ -750,7 +806,8 @@ equal-area projections.
 ## Downloading and citing
 
 - **Formats.** Every layer comes as GeoParquet (the main format, readable by GeoPandas and DuckDB),
-  gzipped GeoJSON and CSV without geometry. Map tiles are for display only.
+  gzipped GeoJSON and CSV without geometry. Map tiles are for display only. The data-center power
+  statements come as tables in CSV and Parquet.
 - **Joining.** Join on `unit_id`, or in U.S. layers on the five-digit `fips` code. Read codes as
   text, or leading zeros disappear.
 - **Stable links.** Files sit at fixed, versioned addresses. A new version gets a new address, and
@@ -758,9 +815,10 @@ equal-area projections.
   and checksums.
 - **Citing.** Cite the layer, the version and the DOI of its dataset: {DOI_layers} for the U.S.
   energy layers, {DOI:abf-fra} for France, {DOI:abf-dc} for the data centers of the world,
-  {DOI_boundaries} for the boundaries. Each layer card gives a ready citation, and each pop-up gives
-  one for the single record. Please also credit the original source as its license requires. The
-  attribution text of each layer is in its metadata and on the Sources and licenses page.
+  {DOI:abf-dcpower} for the data-center power statements, {DOI_boundaries} for the boundaries. Each
+  layer card gives a ready citation, and each pop-up gives one for the single record. Please also
+  credit the original source as its license requires. The attribution text of each layer is in its
+  metadata and on the Sources and licenses page.
 
 ## What we checked
 
@@ -841,6 +899,10 @@ publication checks them by checksum. Corrections come as a new version.
   could not identify are missed, and the points are at commune precision.
 - **World data centers** are placed at towns, not at sites; 22.3% of Atlas records have no place below the country, and a town taken from the record name is the same town as the address gives in about 87% of tested cases. The county counts follow the county each Atlas record names; 124 U.S. records name none we can identify, and 17 units are shown as not covered.
 - **World power plants:** GEM's thresholds leave out small plants; GEM's trackers have different dates; about half of the plant points in abf-energy are approximate, and the map does not set them apart; solar capacities mix AC and DC values; data-center flags are GEM's and unchecked; U.S. figures are not reconciled with EIA-860.
+- **Data-center power statements** cover 23 countries; the others are not checked yet. Figures
+  differ by what they count, their basis and their year, and most power figures do not say whether
+  they are IT load, site power or grid capacity. In 8 of the 23 countries official figures are known
+  only from media reports. Statements made after November 2026 are not included.
 - **Boundaries** outside the United States, Norway and 62 countries with national sources or World
   Bank and OCHA compilations are generalized at 1:10 million; first levels of 104 countries follow
   CLDR release-48-2, which may miss later reforms. 72 countries and territories have national
