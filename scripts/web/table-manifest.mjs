@@ -16,7 +16,7 @@ export const REQUIRED_TEXTS = [
   'card_field_origin', 'card_field_publisher', 'card_field_attributed', 'card_field_period', 'card_field_target_year',
   'card_field_published', 'card_field_document', 'card_field_basis', 'card_field_note',
   'card_copies_seen', 'card_copies_seen_one', 'card_show_all', 'card_download_csv', 'card_cite',
-  'chart_x_year', 'chart_x_target_year', 'chart_y', 'chart_caption', 'card_failed',
+  'chart_x_year', 'chart_x_target_year', 'chart_y', 'chart_caption', 'chart_legend_current', 'chart_legend_forecast', 'card_failed',
 ];
 
 /** Columns of mentions whose values are shown through value_labels: a value without a label is reported. */

@@ -148,6 +148,14 @@ const PAD = { l: 40, r: 16, t: 8, b: 18 };
 const INSET = 10;
 
 /** Dots by year for one family (SPEC 5 p. 5): a filled dot is an official publisher, a vertical segment is a range; no lines, no trend. */
+const SHAPE_SIZE = 3;
+function shapeOf(scope: string, cx: number, cy: number, fill: string, stroke: string) {
+  const r = SHAPE_SIZE;
+  if (scope === 'ai_dc') return <rect x={cx - r * 0.95} y={cy - r * 0.95} width={r * 1.9} height={r * 1.9} transform={`rotate(45 ${cx} ${cy})`} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+  if (scope === 'all_dc') return <circle cx={cx} cy={cy} r={r} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+  return <rect x={cx - r * 0.85} y={cy - r * 0.85} width={r * 1.7} height={r * 1.7} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+}
+
 function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Chart; titles: Map<string, string>; color: string; onJump: (id: string) => void }) {
   const t = view.texts;
   const xs = c.years;
@@ -165,17 +173,14 @@ function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Cha
     return xp + (i - (n - 1) / 2) * 7;
   };
   const ticks = [0, top / 2, top];
+  // year labels no closer than 24 units, so none overprints another; the list below holds every year
+  const labelled = xs.reduce<number[]>((acc, x) => (acc.length === 0 || px(x) - px(acc[acc.length - 1]) >= 24 ? [...acc, x] : acc), []);
   const title = `${t.chart_y.replace('{unit_std}', c.unit)}; ${t.chart_x_year}`;
   // the same points as a list, by indicator: the text a screen reader reads
   const fams = [...new Set(c.points.map((p) => p.family))];
-  const mark = (p: ChartPoint, cx: number, cy: number) => {
-    const fill = p.official ? color : '#fff';
-    return p.forecast ? (
-      <rect x={cx - 2.8} y={cy - 2.8} width={5.6} height={5.6} transform={`rotate(45 ${cx} ${cy})`} fill={fill} stroke={color} strokeWidth={1.2} />
-    ) : (
-      <circle cx={cx} cy={cy} r={3} fill={fill} stroke={color} strokeWidth={1.2} />
-    );
-  };
+  // solid = a current figure, outline only = a forecast; circle = all data centers, diamond = AI data centers, square = any other scope
+  const mark = (p: ChartPoint, cx: number, cy: number) => shapeOf(p.scope, cx, cy, p.forecast ? '#fff' : color, color);
+  const scopes = ['all_dc', 'ai_dc', ...[...new Set(c.points.map((p) => p.scope))].filter((x) => x !== 'all_dc' && x !== 'ai_dc')].filter((x) => c.points.some((p) => p.scope === x));
   return (
     <figure className="mt-2 rounded-md border border-line p-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title}>
@@ -186,7 +191,7 @@ function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Cha
             <text x={PAD.l - 4} y={py(v) + 3} textAnchor="end" fontSize={8} fill="#6b6f76">{formatValue(String(Math.round(v * 10) / 10))}</text>
           </g>
         ))}
-        {xs.map((x) => (
+        {labelled.map((x) => (
           <text key={x} x={px(x)} y={H - 6} textAnchor="middle" fontSize={8} fill="#6b6f76">{x}</text>
         ))}
         {c.points.map((p) => {
@@ -201,6 +206,22 @@ function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Cha
           );
         })}
       </svg>
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink2">
+        {scopes.map((sc) => (
+          <span key={sc} className="inline-flex items-center gap-1">
+            <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true">{shapeOf(sc, 5, 5, color, color)}</svg>
+            {label(view, 'dc_scope', sc)}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1">
+          <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill={color} stroke={color} strokeWidth={1.2} /></svg>
+          {t.chart_legend_current}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill="#fff" stroke={color} strokeWidth={1.2} /></svg>
+          {t.chart_legend_forecast}
+        </span>
+      </p>
       <ul className="mt-1 text-[11px] text-ink2">
         {fams.map((f) => (
           <li key={f} className="mt-1">
