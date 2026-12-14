@@ -6,7 +6,7 @@ import CopyButton from '@/components/CopyButton';
 import { loadCsv } from '@/lib/csvLoad';
 import { doiUrl } from '@/lib/format';
 import { blockState, buildGroups, chartsOf, citeText, countryCsv, formatValue, missingEdgeIds, officialGroups, officialKind, parseTable, splitTemplate, statementsOf } from '@/lib/tableView';
-import type { Chart, Group, GroupKind, Row } from '@/lib/tableView';
+import type { Chart, ChartPoint, Group, GroupKind, Row } from '@/lib/tableView';
 import type { TableView } from '@/lib/data';
 
 // The register block of the card of a country (SPEC_WEB_DCPOWER r2 5). The two tables the block reads are loaded once
@@ -148,7 +148,15 @@ const PAD = { l: 40, r: 16, t: 8, b: 18 };
 const INSET = 10;
 
 /** Dots by year for one family (SPEC 5 p. 5): a filled dot is an official publisher, a vertical segment is a range; no lines, no trend. */
-function ChartView({ view, c, color, onJump }: { view: TableView; c: Chart; color: string; onJump: (id: string) => void }) {
+const SHAPE_SIZE = 3;
+function shapeOf(scope: string, cx: number, cy: number, fill: string, stroke: string) {
+  const r = SHAPE_SIZE;
+  if (scope === 'ai_dc') return <rect x={cx - r * 0.95} y={cy - r * 0.95} width={r * 1.9} height={r * 1.9} transform={`rotate(45 ${cx} ${cy})`} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+  if (scope === 'all_dc') return <circle cx={cx} cy={cy} r={r} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+  return <rect x={cx - r * 0.85} y={cy - r * 0.85} width={r * 1.7} height={r * 1.7} fill={fill} stroke={stroke} strokeWidth={1.2} />;
+}
+
+function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Chart; titles: Map<string, string>; color: string; onJump: (id: string) => void }) {
   const t = view.texts;
   const xs = c.years;
   const x0 = xs[0];
@@ -162,11 +170,17 @@ function ChartView({ view, c, color, onJump }: { view: TableView; c: Chart; colo
     const n = c.points.filter((p) => p.x === x).length;
     const i = seen.get(x) ?? 0;
     seen.set(x, i + 1);
-    return xp + (i - (n - 1) / 2) * 5;
+    return xp + (i - (n - 1) / 2) * 7;
   };
   const ticks = [0, top / 2, top];
-  const title = `${t.chart_y.replace('{unit_std}', c.unit)}; ${c.forecast ? t.chart_x_target_year : t.chart_x_year}`;
-  const byYear = xs.map((x) => ({ x, pts: c.points.filter((p) => p.x === x) }));
+  // year labels no closer than 24 units, so none overprints another; the list below holds every year
+  const labelled = xs.reduce<number[]>((acc, x) => (acc.length === 0 || px(x) - px(acc[acc.length - 1]) >= 24 ? [...acc, x] : acc), []);
+  const title = `${t.chart_y.replace('{unit_std}', c.unit)}; ${t.chart_x_year}`;
+  // the same points as a list, by indicator: the text a screen reader reads
+  const fams = [...new Set(c.points.map((p) => p.family))];
+  // solid = a current figure, outline only = a forecast; circle = all data centers, diamond = AI data centers, square = any other scope
+  const mark = (p: ChartPoint, cx: number, cy: number) => shapeOf(p.scope, cx, cy, p.forecast ? '#fff' : color, color);
+  const scopes = ['all_dc', 'ai_dc', ...[...new Set(c.points.map((p) => p.scope))].filter((x) => x !== 'all_dc' && x !== 'ai_dc')].filter((x) => c.points.some((p) => p.scope === x));
   return (
     <figure className="mt-2 rounded-md border border-line p-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title}>
@@ -177,7 +191,7 @@ function ChartView({ view, c, color, onJump }: { view: TableView; c: Chart; colo
             <text x={PAD.l - 4} y={py(v) + 3} textAnchor="end" fontSize={8} fill="#6b6f76">{formatValue(String(Math.round(v * 10) / 10))}</text>
           </g>
         ))}
-        {xs.map((x) => (
+        {labelled.map((x) => (
           <text key={x} x={px(x)} y={H - 6} textAnchor="middle" fontSize={8} fill="#6b6f76">{x}</text>
         ))}
         {c.points.map((p) => {
@@ -185,23 +199,42 @@ function ChartView({ view, c, color, onJump }: { view: TableView; c: Chart; colo
           return (
             <g key={p.id}>
               {p.hi > p.lo && <line x1={cx} x2={cx} y1={py(p.lo)} y2={py(p.hi)} stroke={color} strokeWidth={1.5} />}
-              <circle cx={cx} cy={py(p.hi > p.lo ? p.hi : p.lo)} r={3} fill={p.official ? color : '#fff'} stroke={color} strokeWidth={1.2}>
-                <title>{`${p.id}: ${formatValue(String(p.lo))}${p.hi > p.lo ? `–${formatValue(String(p.hi))}` : ''} ${c.unit}`}</title>
-              </circle>
-              {p.hi > p.lo && <circle cx={cx} cy={py(p.lo)} r={3} fill={p.official ? color : '#fff'} stroke={color} strokeWidth={1.2} />}
+              {mark(p, cx, py(p.hi > p.lo ? p.hi : p.lo))}
+              {p.hi > p.lo && mark(p, cx, py(p.lo))}
+              <title>{`${titles.get(p.family) ?? ''} · ${p.id}: ${formatValue(String(p.lo))}${p.hi > p.lo ? `–${formatValue(String(p.hi))}` : ''} ${c.unit}${p.forecast ? ` · ${t.chart_x_target_year} ${p.x}` : ''}`}</title>
             </g>
           );
         })}
       </svg>
-      {/* The same points as a list: the text a screen reader reads */}
+      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink2">
+        {scopes.map((sc) => (
+          <span key={sc} className="inline-flex items-center gap-1">
+            <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true">{shapeOf(sc, 5, 5, color, color)}</svg>
+            {label(view, 'dc_scope', sc)}
+          </span>
+        ))}
+        <span className="inline-flex items-center gap-1">
+          <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill={color} stroke={color} strokeWidth={1.2} /></svg>
+          {t.chart_legend_current}
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill="#fff" stroke={color} strokeWidth={1.2} /></svg>
+          {t.chart_legend_forecast}
+        </span>
+      </p>
       <ul className="mt-1 text-[11px] text-ink2">
-        {byYear.map(({ x, pts }) => (
-          <li key={x}>
-            {x}:{' '}
-            {pts.map((p, i) => (
-              <span key={p.id}>
-                {i > 0 ? ', ' : ''}
-                <a href={`#${p.id}`} onClick={(e) => { e.preventDefault(); onJump(p.id); }}>{formatValue(String(p.lo))}{p.hi > p.lo ? `–${formatValue(String(p.hi))}` : ''}</a>
+        {fams.map((f) => (
+          <li key={f} className="mt-1">
+            <span className="font-medium">{titles.get(f)}</span>
+            {[...new Set(c.points.filter((p) => p.family === f).map((p) => p.x))].map((x) => (
+              <span key={x} className="block">
+                {c.points.some((p) => p.family === f && p.x === x && p.forecast) ? `${t.chart_x_target_year} ${x}` : x}:{' '}
+                {c.points.filter((p) => p.family === f && p.x === x).map((p, i) => (
+                  <span key={p.id}>
+                    {i > 0 ? ', ' : ''}
+                    <a href={`#${p.id}`} onClick={(e) => { e.preventDefault(); onJump(p.id); }}>{formatValue(String(p.lo))}{p.hi > p.lo ? `–${formatValue(String(p.hi))}` : ''}</a>
+                  </span>
+                ))}
               </span>
             ))}
           </li>
@@ -226,6 +259,7 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
   const groups = useMemo(() => buildGroups(data.summary, data.mentions, iso3, view), [data, iso3, view]);
   const shown = useMemo(() => (official ? officialGroups(groups) : groups), [groups, official]);
   const off = official ? view.official_types : null;
+  const titles = useMemo(() => new Map(shown.map((g) => [g.family, familyTitle(view, g)] as [string, string])), [shown, view]);
   const charts = useMemo(() => chartsOf(shown.map((g) => (official ? { ...g, statements: statementsOf(g, view.official_types) } : g)), view.official_types), [shown, official, view.official_types]);
   const color = view.colors[view.categories[0]] ?? '#7a1f64';
   const cite = (id: string) => citeText(view.citation.record_pattern, { version: view.version, doi: view.doi, record_key: id });
@@ -266,7 +300,6 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
 
   let langShown = false;
   let lastFamily = '';
-  let captionShown = false;
   return (
     <div>
       {counts && <p className="text-xs text-ink2">{t.card_counts.replace('{n_mentions}', String(counts[1])).replace('{n_origins}', String(counts[2])).replace('{n_official}', String(counts[3]))}</p>}
@@ -276,6 +309,18 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
         {t.card_official_filter}
       </label>
       {official && shown.length === 0 && <p className="mt-2 text-xs text-ink2">{t.card_official_none}</p>}
+
+      {charts.length > 0 && (
+        <div className="mt-3">
+          <p className="text-[11px] text-muted">{t.chart_caption}</p>
+          {charts.map((c) => (
+            <div key={c.key} className="mt-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{[c.region, c.dimension ? label(view, 'dimension', c.dimension) : ''].filter(Boolean).join(' · ')}</h3>
+              <ChartView view={view} c={c} titles={titles} color={color} onJump={onJump} />
+            </div>
+          ))}
+        </div>
+      )}
 
       <div className="mt-3">
         {shown.map((g) => {
@@ -288,16 +333,6 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
           return (
             <section key={g.id} className="border-t border-line py-2" aria-label={familyTitle(view, g)}>
               {head && <h3 className="text-xs font-semibold uppercase tracking-wide text-muted">{familyTitle(view, g)}</h3>}
-              {head && charts.filter((c) => c.family === g.family).map((c) => {
-                const caption = !captionShown;
-                captionShown = true;
-                return (
-                  <div key={c.key}>
-                    {caption && <p className="mt-2 text-[11px] text-muted">{t.chart_caption}</p>}
-                    <ChartView view={view} c={c} color={color} onJump={onJump} />
-                  </div>
-                );
-              })}
               <div className="mt-1 flex items-start justify-between gap-2">
                 <GroupLine view={view} g={g} official={official} onJump={onJump} />
                 {sts.length > 1 && (

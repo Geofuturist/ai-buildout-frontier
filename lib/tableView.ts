@@ -153,26 +153,28 @@ export interface ChartPoint {
   lo: number;
   hi: number;
   official: boolean;
-}
-export interface Chart {
-  /** family key + the kind of the x axis */
-  key: string;
+  /** the family (indicator, scope, dimension) of the group; a forecast has a forecast year on the axis */
   family: string;
-  /** the x axis is a forecast year (chart_x_target_year) or a year (chart_x_year) */
   forecast: boolean;
+  /** data center scope of the group: the shape of the mark */
+  scope: string;
+}
+/** One chart of all the plotted statements of one dimension (one unit) of one geography: facts and forecasts on one axis */
+export interface Chart {
+  /** geography (region or whole country) + dimension */
+  key: string;
+  region: string;
+  dimension: string;
   unit: string;
   points: ChartPoint[];
-  /** group ids the points belong to */
   years: number[];
 }
 
-/**
- * One chart per family and kind of year, when it has statements for at least two different years (SPEC 5 p. 5). A statement
- * without a year is not plotted. With `officialTypes`, only the statements of official publishers are plotted.
- */
+/** Statements with a year (a year of the figure or a forecast year) and a number; a chart needs two different years. */
 export function chartsOf(groups: Group[], officialTypes: string[]): Chart[] {
   const by = new Map<string, Chart>();
   for (const g of groups) {
+    const region = g.row.geo_scope === 'subnational' ? g.row.region : '';
     for (const s of g.statements) {
       const forecast = Boolean(s.target_year);
       const x = Number(forecast ? s.target_year : s.period_year);
@@ -180,13 +182,13 @@ export function chartsOf(groups: Group[], officialTypes: string[]): Chart[] {
       const lo = Number(s.value_low_std);
       const hi = Number(s.value_high_std);
       if (!Number.isFinite(lo) || !Number.isFinite(hi)) continue;
-      const key = `${g.family}|${forecast ? 'f' : 'y'}`;
+      const key = `${region}|${g.row.dimension}|${s.unit_std}`;
       let c = by.get(key);
       if (!c) {
-        c = { key, family: g.family, forecast, unit: s.unit_std, points: [], years: [] };
+        c = { key, region, dimension: g.row.dimension, unit: s.unit_std, points: [], years: [] };
         by.set(key, c);
       }
-      c.points.push({ id: s.mention_id, x, lo: Math.min(lo, hi), hi: Math.max(lo, hi), official: officialTypes.includes(s.publisher_type) });
+      c.points.push({ id: s.mention_id, x, lo: Math.min(lo, hi), hi: Math.max(lo, hi), official: officialTypes.includes(s.publisher_type), family: g.family, forecast, scope: g.row.dc_scope });
     }
   }
   const out: Chart[] = [];

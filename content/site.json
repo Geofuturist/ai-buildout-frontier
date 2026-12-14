@@ -460,7 +460,9 @@
         "chart_x_year": "Year",
         "chart_x_target_year": "Forecast year",
         "chart_y": "Named figure, {unit_std}",
-        "chart_caption": "Each dot is one statement; filled dots are published by official bodies, and a vertical line is a range given in the document. The dots are not joined: they are separate statements, not a time series.",
+        "chart_caption": "Each mark is one statement; a vertical line is a range given in the document. The marks are not joined: they are separate statements, not a time series.",
+        "chart_legend_current": "Current figures (filled)",
+        "chart_legend_forecast": "Forecasts (outline only)",
         "card_failed": "The statements could not be loaded. Please try again later, or download the files from the data page."
       }
     }

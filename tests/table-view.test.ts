@@ -133,20 +133,20 @@ test('the official filter: groups with n_official 0 are gone, the line uses offi
   assert.equal(officialKind(ny), 'no_year');
 });
 
-test('the chart: a family needs statements of at least two different years; no-year statements are not plotted', () => {
+test('the chart: one chart per dimension of a geography with facts and forecasts together; two different years needed; no-year statements are not plotted', () => {
   const g = buildGroups(summary, mentions, 'AAA', view);
   const charts = chartsOf(g, OFFICIAL);
-  // facts of the family (whole country, all data centers, operating): 2024 and 2025 -> a chart; the family with one year only -> none
-  const fam = charts.filter((c) => !c.forecast);
-  assert.equal(fam.length, 1);
-  assert.deepEqual(fam[0].years, [2024, 2025]);
-  assert.equal(fam[0].points.length, 3); // the two no-year statements are not plotted
-  assert.deepEqual(fam[0].points.map((p) => p.official), [false, true, false]);
-  assert.deepEqual(fam[0].points.find((p) => p.id === 'AAA-003'), { id: 'AAA-003', x: 2025, lo: 300, hi: 400, official: false });
-  // forecasts of 2027 and 2030 form a chart of their own
-  const fc = charts.filter((c) => c.forecast);
-  assert.equal(fc.length, 1);
-  assert.deepEqual(fc[0].years, [2027, 2030]);
+  const whole = charts.filter((c) => c.region === '');
+  assert.equal(whole.length, 1);
+  assert.equal(whole[0].dimension, 'power');
+  // facts 2024 and 2025 and forecasts 2027 and 2030 stand on one axis
+  assert.deepEqual(whole[0].years, [2024, 2025, 2027, 2030]);
+  assert.equal(whole[0].points.filter((p) => !p.forecast).length, 4); // 001, 002, 003 and the other scope 012; the two no-year statements are not plotted
+  assert.deepEqual(whole[0].points.filter((p) => !p.forecast).map((p) => [p.id, p.official]), [['AAA-001', false], ['AAA-012', false], ['AAA-002', true], ['AAA-003', false]]);
+  const p3 = whole[0].points.find((p) => p.id === 'AAA-003')!;
+  assert.deepEqual({ id: p3.id, x: p3.x, lo: p3.lo, hi: p3.hi, official: p3.official, forecast: p3.forecast }, { id: 'AAA-003', x: 2025, lo: 300, hi: 400, official: false, forecast: false });
+  assert.ok(whole[0].points.filter((p) => p.forecast).every((p) => [2027, 2030].includes(p.x)));
+  assert.ok(new Set(whole[0].points.map((p) => p.family)).size >= 2, 'several indicators on one chart');
   // one year only: nothing
   assert.equal(chartsOf(g.filter((x) => x.row.region === 'Zone A'), OFFICIAL).length, 0);
 });
