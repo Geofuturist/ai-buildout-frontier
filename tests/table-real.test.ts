@@ -129,3 +129,24 @@ test('the charts: only families with two or more years; no statement without a y
     }
   }
 });
+
+test('the sentence "the source does not say the basis" is shown only for power and apparent power, not for energy or share', opts, () => {
+  const { summary, mentions, mentionsText } = tables();
+  const v = view();
+  let seen = 0;
+  for (const c of ['IRL', 'NLD', 'RUS', 'JPN']) {
+    const html = renderToStaticMarkup(createElement(Body, { view: v, iso3: c, data: { summary, mentions, mentionsText } }));
+    const ids = [...html.matchAll(/<li id="([^"]+)"/g)].map((m) => m[1]);
+    const want = ids.filter((id) => {
+      const r = mentions.find((m: any) => m.mention_id === id);
+      return r && r.power_basis === 'unspecified' && (r.dimension === 'power' || r.dimension === 'apparent_power');
+    }).length;
+    const got = (html.match(/The source does not say whether this is IT load/g) ?? []).length;
+    assert.equal(got, want, c);
+    seen += ids.filter((id) => {
+      const r = mentions.find((m: any) => m.mention_id === id);
+      return r && r.power_basis === 'unspecified' && (r.dimension === 'energy' || r.dimension === 'share');
+    }).length;
+  }
+  assert.ok(seen > 0, 'the check meets at least one energy or share statement');
+});

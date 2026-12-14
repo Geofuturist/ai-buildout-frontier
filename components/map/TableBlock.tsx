@@ -111,7 +111,7 @@ export function Statement({ view, s, first, cite, showLang }: { view: TableView;
         <strong>{s.value_as_written}</strong>
         <span className="ml-2 text-xs text-ink2">{std} {s.unit_std}</span>
       </p>
-      {basis ? <p>{t.card_field_basis}: {basis}</p> : s.power_basis === 'unspecified' ? <p className="text-muted">{t.card_basis_unspecified}</p> : null}
+      {basis ? <p>{t.card_field_basis}: {basis}</p> : s.power_basis === 'unspecified' && (s.dimension === 'power' || s.dimension === 'apparent_power') ? <p className="text-muted">{t.card_basis_unspecified}</p> : null}
       <p>{t.card_field_origin}: {s.origin_key}{originType}</p>
       {s.publisher && s.publisher !== s.origin_key && <p>{t.card_field_publisher}: {s.publisher}</p>}
       {s.attributed_to && <p>{t.card_field_attributed}: {s.attributed_to}</p>}
