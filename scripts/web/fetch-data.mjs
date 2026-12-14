@@ -184,6 +184,7 @@ async function main() {
           empty_texts: view.empty_texts,
           official_types: view.official_types,
           groups_open: view.groups_open ?? 20,
+          quantity_colors: view.quantity_colors ?? {},
           value_labels: view.value_labels,
           texts: view.texts,
           countries: t.rows,

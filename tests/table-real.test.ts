@@ -150,3 +150,17 @@ test('the sentence "the source does not say the basis" is shown only for power a
   }
   assert.ok(seen > 0, 'the check meets at least one energy or share statement');
 });
+
+test('the chart colors the marks by indicator; the legend lists only the indicators of the chart, with the labels of the dictionary', opts, () => {
+  const { summary, mentions, mentionsText } = tables();
+  const v = view();
+  const html = renderToStaticMarkup(createElement(Body, { view: v, iso3: 'RUS', data: { summary, mentions, mentionsText } }));
+  const legend = [...html.matchAll(/Indicator:<\/span>(.*?)<\/p>/g)].map((m) => m[1]);
+  assert.ok(legend.length >= 1);
+  assert.match(legend[0], /Operating capacity/);
+  assert.doesNotMatch(legend[0], /Electricity consumption/);
+  const operating = v.quantity_colors['operating_capacity'];
+  assert.match(operating, /^#[0-9a-f]{6}$/i);
+  assert.ok(html.includes(`fill="${operating}"`));
+  assert.match(html, /a higher mark of another color is not growth/);
+});
