@@ -30,6 +30,12 @@ function Card({ card, open, onToggle, worldNote }: { card: DataCard; open: boole
         <dd>{card.through}</dd>
         <dt className="text-muted">License</dt>
         <dd><a href={card.license.url}>{card.license.name}</a>{card.licenseNote && <span className="block font-semibold">{card.licenseNote}</span>}</dd>
+        {card.rightsNote && (
+          <>
+            <dt className="text-muted">Rights</dt>
+            <dd>{card.rightsNote}</dd>
+          </>
+        )}
         <dt className="text-muted">Dataset</dt>
         <dd>{card.dataset.name} v{card.dataset.version} · {card.dataset.doiUrl ? <a href={card.dataset.doiUrl}>{card.dataset.doi}</a> : 'DOI not assigned'}</dd>
       </dl>
@@ -83,9 +89,9 @@ function ZenodoLinks({ cards }: { cards: DataCard[] }) {
   );
 }
 
-export default function DataBrowser({ cards }: { cards: DataCard[] }) {
+export default function DataBrowser({ cards, countryNames = {} }: { cards: DataCard[]; countryNames?: Record<string, string> }) {
   const topics = useMemo(() => topicsOf(cards), [cards]);
-  const countries = useMemo(() => countriesOf(cards), [cards]);
+  const countries = useMemo(() => countriesOf(cards, countryNames), [cards, countryNames]);
   const [view, setView] = useState<View>('topic');
   const [iso, setIso] = useState<string | null>(null);
   const [q, setQ] = useState('');
@@ -140,10 +146,11 @@ export default function DataBrowser({ cards }: { cards: DataCard[] }) {
     </button>
   );
 
-  const worldCards = cards.filter((c) => c.iso3 === WORLD && c.topic !== 'Boundaries');
+  // A dataset of kind table lists its countries: it is not a world dataset
+  const worldCards = cards.filter((c) => c.iso3 === WORLD && c.topic !== 'Boundaries' && !c.countries);
   const shownCountries = countries.filter((c) => c.name.toLowerCase().includes(q.trim().toLowerCase()));
   const chosen = iso ? countries.find((c) => c.iso3 === iso) : undefined;
-  const chosenCards = chosen ? cards.filter((c) => c.iso3 === chosen.iso3) : [];
+  const chosenCards = chosen ? cards.filter((c) => c.iso3 === chosen.iso3 || c.countries?.includes(chosen.iso3)) : [];
 
   return (
     <div>

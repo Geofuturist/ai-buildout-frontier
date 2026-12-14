@@ -39,7 +39,7 @@ export default function DataPage() {
             </ul>
           </div>
         )}
-        <DataBrowser cards={cards} />
+        <DataBrowser cards={cards} countryNames={Object.fromEntries(data.countries.map((c) => [c.iso3, c.name]))} />
       </main>
       <SiteFooter />
     </>

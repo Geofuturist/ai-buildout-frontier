@@ -1,5 +1,5 @@
 // Rows of the layers panel (SPEC_WEB_territory r4 12-13). Pure functions: no layer ids, no country codes.
-import type { LayerEntry, Meta } from './data';
+import type { LayerEntry, Meta, TableView } from './data';
 import { throughLabel } from './format';
 import { indicatorTitle } from './indicators';
 import type { CountryModel, Indicator } from './indicators';
@@ -9,6 +9,9 @@ export const TOPICS = ['Data centers', 'Energy', 'Environment', 'Policy', 'Other
 export type Topic = (typeof TOPICS)[number];
 
 const TOPIC_BY_DOMAIN: Record<string, Topic> = { dc: 'Data centers', energy: 'Energy', restrictions: 'Policy' };
+
+/** The topic of a domain (the domain of a layer, or of a dataset of kind table). */
+export const topicOfDomain = (domain: string): Topic => TOPIC_BY_DOMAIN[domain] ?? 'Other';
 
 /** display.topic if the meta has it and it is a known topic, otherwise by the domain; anything else is "Other". */
 export function topicFor(layer: LayerEntry, meta: Meta | undefined): Topic {
@@ -40,8 +43,13 @@ export interface PanelRow {
   scope: string;
   source: string;
   fresh: string;
-  /** the layer the (i) button describes */
-  infoLayer: LayerEntry;
+  /** the layer the (i) button describes (null for a row of a dataset of kind table) */
+  infoLayer: LayerEntry | null;
+  /** what the (i) button opens: a layer_id, or the dataset name of a row of a table */
+  infoId: string;
+  infoTitle: string;
+  /** the dataset of kind table whose countries this row colors, or null */
+  table: string | null;
   /** display.tags of the layers: extra words for the search */
   tags: string[];
   /** words of the levels and units, for the search only */
@@ -95,6 +103,9 @@ export function buildRows(world: CountryModel | null, countries: CountryModel[],
         source: sourceOf(meta),
         fresh: throughLabel(meta),
         infoLayer: layer,
+        infoId: layer.layer_id,
+        infoTitle: layer.title,
+        table: null,
         tags: [],
         words: '',
         fills: [],
@@ -140,8 +151,36 @@ export function buildRows(world: CountryModel | null, countries: CountryModel[],
     // The (i) button describes the layer that gives the family its place on the map: a world one first
     const world0 = r.overlays.find((o) => o.iso3 === WORLD)?.layer ?? r.fills.find((i) => i.iso3 === WORLD)?.levels[0].layer;
     r.infoLayer = world0 ?? r.fills[0]?.levels[0].layer ?? r.overlays[0]?.layer ?? r.infoLayer;
+    if (r.infoLayer) {
+      r.infoId = r.infoLayer.layer_id;
+      r.infoTitle = r.infoLayer.title;
+    }
   }
   return rows;
+}
+
+/**
+ * One row for each dataset of kind table (never found by name): titled from its meta, in the topic of its domain. It has
+ * no layers of tiles: its one switch colors the countries by the category of the table (SPEC_WEB_DCPOWER 4).
+ */
+export function tableRows(views: Record<string, TableView> | undefined): PanelRow[] {
+  return Object.values(views ?? {}).map((v) => ({
+    key: `table:${v.dataset}`,
+    topic: topicOfDomain(v.domain),
+    title: v.title,
+    iso3: WORLD,
+    scope: v.coverage.geography,
+    source: v.sources.find((s) => s.role === 'primary')?.publisher ?? v.sources[0]?.publisher ?? '',
+    fresh: v.freshness.source_current_through ? `data through ${v.freshness.source_current_through.slice(0, 4)}` : 'date varies',
+    infoLayer: null,
+    infoId: v.dataset,
+    infoTitle: v.title,
+    table: v.dataset,
+    tags: [],
+    words: '',
+    fills: [],
+    overlays: [],
+  }));
 }
 
 /** Non-empty topics in the fixed order, each with its rows (world rows first, then the input order). */

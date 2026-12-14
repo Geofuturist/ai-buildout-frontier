@@ -23,7 +23,7 @@ interface Props {
   legendOf?: (row: PanelRow) => ReactNode;
 }
 
-export const colorsOn = (r: PanelRow, activeFill: string | null) => activeFill !== null && r.fills.some((i) => i.key === activeFill);
+export const colorsOn = (r: PanelRow, activeFill: string | null) => activeFill !== null && (r.table ? activeFill === `table:${r.table}` : r.fills.some((i) => i.key === activeFill));
 export const pointsOn = (r: PanelRow, overlays: Record<string, boolean>) => r.overlays.some((o) => overlays[o.layer.layer_id]);
 
 function Switch({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
@@ -94,13 +94,13 @@ export default function LayersPanel({ rows, activeFill, overlays, failed, onColo
                           </span>
                           <span className="block text-xs text-muted">{[r.source, r.fresh].filter(Boolean).join(' · ')}</span>
                         </span>
-                        <button type="button" className="flex h-9 w-9 shrink-0 items-center justify-center text-accent" aria-label={`About: ${r.infoLayer.title}`} onClick={() => onInfo(r.infoLayer.layer_id)}>
+                        <button type="button" className="flex h-9 w-9 shrink-0 items-center justify-center text-accent" aria-label={`About: ${r.infoTitle}`} onClick={() => onInfo(r.infoId)}>
                           <Info size={18} aria-hidden />
                         </button>
                       </div>
                       <div className="flex flex-wrap items-center gap-x-2 px-1">
                         {r.overlays.length > 0 && <Switch on={pointsOn(r, overlays)} label={`By ${overlayWord(r).toLowerCase()}`} onClick={() => onPoints(r, !pointsOn(r, overlays))} />}
-                        {r.fills.length > 0 && <Switch on={colorsOn(r, activeFill)} label="By areas" onClick={() => onColors(r)} />}
+                        {(r.fills.length > 0 || r.table) && <Switch on={colorsOn(r, activeFill)} label="By areas" onClick={() => onColors(r)} />}
                       </div>
                       {legend}
                     </li>

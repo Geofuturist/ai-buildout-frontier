@@ -11,6 +11,7 @@ import Fan from './Fan';
 import Legend from './Legend';
 import InfoCard from './InfoCard';
 import MapNav from './MapNav';
+import TableLegend from './TableLegend';
 import { MODULE_BY_TYPE } from './modules';
 import { selectDataLayers } from './select';
 import type { CardState, FanSpot, MapData, UnitRef } from './types';
@@ -18,7 +19,7 @@ import { countryNameFromIso3 } from '@/lib/iso3';
 import type { LayerFilters } from '@/lib/filters';
 import { buildCountries, fillLevelOf, levelWord, selectionLevel } from '@/lib/indicators';
 import { WORLD, groupByCountry, unionBbox } from '@/lib/layers';
-import { buildRows, colorsOf, inCountry, onMap } from '@/lib/panel';
+import { buildRows, colorsOf, inCountry, onMap, tableRows } from '@/lib/panel';
 import type { PanelRow } from '@/lib/panel';
 import { isWithin, levelsOfCountry, loadTerritory } from '@/lib/territory';
 import type { Territory } from '@/lib/territory';
@@ -29,6 +30,8 @@ export default function MapApp({ data }: { data: MapData }) {
   // null = the country itself is chosen
   const [unit, setUnit] = useState<UnitRef | null>(null);
   const [indicatorKey, setIndicatorKey] = useState<string | null>(null);
+  // The dataset of kind table whose colors are on (dataset name), or null. It and a fill of a layer exclude each other.
+  const [tableOn, setTableOn] = useState<string | null>(null);
   const [overlays, setOverlays] = useState<Record<string, boolean>>({});
   const [card, setCard] = useState<CardState>(null);
   const [failed, setFailed] = useState<Set<string>>(new Set());
@@ -61,7 +64,7 @@ export default function MapApp({ data }: { data: MapData }) {
   const worldModel = allModels.find((c) => c.iso3 === WORLD) ?? null;
   const fullWorld = fullModels.find((c) => c.iso3 === WORLD) ?? null;
   const countries = useMemo(() => allModels.filter((c) => c.iso3 !== WORLD), [allModels]);
-  const rows = useMemo(() => buildRows(worldModel, countries, data.metas), [worldModel, countries, data.metas]);
+  const rows = useMemo(() => [...buildRows(worldModel, countries, data.metas), ...tableRows(data.table_views)], [worldModel, countries, data.metas, data.table_views]);
   // The panel on the left lists the layers of the whole world; the layers of one country are chosen in its card
   const worldRows = useMemo(() => rows.filter((r) => r.iso3 === WORLD), [rows]);
   // The card of a country lists the families that have a layer of that country (a world family too, if it has one)
@@ -80,7 +83,18 @@ export default function MapApp({ data }: { data: MapData }) {
   const indCountry = indicator && indicator.iso3 !== WORLD ? indicator.iso3 : null;
 
   // Level a click selects, from the zoom; the fill is the finest layer of the indicator not finer than that
-  const selLevel = selectionLevel(zoom, data.level_zoom, levelsOfCountry(territory, indCountry ?? country ?? ''));
+  // A dataset of kind table has no level below the country: a click chooses a country
+  const selLevel = tableOn ? 0 : selectionLevel(zoom, data.level_zoom, levelsOfCountry(territory, indCountry ?? country ?? ''));
+  const tableFill = useMemo(() => {
+    const v = tableOn ? data.table_views[tableOn] : null;
+    if (!v) return null;
+    const out: Record<string, string> = {};
+    for (const [iso3, c] of Object.entries(v.countries)) {
+      const col = v.colors[c[0]];
+      if (col) out[iso3] = col;
+    }
+    return out;
+  }, [tableOn, data.table_views]);
   const fill = indicator ? fillLevelOf(indicator, selLevel) : null;
   const activeId = fill?.layer.layer_id ?? 'none';
   // No data at this level: plain polygons of the level are drawn instead of a layer of another level
@@ -120,7 +134,7 @@ export default function MapApp({ data }: { data: MapData }) {
       ensureTerritory();
       let key = opts?.key ?? indicatorKey;
       let fly = opts?.fly ?? null;
-      if (!opts?.key && m && m.indicators.length) {
+      if (!opts?.key && m && m.indicators.length && !tableOn) {
         const keep = indicator && (indicator.iso3 === WORLD || indicator.iso3 === iso3);
         if (!keep) {
           const byDefault = data.default_layer ? m.indicators.find((i) => i.levels.some((x) => x.layer.layer_id === data.default_layer)) : undefined;
@@ -130,14 +144,24 @@ export default function MapApp({ data }: { data: MapData }) {
         }
       }
       setIndicatorKey(key);
+      if (key) setTableOn(null);
       if (fly) mapRef.current?.fitBounds(fly);
     },
-    [countries, data.default_layer, data.metas, indicator, indicatorKey, ensureTerritory],
+    [countries, data.default_layer, data.metas, indicator, indicatorKey, tableOn, ensureTerritory],
   );
 
   // Panel: the Colors switch of a family. A fill of a country also chooses that country but does not fly there (SPEC r15 19); a world fill
   // changes nothing else. The fill is the one of the chosen country when the family has several.
   const onColors = (row: PanelRow) => {
+    // The colors of a dataset of kind table: one at a time, and not together with the fill of a layer
+    if (row.table) {
+      if (tableOn === row.table) setTableOn(null);
+      else {
+        setTableOn(row.table);
+        setIndicatorKey(null);
+      }
+      return;
+    }
     const ind = colorsOf(row, country);
     if (!ind) return;
     if (indicatorKey === ind.key) {
@@ -146,6 +170,7 @@ export default function MapApp({ data }: { data: MapData }) {
     }
     if (ind.iso3 === WORLD) {
       setIndicatorKey(ind.key);
+      setTableOn(null);
       return;
     }
     selectCountry(ind.iso3, { key: ind.key });
@@ -162,12 +187,19 @@ export default function MapApp({ data }: { data: MapData }) {
   };
   // A family found by the search: its points if it has them, otherwise its colors
   const onFound = (row: PanelRow) => {
+    if (row.table) {
+      if (tableOn !== row.table) onColors(row);
+      return;
+    }
     if (row.overlays.length > 0) onPoints(row, true);
     else {
       const ind = colorsOf(row, country);
       if (ind && indicatorKey !== ind.key) onColors(row);
     }
   };
+
+  // The (i) button: the card of a layer, or of a dataset of kind table (found in the data, never by name)
+  const openInfo = (id: string) => setCard(data.table_views[id] ? { type: 'table', dataset: id } : { type: 'layer', layerId: id });
 
   const onUnit = useCallback((u: UnitRef) => {
     setUnit(u.level === 0 ? null : u);
@@ -212,7 +244,7 @@ export default function MapApp({ data }: { data: MapData }) {
 
   // The record of a point or line shown in the card (outline in its module)
   const selected = (() => {
-    if (!card || card.type === 'layer') return null;
+    if (!card || card.type === 'layer' || card.type === 'table') return null;
     const layer = data.layers.find((l) => l.layer_id === card.layerId);
     if (!layer) return null;
     // several objects at one spot: the outline sits on the spot, so any of them marks it
@@ -232,6 +264,10 @@ export default function MapApp({ data }: { data: MapData }) {
   // of the world, in the card of the country for a family of that country only
   const legendFor = (place: 'world' | 'country') => (row: PanelRow) => {
     if (place === 'country' && row.iso3 === WORLD) return null;
+    if (row.table) {
+      const v = data.table_views[row.table];
+      return v && tableOn === row.table ? <TableLegend view={v} /> : null;
+    }
     const ownsFill = indicator !== null && row.fills.some((i) => i.key === indicator.key);
     const ls = [...(ownsFill && fill ? [fill.layer] : []), ...row.overlays.map((o) => o.layer).filter((l) => overlays[l.layer_id])];
     if (!ownsFill && ls.length === 0) return null;
@@ -268,7 +304,7 @@ export default function MapApp({ data }: { data: MapData }) {
           ref={mapRef}
           data={data}
           activeId={activeId}
-          fillUnderSelection={fill !== null && indicator !== null && (indicator.iso3 === WORLD || indicator.iso3 === country)}
+          fillUnderSelection={tableOn !== null || (fill !== null && indicator !== null && (indicator.iso3 === WORLD || indicator.iso3 === country))}
           overlays={shownOverlays}
           selected={selected}
           country={country}
@@ -277,6 +313,7 @@ export default function MapApp({ data }: { data: MapData }) {
           neutralLevel={neutralLevel}
           neutralIds={neutralIds}
           dataCountries={dataCountryIds}
+          tableFill={tableFill}
           onSelect={setCard}
           onCountry={(iso3) => selectCountry(iso3)}
           onWorld={toWorld}
@@ -297,12 +334,12 @@ export default function MapApp({ data }: { data: MapData }) {
           covered={card !== null}
           nonce={nonce}
           rows={worldRows}
-          activeFill={indicator?.key ?? null}
+          activeFill={indicator?.key ?? (tableOn ? `table:${tableOn}` : null)}
           overlays={overlays}
           failed={failed}
           onColors={onColors}
           onPoints={onPoints}
-          onInfo={(id) => setCard({ type: 'layer', layerId: id })}
+          onInfo={openInfo}
           onSearch={(c) => selectCountry(c.iso3, { fly: c.bbox })}
           allRows={rows}
           legendOf={legendFor('world')}
@@ -326,12 +363,13 @@ export default function MapApp({ data }: { data: MapData }) {
           nonce={nonce}
           selLevel={selLevel}
           countryRows={countryRows}
+          tableOn={tableOn}
           overlays={overlays}
           failed={failed}
           onColors={onColors}
           onPoints={onPoints}
           legendOf={legendFor('country')}
-          onInfo={(id) => setCard({ type: 'layer', layerId: id })}
+          onInfo={openInfo}
           onWorld={backToGlobe}
           onCrumb={onCrumb}
         />

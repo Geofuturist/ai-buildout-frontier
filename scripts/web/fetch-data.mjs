@@ -16,6 +16,7 @@
 //   NEXT_PUBLIC_SITE_URL  used for the {domain} placeholder
 
 import { isIndexManifest, readIndexes } from './index-manifest.mjs';
+import { isTableManifest, readTableSet, checkAgainstBoundaries } from './table-manifest.mjs';
 import { createHash } from 'node:crypto';
 import zlib from 'node:zlib';
 import fs from 'node:fs';
@@ -110,6 +111,17 @@ async function main() {
   const indexSets = [];
   const layers = [];
   const metas = {};
+  // Datasets of kind table: their reading is configured in content/site.json table_views (named after the dataset)
+  let siteEarly = {};
+  try {
+    const sp = path.join(ROOT, 'content', 'site.json');
+    if (fs.existsSync(sp)) siteEarly = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  } catch {
+    fail('content/site.json is not valid JSON');
+  }
+  const tableViews = {};
+  const tableMetas = {};
+  const tableRows = {};
 
   // 2. Manifests and metas
   for (const dsName of dsNames) {
@@ -119,7 +131,7 @@ async function main() {
     if (man.dataset !== dsName) fail(`${ptr.manifest}: dataset is ${man.dataset}, expected ${dsName}`);
     if (man.version !== ptr.version) fail(`${ptr.manifest}: version ${man.version} differs from pointer ${ptr.version}`);
     // A dataset of kind "index" has no layers (SPEC_INDEX_territory r6 7); every other dataset needs at least one
-    if (!man.base_path || !Array.isArray(man.layers) || (man.layers.length === 0 && !isIndexManifest(man))) fail(`${ptr.manifest}: base_path or layers missing`);
+    if (!man.base_path || !Array.isArray(man.layers) || (man.layers.length === 0 && !isIndexManifest(man) && !isTableManifest(man))) fail(`${ptr.manifest}: base_path or layers missing`);
     if (isIndexManifest(man) && man.layers.length > 0) fail(`${ptr.manifest}: a dataset of kind index must not list layers`);
     if (isIndexManifest(man) && !man.indexes) fail(`${ptr.manifest}: a dataset of kind index has no indexes`);
     if (man.doi == null) strict(`${dsName} ${man.version}: DOI is null`);
@@ -139,6 +151,49 @@ async function main() {
 
     for (const ix of await readIndexes(man, dsName, { getJson, sha256, strict, fail, fileUrl })) indexSets.push(ix);
     datasets[dsName].has_indexes = !!man.indexes;
+
+    if (isTableManifest(man)) {
+      datasets[dsName].kind = 'table';
+      const view = siteEarly.table_views && siteEarly.table_views[dsName];
+      const t = await readTableSet(man, dsName, view, { getJson, getBytes, sha256, strict, fail, fileUrl });
+      if (t.meta && t.files) {
+        tableMetas[dsName] = t.meta;
+        tableRows[dsName] = t.rows;
+        tableViews[dsName] = {
+          dataset: dsName,
+          version: man.version,
+          doi: man.doi ?? null,
+          published_at: man.published_at,
+          title: t.meta.title,
+          domain: t.meta.domain,
+          description: t.meta.description,
+          license: t.meta.license,
+          rights_note: t.meta.rights_note,
+          coverage: t.meta.coverage,
+          freshness: t.meta.freshness,
+          verification: t.meta.verification,
+          citation: t.meta.citation,
+          sources: t.meta.sources,
+          fields: Object.fromEntries((t.meta.tables || []).map((x) => [x.table_id, { file: x.file, description: x.description, rows: x.rows }])),
+          map_table: view.map_table,
+          summary_table: view.summary_table,
+          statements_table: view.statements_table,
+          category_field: view.category_field,
+          categories: view.categories,
+          colors: view.colors,
+          empty_texts: view.empty_texts,
+          official_types: view.official_types,
+          groups_open: view.groups_open ?? 20,
+          value_labels: view.value_labels,
+          texts: view.texts,
+          countries: t.rows,
+          statement_countries: Object.entries(t.rows).filter(([, v]) => v[1] > 0).map(([k]) => k).sort(),
+          files: t.files,
+          tables: (man.tables || []).map((x) => ({ table_id: x.table_id, rows: x.rows, files: Object.fromEntries(Object.entries(x.files || {}).map(([fmt, f]) => [fmt, withUrl(man.base_path, f)])) })),
+        };
+      }
+      continue;
+    }
 
     const metaCache = new Map();
     for (const l of man.layers) {
@@ -213,7 +268,8 @@ async function main() {
   // publishing gate (G4); the site has no access to the ids at build time.
   const semver = (v) => v.split('.').map(Number);
   const newer = (a, b) => { const x = semver(a), y = semver(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
-  for (const n of layerNames) {
+  const tableNames = dsNames.filter((n) => datasets[n].kind === 'table');
+  for (const n of [...layerNames, ...tableNames]) {
     const m = new RegExp(`^${bnd.dataset}-v(\\d+\\.\\d+\\.\\d+)$`).exec(datasets[n].boundary_release || '');
     if (!m) strict(`${n}: boundary_release "${datasets[n].boundary_release}" is not a ${bnd.dataset} version`);
     else if (newer(m[1], bnd.version)) strict(`${n} refers to boundaries v${m[1]}, newer than the current v${bnd.version}`);
@@ -353,6 +409,9 @@ async function main() {
     if (byField) d.status_style = { field: byField[0], values: byField[1], labels };
     else if (counts.length > 0) d.status_style = { counts, labels, rowFields: styles.fields || {} };
   }
+  for (const n of Object.keys(site.table_views && typeof site.table_views === 'object' ? site.table_views : {})) {
+    if (!tableViews[n]) console.warn(`NOTE: content/site.json table_views."${n}" is not a dataset of kind table in the pointer (yet)`);
+  }
   const worldZoom = num(site.world_zoom, 1.2, 'world_zoom');
   const fanMax = num(site.fan_max, 30, 'fan_max');
 
@@ -403,6 +462,10 @@ async function main() {
       territory.units[r.unit_id] = [LEVEL[r.level], r.name, r.parent_id];
     }
     if (Object.keys(territory.units).length === 0) strict('units.csv holds no units of the countries that have layers');
+  }
+  if (unitsText) {
+    const adm0Ids = csvRows(unitsText).filter((r) => r.level === 'ADM0').map((r) => r.unit_id);
+    for (const [n, rows] of Object.entries(tableRows)) checkAgainstBoundaries(n, rows, adm0Ids, strict);
   }
   const unitWords = {};
   if (registryText) {
@@ -511,7 +574,7 @@ async function main() {
 
   // 4. Attribution (from sources[] of every meta.json), grouped by license family
   const bySource = new Map();
-  for (const m of Object.values(metas)) {
+  for (const m of [...Object.values(metas), ...Object.values(tableMetas)]) {
     for (const s of m.sources) {
       const prev = bySource.get(s.source_id);
       if (prev) {
@@ -534,7 +597,8 @@ async function main() {
       }
     }
   }
-  const families = ['public_domain', 'attribution', 'share_alike', 'non_commercial'];
+  // none_stated: a source whose documents carry no license (derived facts with a link to each document)
+  const families = ['public_domain', 'attribution', 'share_alike', 'non_commercial', 'none_stated'];
   const groups = families
     .map((family) => ({
       family,
@@ -544,7 +608,7 @@ async function main() {
   const other = [...bySource.values()].filter((s) => !families.includes(s.license.family));
   if (other.length) fail(`sources with license family outside ${families.join('/')}: ${other.map((s) => s.source_id).join(', ')}`);
   const shown = groups.reduce((n, g) => n + g.sources.length, 0);
-  const uniqueIds = new Set(Object.values(metas).flatMap((m) => m.sources.map((s) => s.source_id))).size;
+  const uniqueIds = new Set([...Object.values(metas), ...Object.values(tableMetas)].flatMap((m) => m.sources.map((s) => s.source_id))).size;
   if (shown !== uniqueIds) fail(`attribution page would show ${shown} sources, metadata has ${uniqueIds}`);
 
   // 5. Write
@@ -567,6 +631,7 @@ async function main() {
     status_legend: statusLegend,
     index: indexSource,
     index_sources: indexSets,
+    table_views: tableViews,
     unit_words: unitWords,
     countries,
     attribution: groups,

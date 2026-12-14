@@ -16,6 +16,7 @@ import LayersPanel from './LayersPanel';
 import TerritoryDownloads, { InsideButton } from './TerritoryDownloads';
 import UnitValues from './UnitValues';
 import UnitIndex from './UnitIndex';
+import TableBlock from './TableBlock';
 import type { MapData, UnitRef } from './types';
 
 interface Props {
@@ -39,6 +40,8 @@ interface Props {
   selLevel: number;
   /** layers of the chosen country: the dataset is chosen here, not in the panel on the left */
   countryRows: PanelRow[];
+  /** the dataset of kind table whose colors are on, or null */
+  tableOn: string | null;
   overlays: Record<string, boolean>;
   failed: Set<string>;
   onColors: (row: PanelRow) => void;
@@ -149,7 +152,7 @@ export default function TerritoryPanel(p: Props) {
             <h2 className="mt-2 text-base font-semibold leading-tight">{title}</h2>
             {unit && <p className="text-xs text-muted">{word} · {unit.unit_id}</p>}
 
-            {!model && !indicator && p.countryRows.length === 0 && p.hiddenIndicators.length === 0 && <p className="mt-3 text-ink2">No layers for this country yet.</p>}
+            {!model && !indicator && p.countryRows.length === 0 && p.hiddenIndicators.length === 0 && !Object.values(data.table_views).some((v) => (v.countries[p.countryIso as string]?.[1] ?? 0) > 0) && <p className="mt-3 text-ink2">No layers for this country yet.</p>}
 
             {!data.index && p.countryRows.length > 0 && (
               <div className="mt-3 border-t border-line pt-3">
@@ -191,6 +194,9 @@ export default function TerritoryPanel(p: Props) {
                 {downloads}
               </NationalData>
             )}
+
+            {/* Statements of a dataset of kind table: at country level, after the national data and before the independent data */}
+            {unit && unit.level === 0 && Object.values(data.table_views).map((v) => <TableBlock key={`${v.dataset}-${p.countryIso}`} view={v} iso3={p.countryIso as string} layerOn={p.tableOn === v.dataset} />)}
 
             {unit && data.index && <UnitIndex index={data.index} iso3={p.countryIso} unit={unit} countryName={p.countryName} />}
 

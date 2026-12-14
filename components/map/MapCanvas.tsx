@@ -50,6 +50,8 @@ interface Props {
   neutralIds: string[];
   /** countries with data: tinted on the start globe (no country chosen) */
   dataCountries: string[];
+  /** a dataset of kind table colors countries: iso3 -> #rrggbb (countries without a color are not listed); null when it is off */
+  tableFill: Record<string, string> | null;
   onSelect: (card: CardState) => void;
   onCountry: (iso3: string) => void;
   /** a click on the globe far out */
@@ -70,7 +72,7 @@ interface Props {
 /** Opacity that is `on` where the feature state `key` is set and 0 elsewhere (constant expression: never reloads tiles). */
 const FS_OPACITY = (key: string, on: number) => ['case', ['boolean', ['feature-state', key], false], on, 0] as ExpressionSpecification;
 
-const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, activeId, fillUnderSelection, overlays, selected, country, selectLevel, selectedUnit, neutralLevel, neutralIds, dataCountries, onSelect, onCountry, onUnit, onWorld, onFan, worldOn, typeFilter, layerFilters, onZoom, onReady, onFailed }, ref) {
+const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, activeId, fillUnderSelection, overlays, selected, country, selectLevel, selectedUnit, neutralLevel, neutralIds, dataCountries, tableFill, onSelect, onCountry, onUnit, onWorld, onFan, worldOn, typeFilter, layerFilters, onZoom, onReady, onFailed }, ref) {
   const mapRef = useRef<MapRef>(null);
   const [cursor, setCursor] = useState<string>('');
 
@@ -185,11 +187,12 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
     return o;
   }, [bnd]);
   const [ready, setReady] = useState(false);
-  const applied = useRef(new Map<string, { sl: string; id: string; key: string; value: number | boolean }>());
+  const applied = useRef(new Map<string, { sl: string; id: string; key: string; value: number | boolean | string }>());
   const desired = useMemo(() => {
-    const out: { level: number; id: string; key: string; value: number | boolean }[] = [];
+    const out: { level: number; id: string; key: string; value: number | boolean | string }[] = [];
     // Countries with own layers stay marked whatever is chosen, so that the legend key always applies
     for (const id of dataCountries) out.push({ level: 0, id, key: 'datac', value: true });
+    if (tableFill) for (const [id, color] of Object.entries(tableFill)) out.push({ level: 0, id, key: 'tfill', value: color });
     if (neutralLevel !== null) for (const id of neutralIds) out.push({ level: neutralLevel, id, key: 'neutral', value: true });
     if (selectedUnit) {
       out.push({ level: selectedUnit.level, id: selectedUnit.unit_id, key: 'sel', value: true });
@@ -198,12 +201,12 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
     }
     if (hover) out.push({ level: hover.level, id: hover.unit_id, key: 'hov', value: true });
     return out;
-  }, [dataCountries, neutralLevel, neutralIds, selectedUnit, hover, fillUnderSelection]);
+  }, [dataCountries, tableFill, neutralLevel, neutralIds, selectedUnit, hover, fillUnderSelection]);
   useEffect(() => {
     const map = mapRef.current?.getMap();
     if (!ready || !map || !map.getSource('boundaries')) return;
     const layerOf = (lvl: number) => [bnd.adm0, bnd.adm1, bnd.adm2][lvl]?.tiles.source_layer;
-    const want = new Map<string, { sl: string; id: string; key: string; value: number | boolean }>();
+    const want = new Map<string, { sl: string; id: string; key: string; value: number | boolean | string }>();
     for (const d of desired) {
       const sl = layerOf(d.level);
       if (sl) want.set(`${sl}|${d.id}|${d.key}`, { sl, id: d.id, key: d.key, value: d.value });
@@ -313,6 +316,17 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
             source-layer={bnd.adm0.tiles.source_layer}
             beforeId={UNDER_WATER}
             paint={{ 'fill-color': COLORS.dataCountry, 'fill-opacity': FS_OPACITY('datac', 0.5) }}
+          />
+          {/* A dataset of kind table colors countries by the category of its table: the color is set by feature state, so a switch never reloads tiles */}
+          <Layer
+            id="table-fill"
+            type="fill"
+            source-layer={bnd.adm0.tiles.source_layer}
+            beforeId={UNDER_WATER}
+            paint={{
+              'fill-color': ['coalesce', ['feature-state', 'tfill'], '#000000'] as ExpressionSpecification,
+              'fill-opacity': ['case', ['==', ['typeof', ['feature-state', 'tfill']], 'string'], 1, 0] as ExpressionSpecification,
+            }}
           />
           {/* Plain polygons of the level the map shows when the indicator has no data at that level */}
           {[bnd.adm0, bnd.adm1, bnd.adm2].flatMap((b, i) =>

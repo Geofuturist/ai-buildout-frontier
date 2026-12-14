@@ -15,6 +15,7 @@ const GROUP_TITLE: Record<string, string> = {
   attribution: 'Attribution licenses',
   share_alike: 'Share-alike licenses',
   non_commercial: 'Non-commercial licenses',
+  none_stated: 'No license stated',
 };
 
 function SourceBlock({ s, logo }: { s: AttributionSource; logo?: SourceLogo }) {

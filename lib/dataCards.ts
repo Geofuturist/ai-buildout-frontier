@@ -1,11 +1,12 @@
 // Cards of the Data page (SPEC_WEB_territory 15): one card for each indicator (the layers of one source and one country,
 // one per level), each point or line layer, and each boundaries dataset. Everything comes from the manifests and
 // meta.json; no layer ids, country codes or topics are named here. Pure functions, safe on server and client.
-import type { AbfData, FileRef, LayerEntry, Meta } from './data';
+import type { AbfData, FileRef, LayerEntry, Meta, TableView } from './data';
 import { doiUrl, throughLabel } from './format';
 import { buildCountries } from './indicators';
 import { WORLD, capitalize, groupByCountry, unitWord } from './layers';
-import { TOPICS, topicFor } from './panel';
+import { TOPICS, topicFor, topicOfDomain } from './panel';
+import { citeText } from './tableView';
 
 export const BOUNDARIES_TOPIC = 'Boundaries';
 export type CardTopic = (typeof TOPICS)[number] | typeof BOUNDARIES_TOPIC;
@@ -46,6 +47,10 @@ export interface DataCard {
   citation: string;
   /** methodology anchor, if any */
   anchor: string | null;
+  /** license note of the dataset in full (a dataset of kind table quotes its sources), or null */
+  rightsNote: string | null;
+  /** a dataset of kind table covers these countries (ISO3): the card is listed under each of them, not as a world dataset; absent for layers */
+  countries?: string[];
 }
 
 const FORMAT_LABEL: Record<string, string> = { csv: 'CSV', parquet: 'GeoParquet', 'geojson.gz': 'GeoJSON (gzip)', pmtiles: 'Map tiles (display only)' };
@@ -86,11 +91,39 @@ function cardOf(
     extra: layers.flatMap((l) => l.extra_files).map((f) => fileOf(f.description ?? 'Reference file', f)),
     citation: meta.citation.text,
     anchor: data.anchors[first.layer_id] ?? null,
+    rightsNote: null,
+  };
+}
+
+/** The card of a dataset of kind table (SPEC_WEB_DCPOWER r2 6): its tables as files, the license note in full. */
+function tableCard(data: Pick<AbfData, 'datasets'>, v: TableView): DataCard {
+  const ds = data.datasets[v.dataset];
+  const files = (id: string, t: TableView['tables'][number]): CardFile[] =>
+    ['csv', 'parquet'].filter((f) => t.files[f]).map((f) => fileOf(`${id} (${f === 'csv' ? 'CSV' : 'Parquet'})`, t.files[f]));
+  const source = v.sources.find((s) => s.role === 'primary') ?? v.sources[0];
+  return {
+    key: `${WORLD}:${v.dataset}`,
+    title: v.title,
+    topic: topicOfDomain(v.domain),
+    iso3: WORLD,
+    scope: v.coverage.geography,
+    levels: 'Country',
+    source: source?.publisher ?? '',
+    through: v.freshness.source_current_through ? `data through ${v.freshness.source_current_through.slice(0, 4)}` : 'date varies',
+    license: { name: v.license.name, url: v.license.url },
+    licenseNote: null,
+    dataset: { name: v.dataset, version: v.version, doi: v.doi, doiUrl: doiUrl(v.doi) },
+    parts: v.tables.map((t) => ({ layerId: `${v.dataset}:${t.table_id}`, title: t.table_id, files: files(t.table_id, t) })),
+    extra: (ds?.extra_files ?? []).map((f) => fileOf(f.description ?? 'Reference file', f)),
+    citation: citeText(v.citation.text, { version: v.version, doi: v.doi }),
+    anchor: null,
+    rightsNote: v.rights_note,
+    countries: v.statement_countries,
   };
 }
 
 /** All cards, ordered: topics in the fixed order, boundaries last; inside a topic the world cards, then countries by name. */
-export function buildCards(data: Pick<AbfData, 'datasets' | 'layers' | 'metas' | 'anchors' | 'default_layer'>): DataCard[] {
+export function buildCards(data: Pick<AbfData, 'datasets' | 'layers' | 'metas' | 'anchors' | 'default_layer' | 'table_views'>): DataCard[] {
   const dataLayers = data.layers.filter((l) => data.datasets[l.dataset]?.kind === 'layers');
   const cards: DataCard[] = [];
   const groups = groupByCountry(dataLayers, data.metas, data.default_layer);
@@ -109,6 +142,7 @@ export function buildCards(data: Pick<AbfData, 'datasets' | 'layers' | 'metas' |
       cards.push(cardOf(data, `${m.iso3}:${l.layer_id}`, l.title, topicFor(l, data.metas[l.meta_id]), m.iso3, scope, [l], [partOf(l, 'Files')]));
     }
   }
+  for (const v of Object.values(data.table_views ?? {})) cards.push(tableCard(data, v));
   // Boundaries: one card for each boundaries dataset, a part for each of its layers
   for (const name of Object.keys(data.datasets).filter((n) => data.datasets[n].kind !== 'layers').sort()) {
     const layers = data.layers.filter((l) => l.dataset === name);
@@ -129,9 +163,15 @@ export function topicsOf(cards: DataCard[]): CardTopic[] {
 }
 
 /** Countries that have cards of their own (not the world and not boundaries), with the number of their cards, by name. */
-export function countriesOf(cards: DataCard[]): { iso3: string; name: string; n: number }[] {
+export function countriesOf(cards: DataCard[], names: Record<string, string> = {}): { iso3: string; name: string; n: number }[] {
   const m = new Map<string, { iso3: string; name: string; n: number }>();
   for (const c of cards) {
+    // A dataset of kind table is listed under each country it covers
+    for (const iso of c.countries ?? []) {
+      const x = m.get(iso) ?? { iso3: iso, name: names[iso] ?? iso, n: 0 };
+      x.n++;
+      m.set(iso, x);
+    }
     if (c.iso3 === WORLD) continue;
     const x = m.get(c.iso3) ?? { iso3: c.iso3, name: c.scope, n: 0 };
     x.n++;
