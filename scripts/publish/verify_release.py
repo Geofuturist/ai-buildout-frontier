@@ -45,6 +45,12 @@ def files_of(manifest: dict[str, Any], listings: dict[str, list[dict[str, Any]]]
             out[ref["path"]] = ref
         for f in (listings or {}).get(ix["index_id"], []):
             out[f["path"]] = {"path": f["path"], "bytes": f["bytes"], "sha256": f["sha256"]}
+    if manifest.get("kind") == "table":
+        for ref in (manifest["meta"], manifest["build_meta"]):
+            out[ref["path"]] = ref
+        for t in manifest["tables"]:
+            for ref in t["files"].values():
+                out[ref["path"]] = ref
     for layer in manifest["layers"]:
         for ref in [layer["meta"], *layer["files"].values(), *layer["extra_files"]]:
             out[ref["path"]] = ref
@@ -135,6 +141,21 @@ def verify(url: str, save_to: Path | None, quick: bool = False) -> int:
             if meta["release"]["doi"] != manifest["doi"]:
                 problems.append(f"{rel}: DOI in meta ({meta['release']['doi']}) differs from the manifest ({manifest['doi']})")
         log.info("ok %s (%d bytes)", rel, size)
+    if manifest.get("kind") == "table":
+        # meta.json of a table set: schema, DOI equal to the manifest, tables of the meta equal to the tables of the manifest
+        mr = sess.get(base_url + manifest["base_path"] + manifest["meta"]["path"], timeout=60)
+        if mr.status_code == 200:
+            tmeta = mr.json()
+            try:
+                jsonschema.validate(tmeta, meta_schema, cls=jsonschema.Draft202012Validator)
+            except jsonschema.ValidationError as exc:
+                problems.append(f"{manifest['meta']['path']}: meta.json does not match the schema: {exc.message[:150]}")
+            if tmeta["release"]["doi"] != manifest["doi"]:
+                problems.append(f"meta.json: DOI in meta ({tmeta['release']['doi']}) differs from the manifest ({manifest['doi']})")
+            if {t["table_id"]: t["rows"] for t in tmeta["tables"]} != {t["table_id"]: t["rows"] for t in manifest["tables"]}:
+                problems.append("meta.json: the tables or their row counts differ from the manifest")
+        else:
+            problems.append(f"meta.json: HTTP {mr.status_code}")
     for layer in ([] if quick else manifest["layers"]):
         tile = layer["files"]["pmtiles"]
         furl = base_url + manifest["base_path"] + tile["path"]

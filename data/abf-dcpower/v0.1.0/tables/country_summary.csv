@@ -1,0 +1,255 @@
+iso3,geo_scope,region,dc_scope,quantity,dimension,period_year,target_year,ref_period,n_mentions,n_origins,value_min,value_max,min_ids,max_ids,unit_std,n_official,official_min,official_max,latest_published,latest_published_precision,status
+AUS,country,,ai_dc,planned_or_pipeline,power,2027,,,1,1,2000,2000,AUS-012,AUS-012,MW,0,,,2026-09-10,day,found
+AUS,country,,all_dc,capacity_unspecified,power,,,,1,1,1600,1600,AUS-011,AUS-011,MW,0,,,2026-09-10,day,found
+AUS,country,,all_dc,consumption,energy,,,,2,1,5,5,AUS-004;AUS-008,AUS-004;AUS-008,TWh,0,,,2026-08-25,day,found
+AUS,country,,all_dc,consumption,energy,2026,,,1,1,5.2,5.2,AUS-020,AUS-020,TWh,0,,,2026-08-25,day,found
+AUS,country,,all_dc,operating_capacity,power,,,,1,1,1145,1145,AUS-013,AUS-013,MW,0,,,2023-09-04,day,found
+AUS,country,,all_dc,operating_capacity,power,2025,,,2,2,1300,1800,AUS-018,AUS-017,MW,0,,,2026-05-26,day,found
+AUS,country,,all_dc,planned_or_pipeline,power,,,,2,2,1443,6000,AUS-015,AUS-010,MW,0,,,2026-08-06,day,found
+AUS,country,,all_dc,projection,energy,,2035,,1,1,21.4,21.4,AUS-006,AUS-006,TWh,0,,,2026-08-25,day,found
+AUS,country,,all_dc,projection,energy,,2036,,3,1,34,34.3,AUS-005;AUS-009,AUS-021,TWh,0,,,2026-08-25,day,found
+AUS,country,,all_dc,projection,energy,,2055,,1,1,35.7,35.7,AUS-007,AUS-007,TWh,0,,,2026-08-25,day,found
+AUS,country,,all_dc,projection,power,,2028,,1,1,1800,1800,AUS-019,AUS-019,MW,0,,,,,found
+AUS,country,,all_dc,projection,power,,2030,,1,1,3200,3200,AUS-016,AUS-016,MW,0,,,2026-04-27,day,found
+AUS,country,,all_dc,under_construction,power,,,,1,1,265,265,AUS-014,AUS-014,MW,0,,,2023-09-04,day,found
+AUS,subnational,National Electricity Market (NEM),all_dc,load,power,2018,,,1,1,200,200,AUS-022,AUS-022,MW,1,200,200,2026-08,month,found
+AUS,subnational,National Electricity Market (NEM),all_dc,load,power,2026,,,1,1,700,700,AUS-023,AUS-023,MW,1,700,700,2026-08,month,found
+AUS,subnational,National Electricity Market (NEM),all_dc,planned_or_pipeline,power,,,,1,1,67000,67000,AUS-003,AUS-003,MW,1,67000,67000,2026-08,month,found
+AUS,subnational,National Electricity Market (NEM),all_dc,projection,energy,,2030,,1,1,15,15,AUS-002,AUS-002,TWh,1,15,15,2026-08,month,found
+AUS,subnational,National Electricity Market (NEM),all_dc,projection,energy,,2036,,1,1,34,34,AUS-001,AUS-001,TWh,1,34,34,2026-08,month,found
+BRA,country,,all_dc,grid_requests,power,,,,3,1,2500,7040,BRA-002,BRA-007,MW,0,,,2026-02-05,day,found
+BRA,country,,all_dc,grid_requests,power,,2035,,1,1,13700,13700,BRA-014,BRA-014,MW,0,,,2026-02-09,day,found
+BRA,country,,all_dc,grid_requests,power,2025,,,1,1,5000,5000,BRA-012,BRA-012,MW,0,,,2025-10-08,day,found
+BRA,country,,all_dc,grid_requests,power,2026,,,1,1,6500,6500,BRA-011,BRA-011,MW,0,,,2026-09-15,day,found
+BRA,country,,all_dc,load,power,,,,1,1,1000,1000,BRA-017,BRA-017,MW,0,,,2024-07-29,day,found
+BRA,country,,all_dc,operating_capacity,power,,,,1,1,750,750,BRA-022,BRA-022,MW,0,,,2026-08-10,day,found
+BRA,country,,all_dc,operating_capacity,power,2025,,,1,1,1000,1000,BRA-013,BRA-013,MW,0,,,2026-02-09,day,found
+BRA,country,,all_dc,operating_capacity,power,2026,,,1,1,1000,1000,BRA-015,BRA-015,MW,0,,,2026-10-08,day,found
+BRA,country,,all_dc,planned_or_pipeline,power,,,,2,1,14000,16000,BRA-003,BRA-005,MW,0,,,2025-09-18,day,found
+BRA,country,,all_dc,projection,power,,2025,,1,1,815,815,BRA-001,BRA-001,MW,0,,,2025-02-17,day,found
+BRA,country,,all_dc,projection,power,,2026,,1,1,240,240,BRA-016,BRA-016,MW,0,,,2026-10-08,day,found
+BRA,country,,all_dc,projection,power,,2036,,1,1,20000,20000,BRA-008,BRA-008,MW,0,,,2026-08-18,day,found
+BRA,country,,all_dc,projection,power,,2037,,2,2,2500,2500,BRA-009;BRA-018,BRA-009;BRA-018,MW,0,,,2025-05-02,day,found
+BRA,country,,all_dc,projection,power,,2038,,1,1,28500,28500,BRA-024,BRA-024,MW,0,,,2026-09-15,day,found
+BRA,subnational,Eldorado do Sul (RS),ai_dc,planned_or_pipeline,power,,,,1,1,5400,5400,BRA-023,BRA-023,MW,0,,,2025-08-04,day,found
+BRA,subnational,Northeast Region (Nordeste),all_dc,grid_requests,power,2038,,,1,1,8300,8300,BRA-010,BRA-010,MW,0,,,2026-09-02,day,found
+BRA,subnational,Rio de Janeiro,all_dc,grid_requests,power,,,,1,1,5800,5800,BRA-004,BRA-004,MW,0,,,2025-09-18,day,found
+BRA,subnational,São Paulo-Campinas,all_dc,operating_capacity,power,2025,,,1,1,623,623,BRA-020,BRA-020,MW,0,,,2026-09-22,day,found
+BRA,subnational,São Paulo-Campinas,all_dc,operating_capacity,power,2026,,,1,1,661,661,BRA-019,BRA-019,MW,0,,,2026-09-22,day,found
+BRA,subnational,São Paulo-Campinas,all_dc,planned_or_pipeline,power,,,,1,1,2066,2066,BRA-021,BRA-021,MW,0,,,2026-09-22,day,found
+CAN,country,,ai_dc,operating_capacity,power,,,,3,1,337,337,CAN-012;CAN-015;CAN-022,CAN-012;CAN-015;CAN-022,MW,0,,,2026-07-09,day,found
+CAN,country,,ai_dc,planned_or_pipeline,power,,,,2,1,20000,20000,CAN-013;CAN-023,CAN-013;CAN-023,MW,0,,,2026-07-08,day,found
+CAN,country,,all_dc,operating_capacity,power,2025,,,1,1,1400,1400,CAN-019,CAN-019,MW,0,,,2026-07,month,found
+CAN,country,,all_dc,planned_or_pipeline,power,,,,2,2,10000,20000,CAN-021,CAN-014,MW,0,,,2026-07-09,day,found
+CAN,country,,all_dc,planned_or_pipeline,power,2025,,,1,1,10000,10000,CAN-007,CAN-007,MW,0,,,2025-09-26,day,found
+CAN,country,,all_dc,projection,energy,,2050,,1,1,100,100,CAN-004,CAN-004,TWh,1,100,100,2026-03-17,day,found
+CAN,country,,all_dc,projection,power,,2030,,1,1,1500,1500,CAN-001,CAN-001,MW,1,1500,1500,2026-03-17,day,found
+CAN,country,,all_dc,projection,power,,2050,,3,1,1500,12000,CAN-005,CAN-003;CAN-005,MW,2,3500,12000,2026-03-17,day,found
+CAN,subnational,Alberta,all_dc,grid_requests,power,,,,2,1,4800,20000,CAN-017,CAN-016,MW,2,4800,20000,2025-09,month,found
+CAN,subnational,Alberta (Wonder Valley),all_dc,planned_or_pipeline,power,,,,1,1,5600,5600,CAN-008,CAN-008,MW,0,,,2025-09-26,day,found
+CAN,subnational,Ontario,all_dc,consumption_share,share,,2035,,1,1,4,4,CAN-006,CAN-006,%,1,4,4,2024-10-16,day,found
+CAN,subnational,Ontario,all_dc,grid_requests,power,,,,1,1,10000,10000,CAN-018,CAN-018,MW,0,,,2026-08-18,day,found
+CAN,subnational,Québec,all_dc,load,power,,,,1,1,200,200,CAN-009,CAN-009,MW,0,,,2026-10-10,day,found
+CAN,subnational,Québec,all_dc,projection,power,,2032,,1,1,280,280,CAN-011,CAN-011,MW,0,,,2026-06-22,day,found
+CAN,subnational,Québec,all_dc,projection,power,,2035,,1,1,1000,1000,CAN-010,CAN-010,MW,0,,,2026-10-10,day,found
+CAN,subnational,Toronto,all_dc,operating_capacity,power,,,,1,1,378,378,CAN-020,CAN-020,MW,0,,,,,found
+CHN,country,,all_dc,consumption,energy,2022,,,1,1,77,77,CHN-005,CHN-005,TWh,0,,,2025-04-16,day,found
+CHN,country,,all_dc,load,power,2024,,,1,1,20000,20000,CHN-011,CHN-011,MW,0,,,,,found
+CHN,country,,all_dc,operating_capacity,power,2025,,,1,1,32000,32000,CHN-001,CHN-001,MW,0,,,2026-04-28,day,found
+CHN,country,,all_dc,projection,energy,,2025,,1,1,150,200,CHN-006,CHN-006,TWh,0,,,2025-04-16,day,found
+CHN,country,,all_dc,projection,energy,,2030,,2,2,289,400,CHN-004,CHN-007,TWh,0,,,2026-04-28,day,found
+CHN,country,,all_dc,projection,power,,2026,,1,1,40000,40000,CHN-002,CHN-002,MW,0,,,2026-04-28,day,found
+CHN,country,,all_dc,projection,power,,2030,,1,1,60000,60000,CHN-003,CHN-003,MW,0,,,2026-04-28,day,found
+CHN,country,,all_dc,projection,power,,2035,,1,1,63000,63000,CHN-012,CHN-012,MW,0,,,,,found
+CHN,country,,other,consumption,energy,2025,,,1,1,196,196,CHN-008,CHN-008,TWh,0,,,2026-07-20,day,found
+CHN,country,,other,consumption_share,share,2025,,,1,1,1.9,1.9,CHN-009,CHN-009,%,0,,,2026-07-20,day,found
+CHN,country,,other,projection,energy,,2030,,1,1,800,800,CHN-010,CHN-010,TWh,0,,,2026-07-20,day,found
+DEU,country,,ai_dc,operating_capacity,power,,,,1,1,530,530,DEU-004,DEU-004,MW,0,,,2025-11-11,day,found
+DEU,country,,ai_dc,projection,power,,2030,,1,1,2020,2020,DEU-005,DEU-005,MW,0,,,2025-11-11,day,found
+DEU,country,,all_dc,consumption,energy,,,,1,1,18,18,DEU-011,DEU-011,TWh,0,,,2025-05-22,day,found
+DEU,country,,all_dc,consumption,energy,2025,,,2,2,21.3,21.3,DEU-006;DEU-007,DEU-006;DEU-007,TWh,1,21.3,21.3,2026-08-11,day,found
+DEU,country,,all_dc,consumption_share,share,,,,1,1,3.7,3.7,DEU-010,DEU-010,%,0,,,2025-05-22,day,found
+DEU,country,,all_dc,operating_capacity,power,,,,1,1,1500,1500,DEU-012,DEU-012,MW,0,,,2026-07-22,day,found
+DEU,country,,all_dc,operating_capacity,power,2025,,,3,2,2980,3060,DEU-001;DEU-015,DEU-018,MW,0,,,2026-08-05,day,found
+DEU,country,,all_dc,planned_or_pipeline,power,2025,,,1,1,4000,4000,DEU-013,DEU-013,MW,0,,,2026-05-28,day,found
+DEU,country,,all_dc,projection,energy,,2030,,1,1,31,31,DEU-008,DEU-008,TWh,1,31,31,2026-08-11,day,found
+DEU,country,,all_dc,projection,energy,,2045,,1,1,80,80,DEU-009,DEU-009,TWh,1,80,80,2026-08-11,day,found
+DEU,country,,all_dc,projection,power,,2026,,1,1,3000,3000,DEU-003,DEU-003,MW,0,,,2025-11-11,day,found
+DEU,country,,all_dc,projection,power,,2030,,1,1,5000,5000,DEU-002,DEU-002,MW,0,,,2025-11-11,day,found
+DEU,country,,other,operating_capacity,power,2025,,,1,1,1450,1450,DEU-014,DEU-014,MW,0,,,2025-11,month,found
+DEU,subnational,Berlin,all_dc,grid_requests,apparent_power,2025,,,1,1,2300,2300,DEU-017,DEU-017,MVA,0,,,2026-10-08,day,found
+DEU,subnational,"Mitnetz area (Brandenburg, Saxony, Saxony-Anhalt, Thuringia)",all_dc,grid_requests,power,2025,,,1,1,16800,16800,DEU-016,DEU-016,MW,0,,,2026-10-08,day,found
+ESP,country,,all_dc,grid_requests,power,,,,3,2,6000,12000,ESP-004;ESP-005,ESP-003,MW,1,12000,12000,2026-09-11,day,found
+ESP,country,,all_dc,operating_capacity,power,,,,1,1,439,439,ESP-008,ESP-008,MW,0,,,2026-03-29,day,found
+ESP,country,,all_dc,operating_capacity,power,2024,,,1,1,300,350,ESP-011,ESP-011,MW,0,,,2025-03-25,day,found
+ESP,country,,all_dc,projection,power,,2030,,2,2,2537,4140,ESP-009,ESP-010,MW,0,,,2026-08-04,day,found
+ESP,country,,other,projection,power,,2030,,2,1,2500,4000,ESP-001,ESP-002,MW,2,2500,4000,2026-08-27,day,found
+ESP,subnational,Iberian Peninsula (Spain and Portugal),all_dc,operating_capacity,power,2026,,,1,1,450,450,ESP-006,ESP-006,MW,0,,,2026-10-08,day,found
+ESP,subnational,Madrid,all_dc,operating_capacity,power,,,,1,1,212,212,ESP-007,ESP-007,MW,0,,,2026-10-08,day,found
+FIN,country,,all_dc,grid_requests,power,,,,1,1,50000,50000,FIN-006,FIN-006,MW,0,,,2026-06,month,found
+FIN,country,,all_dc,load,power,2025,,,1,1,285,285,FIN-004,FIN-004,MW,0,,,2026-07-20,day,found
+FIN,country,,all_dc,projection,energy,,2030,,1,1,4,4,FIN-007,FIN-007,TWh,0,,,2026-03-26,day,found
+FIN,country,,all_dc,projection,power,,2030,,1,1,2500,2500,FIN-005,FIN-005,MW,0,,,2026-06,month,found
+FIN,country,,other,grid_requests,power,,,,2,1,5000,68000,FIN-003,FIN-001,MW,1,68000,68000,2026-08-26,day,found
+FRA,country,,ai_dc,planned_or_pipeline,power,,,,1,1,5000,5000,FRA-017,FRA-017,MW,0,,,2026-06-01,day,found
+FRA,country,,all_dc,consumption,energy,2024,,,1,1,2.7,2.7,FRA-018,FRA-018,TWh,0,,,2026-05-25,day,found
+FRA,country,,all_dc,grid_requests,power,,,,1,1,5800,5800,FRA-002,FRA-002,MW,0,,,,,found
+FRA,country,,all_dc,grid_requests,power,2025,,,1,1,14000,14000,FRA-003,FRA-003,MW,0,,,2026-06-12,day,found
+FRA,country,,all_dc,grid_requests,power,2026,,,1,1,18000,18000,FRA-006,FRA-006,MW,0,,,2026-08-26,day,found
+FRA,country,,all_dc,operating_capacity,power,,,,1,1,700,700,FRA-008,FRA-008,MW,0,,,,,found
+FRA,country,,all_dc,planned_or_pipeline,power,,,,1,1,28600,28600,FRA-001,FRA-001,MW,0,,,,,found
+FRA,country,,all_dc,projection,energy,,2035,,1,1,23,28,FRA-007,FRA-007,TWh,0,,,2026-08-26,day,found
+FRA,country,,all_dc,projection,power,,2030,,1,1,2000,2300,FRA-009,FRA-009,MW,0,,,,,found
+FRA,country,,colocation,operating_capacity,power,2022,,,1,1,566,566,FRA-010,FRA-010,MW,0,,,2025-09-29,day,found
+FRA,country,,colocation,projection,power,,2033,,1,1,1800,1800,FRA-011,FRA-011,MW,0,,,2025-09-29,day,found
+FRA,country,,other,grid_requests,power,2025,,,2,1,30000,33000,FRA-004,FRA-005,MW,1,33000,33000,2026-06-12,day,found
+FRA,subnational,Paris,all_dc,operating_capacity,power,,,,3,3,614,703,FRA-015,FRA-012,MW,0,,,2026-08-10,day,found
+FRA,subnational,Paris,all_dc,planned_or_pipeline,power,,,,1,1,892,892,FRA-014,FRA-014,MW,0,,,2026-07-06,day,found
+FRA,subnational,Paris,all_dc,under_construction,power,,,,1,1,193,193,FRA-013,FRA-013,MW,0,,,2026-07-06,day,found
+GBR,country,,ai_dc,projection,power,,2030,,1,1,6000,6000,GBR-006,GBR-006,MW,0,,,2025-07-18,day,found
+GBR,country,,all_dc,consumption,energy,,,,1,1,7.6,7.6,GBR-007,GBR-007,TWh,0,,,2025-07-18,day,found
+GBR,country,,all_dc,consumption,energy,2020,,,1,1,3.6,3.6,GBR-012,GBR-012,TWh,1,3.6,3.6,2022-03,month,found
+GBR,country,,all_dc,grid_requests,power,,,,1,1,80000,80000,GBR-002,GBR-002,MW,1,80000,80000,2026-07-29,day,found
+GBR,country,,all_dc,operating_capacity,power,,,,3,3,1803,3485,GBR-003,GBR-013,MW,0,,,2026-06-09,day,found
+GBR,country,,all_dc,projection,energy,,2035,,1,1,33,33,GBR-010,GBR-010,TWh,0,,,,,found
+GBR,country,,all_dc,projection,energy,,2050,,2,1,30,71,GBR-009,GBR-009,TWh,1,35,35,2025-07-18,day,found
+GBR,country,,all_dc,projection,power,,2031,,1,1,8382,8382,GBR-014,GBR-014,MW,0,,,,,found
+GBR,country,,other,grid_requests,power,,,,1,1,125000,125000,GBR-001,GBR-001,MW,1,125000,125000,2026-07-29,day,found
+GBR,subnational,London,all_dc,operating_capacity,power,,,,1,1,1637,1637,GBR-004,GBR-004,MW,0,,,2026-06-09,day,found
+GBR,subnational,London,all_dc,operating_capacity,power,2026,,,1,1,1376,1376,GBR-005,GBR-005,MW,0,,,2026-07-08,day,found
+IDN,country,,all_dc,load,power,2025,,,1,1,1098,1098,IDN-007,IDN-007,MW,0,,,2025-11-19,day,found
+IDN,country,,all_dc,operating_capacity,power,,,,1,1,580,580,IDN-005,IDN-005,MW,0,,,2026-08-21,day,found
+IDN,country,,all_dc,operating_capacity,power,2026,,,2,2,580,630,IDN-003,IDN-001,MW,0,,,2026-09-03,day,found
+IDN,country,,all_dc,projection,power,,2030,,2,2,3500,11000,IDN-004,IDN-002,MW,0,,,2026-09-03,day,found
+IDN,country,,all_dc,projection,power,,2034,,1,1,5226,5226,IDN-006,IDN-006,MW,0,,,2025-11-19,day,found
+IND,country,,ai_dc,operating_capacity,power,2025,,,1,1,275,275,IND-008,IND-008,MW,0,,,2026-07-27,day,found
+IND,country,,ai_dc,projection,power,,2030,,1,1,6546,6546,IND-009,IND-009,MW,0,,,2026-07-27,day,found
+IND,country,,ai_dc,projection,power,,2032,,1,1,26300,26300,IND-005,IND-005,MW,0,,,2026-07-29,day,found
+IND,country,,all_dc,load,power,,,,1,1,1000,1000,IND-019,IND-019,MW,0,,,2025-12-15,day,found
+IND,country,,all_dc,operating_capacity,power,2020,,,1,1,375,375,IND-002,IND-002,MW,0,,,2026-03-18,day,found
+IND,country,,all_dc,operating_capacity,power,2025,,,6,3,1500,2200,IND-001;IND-004;IND-013;IND-015,IND-006,MW,0,,,2026-07-27,day,found
+IND,country,,all_dc,operating_capacity,power,2026,,,2,2,1600,1800,IND-016,IND-018,MW,0,,,2026-07-24,day,found
+IND,country,,all_dc,projection,power,,2026,,2,1,500,2000,IND-012,IND-010,MW,0,,,2026-10-07,day,found
+IND,country,,all_dc,projection,power,,2030,,1,1,12000,12000,IND-007,IND-007,MW,0,,,2026-07-27,day,found
+IND,country,,all_dc,projection,power,,2032,,2,2,13560,13560,IND-014;IND-020,IND-014;IND-020,MW,0,,,2026-03-13,day,found
+IND,subnational,Mumbai and Navi Mumbai,all_dc,operating_capacity,power,,,,1,1,790,790,IND-003,IND-003,MW,0,,,2026-03-18,day,found
+IND,subnational,top 7 cities,all_dc,projection,power,,2030,,1,1,4500,4500,IND-017,IND-017,MW,0,,,2025-05-28,day,found
+IRL,country,,all_dc,consumption,energy,2024,,,1,1,6.973,6.973,IRL-003,IRL-003,TWh,0,,,2026-07-07,day,found
+IRL,country,,all_dc,consumption,energy,2025,,,2,2,7.663,9.4,IRL-002,IRL-004,TWh,0,,,2026-07-07,day,found
+IRL,country,,all_dc,consumption_share,share,,2030,,1,1,30,30,IRL-007,IRL-007,%,0,,,2026-07-07,day,found
+IRL,country,,all_dc,consumption_share,share,2025,,,1,1,23,23,IRL-001,IRL-001,%,1,23,23,2026-07-07,day,found
+IRL,country,,all_dc,projection,energy,,2034,,1,1,14.6,14.6,IRL-005,IRL-005,TWh,0,,,2026-07-02,day,found
+IRL,subnational,Dublin,all_dc,operating_capacity,power,2025,,,1,1,1150,1150,IRL-006,IRL-006,MW,0,,,2026-09-07,day,found
+ITA,country,,all_dc,consumption,energy,2024,,,1,1,4,5,ITA-014,ITA-014,TWh,0,,,2026-04-06,day,found
+ITA,country,,all_dc,grid_requests,power,,,,2,2,80000,100000,ITA-015,ITA-010,MW,0,,,2026-10-14,day,found
+ITA,country,,all_dc,grid_requests,power,2025,,,2,2,44000,55000,ITA-011,ITA-003,MW,1,55000,55000,2026-04-13,day,found
+ITA,country,,all_dc,grid_requests,power,2026,,,2,1,95860,96000,ITA-009,ITA-008,MW,0,,,2026-08-19,day,found
+ITA,country,,all_dc,operating_capacity,power,,,,1,1,287,287,ITA-001,ITA-001,MW,1,287,287,2026-02-23,day,found
+ITA,country,,all_dc,operating_capacity,power,2024,,,2,2,500,513,ITA-013,ITA-012,MW,0,,,2026-04-06,day,found
+ITA,country,,all_dc,operating_capacity,power,2025,,,1,1,609,609,ITA-006,ITA-006,MW,0,,,2026-03-18,day,found
+ITA,country,,all_dc,planned_or_pipeline,power,2028,,,1,1,874,874,ITA-007,ITA-007,MW,0,,,2026-03-18,day,found
+ITA,country,,all_dc,projection,power,,2028,,1,1,1200,1200,ITA-002,ITA-002,MW,1,1200,1200,2026-02-23,day,found
+ITA,country,,colocation,operating_capacity,power,2025,,,1,1,262,262,ITA-005,ITA-005,MW,1,262,262,2026-02-23,day,found
+ITA,country,,other,operating_capacity,power,2025,,,1,1,329,329,ITA-016,ITA-016,MW,1,329,329,2026-02-23,day,found
+ITA,subnational,Milan (metropolitan area),all_dc,operating_capacity,power,,,,1,1,414,414,ITA-004,ITA-004,MW,1,414,414,2026-02-23,day,found
+JPN,country,,all_dc,consumption,energy,2024,,,1,1,19,19,JPN-015,JPN-015,TWh,0,,,2025-08-26,day,found
+JPN,country,,all_dc,planned_or_pipeline,power,,,,1,1,4600,4600,JPN-014,JPN-014,MW,0,,,,,found
+JPN,country,,all_dc,projection,energy,,2034,,1,1,57,66,JPN-016,JPN-016,TWh,0,,,2025-08-26,day,found
+JPN,country,,all_dc,projection,power,,2026,,1,1,640,640,JPN-012,JPN-012,MW,0,,,2026-07-21,day,found
+JPN,country,,all_dc,projection,power,,2030,,1,1,4000,4000,JPN-010,JPN-010,MW,1,4000,4000,,,found
+JPN,country,,all_dc,projection,power,,2034,,2,2,6160,7700,JPN-004,JPN-017,MW,1,6160,6160,2025-08-26,day,found
+JPN,country,,all_dc,projection,power,,2035,,1,1,6610,6610,JPN-011,JPN-011,MW,0,,,2026-07-21,day,found
+JPN,country,,other,load,apparent_power,2024,,,1,1,2365.8,2365.8,JPN-006,JPN-006,MVA,0,,,2025-02-19,day,found
+JPN,country,,other,load,power,2024,,,1,1,67,67,JPN-008,JPN-008,MW,0,,,2025-02-28,day,found
+JPN,country,,other,projection,apparent_power,,2029,,1,1,4499.6,4499.6,JPN-007,JPN-007,MVA,0,,,2025-02-19,day,found
+JPN,country,,other,projection,power,,2025,,1,1,560,560,JPN-001,JPN-001,MW,1,560,560,2025-01-22,day,found
+JPN,country,,other,projection,power,,2028,,1,1,212,212,JPN-009,JPN-009,MW,0,,,2025-02-28,day,found
+JPN,country,,other,projection,power,,2029,,1,1,4310,4310,JPN-002,JPN-002,MW,1,4310,4310,2025-01-22,day,found
+JPN,country,,other,projection,power,,2034,,1,1,7150,7150,JPN-003,JPN-003,MW,1,7150,7150,2025-01-22,day,found
+JPN,country,,other,projection,power,,2035,,1,1,7620,7620,JPN-005,JPN-005,MW,1,7620,7620,2026-01-21,day,found
+JPN,subnational,Greater Tokyo,all_dc,planned_or_pipeline,power,,,,1,1,2544,2544,JPN-013,JPN-013,MW,0,,,2026-09-29,day,found
+KOR,country,,ai_dc,planned_or_pipeline,power,,,,2,1,8400,18400,KOR-007,KOR-008,MW,0,,,2026-07-25,day,found
+KOR,country,,all_dc,planned_or_pipeline,power,,2035,,1,1,15000,15000,KOR-006,KOR-006,MW,0,,,2026-07-24,day,found
+KOR,country,,all_dc,projection,power,,2029,,1,1,49000,49000,KOR-002,KOR-002,MW,0,,,2026-02-05,day,found
+KOR,subnational,Greater Seoul,all_dc,operating_capacity,power,2026,,,1,1,869,869,KOR-003,KOR-003,MW,0,,,2026-09-29,day,found
+KOR,subnational,Greater Seoul,all_dc,planned_or_pipeline,power,2026,,,1,1,1412,1412,KOR-004,KOR-004,MW,0,,,2026-09-29,day,found
+KOR,subnational,Seoul Metropolitan Area,all_dc,grid_requests,power,2025,,,1,1,20000,20000,KOR-001,KOR-001,MW,0,,,2025-07-30,day,found
+KOR,subnational,Seoul Metropolitan Area,all_dc,projection,power,,2030,,1,1,2300,2300,KOR-005,KOR-005,MW,0,,,2026-06-09,day,found
+MYS,country,,ai_dc,planned_or_pipeline,power,,,,1,1,2200,2200,MYS-011,MYS-011,MW,0,,,2025-08-12,day,found
+MYS,country,,all_dc,consumption_share,share,,,,1,1,9.28,9.28,MYS-003,MYS-003,%,0,,,2026-09-08,day,found
+MYS,country,,all_dc,grid_requests,power,,,,1,1,8300,8300,MYS-009,MYS-009,MW,0,,,2026-08-10,day,found
+MYS,country,,all_dc,projection,power,,2026,,1,1,2055,2055,MYS-006,MYS-006,MW,0,,,2026-04-28,day,found
+MYS,country,,all_dc,projection,power,,2035,,1,1,5000,5000,MYS-010,MYS-010,MW,0,,,2025,year,found
+MYS,subnational,Johor,all_dc,operating_capacity,power,,,,1,1,1110,1110,MYS-004,MYS-004,MW,0,,,2026-09-08,day,found
+MYS,subnational,Johor,all_dc,planned_or_pipeline,power,,,,1,1,8542,8542,MYS-005,MYS-005,MW,0,,,2026-09-08,day,found
+MYS,subnational,Johor Bahru,all_dc,operating_capacity,power,,,,1,1,850,850,MYS-007,MYS-007,MW,0,,,2026-04-28,day,found
+MYS,subnational,Johor Bahru,all_dc,under_construction,power,,,,1,1,1800,1800,MYS-008,MYS-008,MW,0,,,2026-04-28,day,found
+MYS,subnational,Peninsular Malaysia,all_dc,operating_capacity,power,2026,,,1,1,6041,6041,MYS-002,MYS-002,MW,0,,,2026-10-19,day,found
+MYS,subnational,Peninsular Malaysia,all_dc,projection,power,,2030,,1,1,8391,8391,MYS-001,MYS-001,MW,0,,,2026-10-19,day,found
+NLD,country,,all_dc,consumption,energy,2020,,,1,1,3.2,3.2,NLD-003,NLD-003,TWh,1,3.2,3.2,2021-12-15,day,found
+NLD,country,,all_dc,consumption,energy,2024,,,1,1,5.1,5.1,NLD-001,NLD-001,TWh,0,,,2025-12-15,day,found
+NLD,country,,all_dc,consumption_share,share,2020,,,1,1,2.8,2.8,NLD-004,NLD-004,%,1,2.8,2.8,2021-12-15,day,found
+NLD,country,,all_dc,consumption_share,share,2024,,,1,1,4.6,4.6,NLD-002,NLD-002,%,0,,,2025-12-15,day,found
+NLD,country,,other,grid_requests,power,,,,1,1,15000,15000,NLD-005,NLD-005,MW,0,,,2026-10-16,day,found
+NLD,subnational,Amsterdam,all_dc,capacity_unspecified,power,2026,,,1,1,64.3,64.3,NLD-008,NLD-008,MW,0,,,2026-09-21,day,found
+NLD,subnational,Amsterdam,all_dc,operating_capacity,power,2025,,,1,1,852,852,NLD-007,NLD-007,MW,0,,,2026-04-28,day,found
+NLD,subnational,Amsterdam,all_dc,operating_capacity,power,2026,,,1,1,927,927,NLD-006,NLD-006,MW,0,,,2026-09-25,day,found
+NOR,country,,all_dc,consumption,energy,,,,1,1,65,65,NOR-003,NOR-003,TWh,0,,,,,found
+NOR,country,,all_dc,consumption,energy,2025,,,1,1,3,3,NOR-004,NOR-004,TWh,1,3,3,2026,year,found
+NOR,country,,all_dc,grid_requests,power,,,,3,2,3500,7000,NOR-006,NOR-002,MW,0,,,2026-03-26,day,found
+NOR,country,,all_dc,projection,energy,,2030,,2,2,7,8,NOR-001,NOR-005,TWh,1,8,8,2026-03-26,day,found
+RUS,country,,all_dc,additions,power,2030,2030,2026-2030,1,1,988,988,RUS-040,RUS-040,MW,0,,,,,found
+RUS,country,,all_dc,capacity_unspecified,power,,,,1,1,1700,1700,RUS-010,RUS-010,MW,0,,,2026-01-27,day,found
+RUS,country,,all_dc,consumption_share,share,2025,,,1,1,1.3,1.3,RUS-024,RUS-024,%,0,,,2026-10-01,day,found
+RUS,country,,all_dc,load,power,,,,3,2,840,1000,RUS-017,RUS-001;RUS-003,MW,0,,,2025-11-05,day,found
+RUS,country,,all_dc,load,power,2024,,,1,1,2600,2600,RUS-015,RUS-015,MW,0,,,2025-02-21,day,found
+RUS,country,,all_dc,operating_capacity,power,,,,4,4,841,5000,RUS-016,RUS-005,MW,0,,,2026-09-10,day,found
+RUS,country,,all_dc,operating_capacity,power,2024,,,1,1,842,842,RUS-030,RUS-030,MW,0,,,,,found
+RUS,country,,all_dc,operating_capacity,power,2025,,,1,1,877,877,RUS-029,RUS-029,MW,0,,,,,found
+RUS,country,,all_dc,projection,energy,,2030,,1,1,26.2,26.2,RUS-023,RUS-023,TWh,0,,,2026-10-01,day,found
+RUS,country,,all_dc,projection,power,,,,1,1,2000,2500,RUS-011,RUS-011,MW,0,,,2026-01-27,day,found
+RUS,country,,all_dc,projection,power,,2028,,1,1,2340,2340,RUS-018,RUS-018,MW,0,,,2025-05-23,day,found
+RUS,country,,all_dc,projection,power,,2030,,4,3,2500,15000,RUS-002;RUS-004,RUS-008,MW,0,,,2026-09-22,day,found
+RUS,country,,all_dc,projection,power,2033,2033,,1,1,2500,3000,RUS-025,RUS-025,MW,0,,,2026-10-08,day,found
+RUS,country,,colocation,operating_capacity,power,2020,,,1,1,448.4,448.4,RUS-020,RUS-020,MW,0,,,2025-09-19,day,found
+RUS,country,,colocation,operating_capacity,power,2024,,,1,1,841.5,841.5,RUS-019,RUS-019,MW,0,,,2025-09-19,day,found
+RUS,country,,colocation,operating_capacity,power,2025,,,3,2,250,990.6,RUS-038,RUS-012,MW,0,,,2026-08-11,day,found
+RUS,country,,colocation,projection,power,,2026,,1,1,1100,1100,RUS-013,RUS-013,MW,0,,,2026-08-11,day,found
+RUS,country,,other,capacity_unspecified,power,,,,1,1,3500,3500,RUS-021,RUS-021,MW,0,,,2025-09-19,day,found
+RUS,country,,other,capacity_unspecified,power,2025,,,1,1,4200,4200,RUS-022,RUS-022,MW,0,,,2026-10-01,day,found
+RUS,country,,other,operating_capacity,power,2024,,,1,1,3000,3000,RUS-007,RUS-007,MW,0,,,2026-01-27,day,found
+RUS,country,,other,operating_capacity,power,2025,,,2,1,4000,4000,RUS-006;RUS-009,RUS-006;RUS-009,MW,0,,,2026-09-22,day,found
+RUS,country,,other,operating_capacity,power,2026,,,1,1,4200,4200,RUS-014,RUS-014,MW,0,,,2026-08-11,day,found
+RUS,subnational,Moscow,colocation,operating_capacity,power,2023,,,1,1,540,540,RUS-037,RUS-037,MW,0,,,2025-02-19,day,found
+RUS,subnational,Moscow region,colocation,additions,power,,2026,unspecified,2,1,65.7,199,RUS-042,RUS-041,MW,0,,,2026-10-02,day,found
+RUS,subnational,Moscow region,colocation,additions,power,,2027,unspecified,1,1,160,160,RUS-043,RUS-043,MW,0,,,2026-10-02,day,found
+SGP,country,,all_dc,capacity_unspecified,power,2023,,,1,1,80,80,SGP-006,SGP-006,MW,0,,,2026-03-03,day,found
+SGP,country,,all_dc,capacity_unspecified,power,2025,,,1,1,1600,1600,SGP-004,SGP-004,MW,0,,,,,found
+SGP,country,,all_dc,operating_capacity,power,2025,,,1,1,1100,1100,SGP-005,SGP-005,MW,0,,,,,found
+SGP,country,,all_dc,operating_capacity,power,2026,,,1,1,821,821,SGP-002,SGP-002,MW,0,,,2026-10-02,day,found
+SGP,country,,all_dc,planned_or_pipeline,power,,,,2,2,200,300,SGP-001,SGP-007,MW,2,200,300,2025-12-01,day,found
+SGP,country,,all_dc,planned_or_pipeline,power,2026,,,1,1,247.5,247.5,SGP-003,SGP-003,MW,0,,,2026-10-02,day,found
+SWE,country,,all_dc,grid_requests,power,,,,1,1,7000,7000,SWE-004,SWE-004,MW,0,,,2026-09-30,day,found
+SWE,country,,all_dc,grid_requests,power,2025,,,1,1,5500,5500,SWE-002,SWE-002,MW,1,5500,5500,2025-11-24,day,found
+SWE,country,,all_dc,planned_or_pipeline,power,,,,1,1,1000,1000,SWE-006,SWE-006,MW,0,,,,,found
+SWE,country,,all_dc,projection,energy,,2030,,1,1,9,9,SWE-001,SWE-001,TWh,0,,,2026-03-26,day,found
+SWE,subnational,"Mälardalen, Gävleborg, Uppsala and Stockholm",all_dc,grid_requests,power,2025,,,1,1,4900,4900,SWE-003,SWE-003,MW,1,4900,4900,2025-11-24,day,found
+SWE,subnational,bidding zone SE3 (Stockholm–Gothenburg),all_dc,grid_requests,power,,,,1,1,6692,6692,SWE-005,SWE-005,MW,0,,,2026-03-12,day,found
+THA,country,,all_dc,grid_requests,power,,,,1,1,20000,20000,THA-003,THA-003,MW,0,,,2026-09-11,day,found
+THA,country,,all_dc,operating_capacity,power,2024,,,1,1,350,350,THA-005,THA-005,MW,0,,,2026-03-31,day,found
+THA,country,,all_dc,planned_or_pipeline,power,,,,2,2,2066,2870,THA-004,THA-006,MW,0,,,2026-03-31,day,found
+THA,country,,all_dc,projection,energy,,2050,,1,1,42,55,THA-002,THA-002,TWh,0,,,2026-09-11,day,found
+THA,country,,all_dc,projection,power,,2050,,1,1,6800,8800,THA-001,THA-001,MW,0,,,2026-09-11,day,found
+THA,country,,other,projection,power,,,,1,1,30000,30000,THA-007,THA-007,MW,0,,,2026-08-14,day,found
+USA,country,,ai_dc,load,power,2024,,,1,1,4000,4000,USA-010,USA-010,MW,0,,,2025-07-07,day,found
+USA,country,,ai_dc,projection,power,,2035,,1,1,123000,123000,USA-009,USA-009,MW,0,,,2025-07-07,day,found
+USA,country,,all_dc,consumption,energy,2023,,,1,1,176,176,USA-001,USA-001,TWh,1,176,176,2024-12-20,day,found
+USA,country,,all_dc,consumption_share,share,,2030,,1,1,9,9,USA-014,USA-014,%,0,,,2024-05-30,day,found
+USA,country,,all_dc,consumption_share,share,2023,,,1,1,4.4,4.4,USA-003,USA-003,%,1,4.4,4.4,2024-12-20,day,found
+USA,country,,all_dc,load,power,2024,,,2,2,21000,33000,USA-015,USA-011,MW,0,,,2025-07-07,day,found
+USA,country,,all_dc,projection,energy,,2028,,1,1,325,580,USA-002,USA-002,TWh,1,325,580,2024-12-20,day,found
+USA,country,,all_dc,projection,power,,2030,,1,1,118000,118000,USA-007,USA-007,MW,0,,,2026-07-29,day,found
+USA,country,,all_dc,projection,power,,2035,,2,2,176000,194000,USA-012,USA-008,MW,0,,,2026-07-29,day,found
+USA,subnational,PJM,other,grid_requests,power,,2030,,1,1,60000,60000,USA-013,USA-013,MW,1,60000,60000,2025-10-15,day,found
+USA,subnational,Texas (ERCOT),all_dc,grid_requests,power,2026,,,1,1,420800,420800,USA-006,USA-006,MW,0,,,2026-08-04,day,found
+USA,subnational,Texas (ERCOT),other,grid_requests,power,2026,,,2,1,410000,474000,USA-005,USA-004,MW,2,410000,474000,2026-07-29,day,found

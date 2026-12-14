@@ -1,0 +1,39 @@
+# Release of the dataset abf-dcpower, version 0.1.0 (SPEC_DCPOWER_v0_1_0 r6): the register of statements about the power of data
+# centers by country. Kind table: tables without geometry, no layers, no PMTiles; the site colors the loaded ADM0 by iso3.
+# A NEW Zenodo record (first version, not "New version"). Reserve the DOI, then, before the final build:
+#   python scripts\publish\set_release_doi.py releases\abf-dcpower-v0.1.0.yaml 10.5281/zenodo.<number> 2026-MM-DD
+# Two steps (SPEC r6 section 7): (1) dev, check of the files by V, DOI, final, Zenodo, merge of the code into main: the set is NOT in
+# manifest/latest.json, the site does not see it; (2) Promote with abf-dcpower=0.1.0 in the full list, only when the site code on main
+# understands the kind table.
+dataset: abf-dcpower
+version: 0.1.0
+tag: abf-dcpower-v0.1.0
+doi: 10.5281/zenodo.25161904
+published_at: "2026-12-14"
+built_at: "2026-12-13T17:45:47Z"
+boundary_release: abf-boundaries-v0.3.0
+kind: table
+domain: dc
+n_units_frame: 242
+# The frame of the boundary release (checks every iso3 of the tables, G14); ADM0 rows of units.csv, in git.
+frame_iso3_from: data/abf-boundaries/v0.3.0/units.csv
+# The folder with the files of the data step (scripts/dcpower/build_dcpower.py, delivery r4 of CODE-POWER): CONFIRM the path on the machine.
+tables_dir: 'D:\GISData\AI\DC\dcpower_v010_r4\release'
+build_meta: build_meta.json
+texts:
+  - releases/dcpower_texts/abf_dcpower.yaml
+# SHA-256 of the files of the delivery r4 (CODE_POWER_to_ARCH8_v010.md section 4); a different file stops the build (G6).
+files_sha256:
+  mentions.csv: fd933dfe0f84a20d1e651e62587156d0ec02aceb2377fe40b44f79afa9804938
+  mentions.parquet: 9d68d3b1e4711087120108c838e68c2f4399e528292d5a5554cfdaeaf70c074f
+  country_summary.csv: 6fb927cfc1874736e63e193d05c2a14e01b70f60b0e64e2be2f019cfde59975c
+  country_summary.parquet: b3bddc22ba16b19f6df8f0c16f81f80bf664d6e0f6ea4ef80f6d462d937b0f5c
+  country_layer.csv: 5384d18b869a24ec81418e79b169fdf2b34157eccf66a7c6d517a6e7e2b8f3f3
+  build_meta.json: cb426cd414e6dd1254e1fd71366e94806ffeb2f689cf5e8fc2c35151d841f7c3
+  corrections_log.csv: 50ec51040ae53a316798017e2a34f9807e957c3283f76bad47fd3bd3aba94703
+tables:
+  - {table_id: mentions, csv: mentions.csv, parquet: mentions.parquet, key: [mention_id]}
+  - {table_id: country_summary, csv: country_summary.csv, parquet: country_summary.parquet}
+  - {table_id: country_layer, csv: country_layer.csv, key: [iso3]}
+extra_files:
+  - {file: corrections_log.csv, text_key: corrections_log}

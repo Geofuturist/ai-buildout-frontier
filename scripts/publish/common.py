@@ -238,6 +238,10 @@ PLACEHOLDER_PATHS = (
     re.compile(r"(^|\.)attribution_text$"),
     re.compile(r"(^|\.)rights_basis\.text$"),
     re.compile(r"^verification\.method$"),
+    re.compile(r"^rights_note$"),                                           # kind table (abf-dcpower)
+    re.compile(r"^tables\[\d+\]\.description$"),
+    re.compile(r"^tables\[\d+\]\.fields\[\d+\]\.description$"),
+    re.compile(r"^tables\[\d+\]\.fields\[\d+\]\.null_meaning$"),
 )
 
 

@@ -12,7 +12,6 @@
     "title",
     "domain",
     "description",
-    "fields",
     "sources",
     "license",
     "boundary_release",
@@ -30,12 +29,13 @@
     "kind": {
       "enum": [
         "layer",
-        "boundaries"
+        "boundaries",
+        "table"
       ]
     },
     "layer_id": {
       "type": "string",
-      "pattern": "^[a-z][a-z0-9_]*$"
+      "minLength": 1
     },
     "title": {
       "type": "string",
@@ -137,6 +137,17 @@
       "items": {
         "$ref": "#/$defs/extra_file"
       }
+    },
+    "tables": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/table"
+      }
+    },
+    "rights_note": {
+      "type": "string",
+      "minLength": 1
     }
   },
   "allOf": [
@@ -175,6 +186,58 @@
           "required": [
             "level"
           ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "table"
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "then": {
+        "required": [
+          "tables",
+          "rights_note"
+        ],
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "fields"
+              ]
+            },
+            {
+              "required": [
+                "level"
+              ]
+            },
+            {
+              "required": [
+                "levels"
+              ]
+            }
+          ]
+        },
+        "properties": {
+          "layer_id": {
+            "pattern": "^abf-[a-z0-9]+$"
+          }
+        }
+      },
+      "else": {
+        "required": [
+          "fields"
+        ],
+        "properties": {
+          "layer_id": {
+            "pattern": "^[a-z][a-z0-9_]*$"
+          }
         }
       }
     }
@@ -297,7 +360,8 @@
             "attribution",
             "share_alike",
             "not_publishable",
-            "non_commercial"
+            "non_commercial",
+            "none_stated"
           ]
         },
         "attribution_text": {
@@ -773,7 +837,7 @@
         "series": {
           "type": "string",
           "minLength": 1,
-          "description": "Name of the series (family) of layers this layer belongs to: the layer title without its last fragment, e.g. \"Generation \u00b7 EIA-860\". Layers of one series at different levels (county, state) are shown as one row of the layer family."
+          "description": "Name of the series (family) of layers this layer belongs to: the layer title without its last fragment, e.g. \"Generation · EIA-860\". Layers of one series at different levels (county, state) are shown as one row of the layer family."
         },
         "size_field": {
           "type": "string"
@@ -1078,6 +1142,58 @@
           "type": "array",
           "items": {
             "$ref": "#/$defs/field"
+          }
+        }
+      }
+    },
+    "field_set": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/field"
+      }
+    },
+    "table": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "table_id",
+        "file",
+        "description",
+        "rows",
+        "fields"
+      ],
+      "properties": {
+        "table_id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parquet_file": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fields": {
+          "$ref": "#/$defs/field_set"
+        },
+        "value_labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
           }
         }
       }
