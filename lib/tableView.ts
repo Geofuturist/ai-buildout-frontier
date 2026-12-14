@@ -158,6 +158,8 @@ export interface ChartPoint {
   forecast: boolean;
   /** data center scope of the group: the shape of the mark */
   scope: string;
+  /** indicator of the group: the colour of the mark */
+  quantity: string;
 }
 /** One chart of all the plotted statements of one dimension (one unit) of one geography: facts and forecasts on one axis */
 export interface Chart {
@@ -188,7 +190,7 @@ export function chartsOf(groups: Group[], officialTypes: string[]): Chart[] {
         c = { key, region, dimension: g.row.dimension, unit: s.unit_std, points: [], years: [] };
         by.set(key, c);
       }
-      c.points.push({ id: s.mention_id, x, lo: Math.min(lo, hi), hi: Math.max(lo, hi), official: officialTypes.includes(s.publisher_type), family: g.family, forecast, scope: g.row.dc_scope });
+      c.points.push({ id: s.mention_id, x, lo: Math.min(lo, hi), hi: Math.max(lo, hi), official: officialTypes.includes(s.publisher_type), family: g.family, forecast, scope: g.row.dc_scope, quantity: g.row.quantity });
     }
   }
   const out: Chart[] = [];

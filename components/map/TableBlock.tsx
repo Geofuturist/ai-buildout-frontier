@@ -149,6 +149,7 @@ const INSET = 10;
 
 /** Dots by year for one family (SPEC 5 p. 5): a filled dot is an official publisher, a vertical segment is a range; no lines, no trend. */
 const SHAPE_SIZE = 3;
+const NEUTRAL = '#6b6f76';
 function shapeOf(scope: string, cx: number, cy: number, fill: string, stroke: string) {
   const r = SHAPE_SIZE;
   if (scope === 'ai_dc') return <rect x={cx - r * 0.95} y={cy - r * 0.95} width={r * 1.9} height={r * 1.9} transform={`rotate(45 ${cx} ${cy})`} fill={fill} stroke={stroke} strokeWidth={1.2} />;
@@ -179,8 +180,11 @@ function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Cha
   // the same points as a list, by indicator: the text a screen reader reads
   const fams = [...new Set(c.points.map((p) => p.family))];
   // solid = a current figure, outline only = a forecast; circle = all data centers, diamond = AI data centers, square = any other scope
-  const mark = (p: ChartPoint, cx: number, cy: number) => shapeOf(p.scope, cx, cy, p.forecast ? '#fff' : color, color);
-  const scopes = ['all_dc', 'ai_dc', ...[...new Set(c.points.map((p) => p.scope))].filter((x) => x !== 'all_dc' && x !== 'ai_dc')].filter((x) => c.points.some((p) => p.scope === x));
+  const colorOf = (q: string) => view.quantity_colors?.[q] ?? NEUTRAL;
+  const mark = (p: ChartPoint, cx: number, cy: number) => shapeOf(p.scope, cx, cy, p.forecast ? '#fff' : colorOf(p.quantity), colorOf(p.quantity));
+  const scopes = ['all_dc', 'ai_dc', 'other'].filter((x) => c.points.some((p) => (x === 'other' ? p.scope !== 'all_dc' && p.scope !== 'ai_dc' : p.scope === x)));
+  const order = Object.keys(view.value_labels?.quantity ?? {});
+  const quantities = [...new Set(c.points.map((p) => p.quantity))].sort((a, b) => order.indexOf(a) - order.indexOf(b));
   return (
     <figure className="mt-2 rounded-md border border-line p-2">
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={title}>
@@ -198,7 +202,7 @@ function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Cha
           const cx = spread(px(p.x), p.x);
           return (
             <g key={p.id}>
-              {p.hi > p.lo && <line x1={cx} x2={cx} y1={py(p.lo)} y2={py(p.hi)} stroke={color} strokeWidth={1.5} />}
+              {p.hi > p.lo && <line x1={cx} x2={cx} y1={py(p.lo)} y2={py(p.hi)} stroke={colorOf(p.quantity)} strokeWidth={1.5} />}
               {mark(p, cx, py(p.hi > p.lo ? p.hi : p.lo))}
               {p.hi > p.lo && mark(p, cx, py(p.lo))}
               <title>{`${titles.get(p.family) ?? ''} · ${p.id}: ${formatValue(String(p.lo))}${p.hi > p.lo ? `–${formatValue(String(p.hi))}` : ''} ${c.unit}${p.forecast ? ` · ${t.chart_x_target_year} ${p.x}` : ''}`}</title>
@@ -206,22 +210,33 @@ function ChartView({ view, c, titles, color, onJump }: { view: TableView; c: Cha
           );
         })}
       </svg>
-      <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-ink2">
-        {scopes.map((sc) => (
-          <span key={sc} className="inline-flex items-center gap-1">
-            <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true">{shapeOf(sc, 5, 5, color, color)}</svg>
-            {label(view, 'dc_scope', sc)}
+      <div className="mt-1 text-[11px] text-ink2">
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <span className="font-medium">{t.chart_legend_indicator_title}:</span>
+          {quantities.map((q) => (
+            <span key={q} className="inline-flex items-center gap-1">
+              <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><rect x={1} y={1} width={8} height={8} fill={colorOf(q)} /></svg>
+              {label(view, 'quantity', q)}
+            </span>
+          ))}
+        </p>
+        <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+          {scopes.map((sc) => (
+            <span key={sc} className="inline-flex items-center gap-1">
+              <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true">{shapeOf(sc, 5, 5, NEUTRAL, NEUTRAL)}</svg>
+              {sc === 'all_dc' ? t.chart_legend_shape_all : sc === 'ai_dc' ? t.chart_legend_shape_ai : t.chart_legend_shape_other}
+            </span>
+          ))}
+          <span className="inline-flex items-center gap-1">
+            <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill={NEUTRAL} stroke={NEUTRAL} strokeWidth={1.2} /></svg>
+            {t.chart_legend_current}
           </span>
-        ))}
-        <span className="inline-flex items-center gap-1">
-          <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill={color} stroke={color} strokeWidth={1.2} /></svg>
-          {t.chart_legend_current}
-        </span>
-        <span className="inline-flex items-center gap-1">
-          <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill="#fff" stroke={color} strokeWidth={1.2} /></svg>
-          {t.chart_legend_forecast}
-        </span>
-      </p>
+          <span className="inline-flex items-center gap-1">
+            <svg width={10} height={10} viewBox="0 0 10 10" aria-hidden="true"><circle cx={5} cy={5} r={3} fill="#fff" stroke={NEUTRAL} strokeWidth={1.2} /></svg>
+            {t.chart_legend_forecast}
+          </span>
+        </p>
+      </div>
       <ul className="mt-1 text-[11px] text-ink2">
         {fams.map((f) => (
           <li key={f} className="mt-1">

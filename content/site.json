@@ -263,7 +263,19 @@
         "not_found",
         "not_checked"
       ],
-      "colors": {
+      "quantity_colors": {
+      "operating_capacity": "#0072B2",
+      "under_construction": "#E69F00",
+      "planned_or_pipeline": "#56B4E9",
+      "grid_requests": "#D55E00",
+      "capacity_unspecified": "#7f7f7f",
+      "load": "#117733",
+      "consumption": "#332288",
+      "consumption_share": "#88CCEE",
+      "projection": "#999933",
+      "additions": "#CC6677"
+    },
+    "colors": {
         "official": "#7a1f64",
         "official_via_media": "#b5559c",
         "non_official_only": "#e0a9d2",
@@ -460,9 +472,13 @@
         "chart_x_year": "Year",
         "chart_x_target_year": "Forecast year",
         "chart_y": "Named figure, {unit_std}",
-        "chart_caption": "Each mark is one statement; a vertical line is a range given in the document. The marks are not joined: they are separate statements, not a time series.",
-        "chart_legend_current": "Current figures (filled)",
-        "chart_legend_forecast": "Forecasts (outline only)",
+        "chart_caption": "Each mark is one statement: filled for a past or current year, outlined for a forecast; a vertical line is a range given in the document. Colors show the indicator. Operating capacity, grid connection requests and plans share one axis but are different measures: a higher mark of another color is not growth. The marks are not joined: they are separate statements, not a time series.",
+        "chart_legend_indicator_title": "Indicator",
+        "chart_legend_current": "Figures for a past or current year (filled)",
+        "chart_legend_forecast": "Forecasts (outline)",
+        "chart_legend_shape_all": "All data centers",
+        "chart_legend_shape_ai": "AI data centers",
+        "chart_legend_shape_other": "Commercial or other scope",
         "card_failed": "The statements could not be loaded. Please try again later, or download the files from the data page."
       }
     }

@@ -276,6 +276,8 @@ export interface TableView {
   empty_texts: Record<string, string>;
   official_types: string[];
   groups_open: number;
+  /** colour of the marks of the charts by value of `quantity` */
+  quantity_colors: Record<string, string>;
   value_labels: Record<string, Record<string, string>>;
   texts: Record<string, string>;
   countries: Record<string, [string, number, number, number]>;
