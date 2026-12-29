@@ -1,0 +1,35 @@
+# Release of the dataset abf-dcpower, version 0.2.0 (SPEC_DCPOWER_v0_2_0 r7).
+# A NEW VERSION of the Zenodo record 10.5281/zenodo.25161904, not a new record. Reserve the DOI, then, before the final build:
+#   python scripts\publish\set_release_doi.py releases\abf-dcpower-v0.2.0.yaml 10.5281/zenodo.<number> 2026-MM-DD
+# Promote only when the site code on main has the labels of the new values (reviewed, collection_2).
+dataset: abf-dcpower
+version: 0.2.0
+tag: abf-dcpower-v0.2.0
+doi: null
+published_at: null
+boundary_release: abf-boundaries-v0.4.0
+kind: table
+domain: dc
+n_units_frame: 242
+# The frame of the boundary release (checks every iso3 of the tables, G14); ADM0 rows of units.csv, in git.
+frame_iso3_from: data/abf-boundaries/v0.4.0/units.csv
+# The folder with the accepted build of CODE-POWER (CODE_POWER_to_ARCH9_v020.md r2).
+tables_dir: 'D:\GISData\AI\DC\dcpower_v020_r2\release'
+build_meta: build_meta.json
+texts:
+  - releases/dcpower_texts/abf_dcpower_v020.yaml
+# SHA-256 of the files of the accepted build; a different file stops the release build (G6).
+files_sha256:
+  mentions.csv: a87e02bc92c1a1ecd0399a7415c023823921858c4ef3cc144dae9c5547e013fa
+  mentions.parquet: ee22ce96442d7667c5aeb92322900945a8bd0d288a9124c9efaae3d839f6c184
+  country_summary.csv: 08fdfff5b8a2e8acfdc9e213a84cd12a029a33b68552878f91871cfade3ce08f
+  country_summary.parquet: 798e1520c151233cb7179be60a112a6b6a5ef2ff184a58fa54889bc7791253af
+  country_layer.csv: ec0459e50e4c33e54593f7d3673429ad81732a0274b697606046a3a2a0313665
+  build_meta.json: 843d95f30d0ac7893b8d2591d3f3c2aa8dd5b104d1045977bc4d52e9617d64ee
+  corrections_log.csv: 57a572c0616dd965b87fcbcc97cb5e462e2d95ac8485cca6601a224fa80cdd94
+tables:
+  - {table_id: mentions, csv: mentions.csv, parquet: mentions.parquet, key: [mention_id]}
+  - {table_id: country_summary, csv: country_summary.csv, parquet: country_summary.parquet}
+  - {table_id: country_layer, csv: country_layer.csv, key: [iso3]}
+extra_files:
+  - {file: corrections_log.csv, text_key: corrections_log}
