@@ -15,7 +15,7 @@ export const REQUIRED_TEXTS = [
   'card_basis_unspecified', 'card_quote_language',
   'card_field_origin', 'card_field_publisher', 'card_field_attributed', 'card_field_period', 'card_field_target_year',
   'card_field_published', 'card_field_document', 'card_field_basis', 'card_field_note',
-  'card_copies_seen', 'card_copies_seen_one', 'card_show_all', 'card_download_csv', 'card_cite',
+  'card_copies_seen', 'card_copies_seen_one', 'card_copies_links', 'card_copies_links_partial', 'card_reviewed_note', 'card_show_all', 'card_download_csv', 'card_cite',
   'chart_x_year', 'chart_x_target_year', 'chart_y', 'chart_caption', 'chart_legend_indicator_title', 'chart_legend_current', 'chart_legend_forecast', 'chart_legend_shape_all', 'chart_legend_shape_ai', 'chart_legend_shape_other', 'card_failed',
 ];
 

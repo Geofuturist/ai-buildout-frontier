@@ -9,9 +9,9 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { GroupLine, Statement } from '../components/map/TableBlock';
+import { Body, GroupLine, Statement } from '../components/map/TableBlock';
 import type { TableView } from '../lib/data';
-import { blockState, buildGroups, chartsOf, citeText, countryCsv, formatValue, kindOf, missingEdgeIds, officialGroups, officialKind, parseTable, splitTemplate, statementsOf } from '../lib/tableView';
+import { blockState, buildGroups, chartsOf, citeText, copyLinks, countryCsv, formatValue, kindOf, missingEdgeIds, officialGroups, officialKind, parseTable, splitTemplate, statementsOf, textDir } from '../lib/tableView';
 import type { Row } from '../lib/tableView';
 
 const site = JSON.parse(readFileSync(join(__dirname, '..', 'content', 'site.json'), 'utf8'));
@@ -170,8 +170,8 @@ test('a statement: as written, the quote in its own language and never altered, 
   assert.match(html, /Quoted in the language of the document\./);
   assert.match(html, /href="https:\/\/example\.org\/a%20b\?x=%C3%A4" target="_blank" rel="noopener noreferrer"/);
   assert.match(html, /Basis: Grid capacity/);
-  assert.match(html, /Published by: Other/);
-  assert.match(html, /Attributed to: Wer/);
+  assert.match(html, /Published by: <bdi>Other<\/bdi>/);
+  assert.match(html, /Attributed to: <bdi>Wer<\/bdi>/);
   assert.match(html, /Also reported in one other document\./);
   assert.match(html, /Note: A note/);
   // unspecified basis: the sentence; the language line only when asked
@@ -190,4 +190,58 @@ test('the CSV of a country keeps the rows as they are; the citation fills versio
   assert.deepEqual(splitTemplate('a {x} b'), ['a ', { key: 'x' }, ' b']);
   assert.equal(formatValue('67000'), '67,000');
   assert.equal(formatValue('1.2000000001'), '1.2');
+});
+
+test('a phrase written from right to left gets its direction; the title and the names are isolated', () => {
+  assert.equal(textDir('ar'), 'rtl');
+  assert.equal(textDir('he'), 'rtl');
+  assert.equal(textDir('zh'), undefined);
+  assert.equal(textDir(''), undefined);
+  assert.equal(textDir(undefined), undefined);
+  const render = (o: Partial<Row>) => renderToStaticMarkup(createElement(Statement, { view, s: m(o), first: true, cite: 'C', showLang: false }));
+  const ar = render({ language: 'ar', phrase: '\u0642\u062f\u0631\u0629', doc_title: '\u062a\u0642\u0631\u064a\u0631', publisher: '\u0648\u0643\u0627\u0644\u0629', attributed_to: '\u0648\u0632\u064a\u0631' });
+  assert.match(ar, /<blockquote lang="ar" dir="rtl"/);
+  assert.match(ar, /dir="auto">\u062a\u0642\u0631\u064a\u0631<\/a>/);
+  assert.match(ar, /<bdi>\u0648\u0643\u0627\u0644\u0629<\/bdi>/);
+  assert.match(ar, /<bdi>\u0648\u0632\u064a\u0631<\/bdi>/);
+  assert.doesNotMatch(render({ language: 'zh' }), /dir="rtl"/);
+});
+
+test('copy links: http and https only, the domain as the text, a repeated domain is numbered', () => {
+  assert.deepEqual(copyLinks('https://www.example.com/a; http://example.org/b;ftp://x.example/c;javascript:alert(1); https://example.com/d ;'), [
+    { href: 'https://www.example.com/a', text: 'example.com' },
+    { href: 'http://example.org/b', text: 'example.org' },
+    { href: 'https://example.com/d', text: 'example.com (2)' },
+  ]);
+  assert.deepEqual(copyLinks(''), []);
+  assert.deepEqual(copyLinks(undefined), []);
+});
+
+test('other documents: links when the table has addresses, the former line when it has none', () => {
+  const render = (o: Partial<Row>) => renderToStaticMarkup(createElement(Statement, { view, s: m(o), first: true, cite: 'C', showLang: false }));
+  const all = render({ copies_seen: '2', copy_urls: 'https://a.example/1;https://b.example/2' });
+  assert.match(all, /Also reported in:/);
+  assert.match(all, /<a href="https:\/\/a\.example\/1" target="_blank" rel="noopener noreferrer">a\.example<\/a>, <a href="https:\/\/b\.example\/2"/);
+  assert.doesNotMatch(all, /other documents/);
+  assert.match(render({ copies_seen: '7', copy_urls: 'https://a.example/1' }), /Also reported in 7 other documents, among them:/);
+  // no column (the first release), an empty cell, or nothing that can be a link
+  for (const copy_urls of [undefined, '', 'not an address']) {
+    const html = render({ copies_seen: '3', copy_urls } as Partial<Row>);
+    assert.match(html, /Also reported in 3 other documents\./, String(copy_urls));
+    assert.doesNotMatch(html, /Also reported in:|among them/);
+  }
+  assert.doesNotMatch(render({ copies_seen: '0', copy_urls: '' }), /Also reported/);
+});
+
+test('the note on the AI reviewer: once in a card, under the first statement read by the reviewer', () => {
+  const rows = [
+    m({ period_year: '2025', verification: 'not_sampled' }),
+    m({ period_year: '2024', verification: 'reviewed' }),
+    m({ period_year: '2023', verification: 'reviewed' }),
+  ];
+  const sums = rows.map((r) => s({ period_year: r.period_year, min_ids: r.mention_id, max_ids: r.mention_id }));
+  const html = renderToStaticMarkup(createElement(Body, { view, iso3: 'AAA', data: { summary: sums, mentions: rows, mentionsText: '' } }));
+  assert.equal((html.match(/It is not an independent re-check\./g) ?? []).length, 1);
+  const at = html.indexOf('It is not an independent re-check.');
+  assert.ok(at > html.indexOf(`id="${rows[1].mention_id}"`) && at < html.indexOf(`id="${rows[2].mention_id}"`));
 });
