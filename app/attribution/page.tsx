@@ -83,6 +83,7 @@ export default function AttributionPage() {
             <section key={g.family}>
               <h2>{GROUP_TITLE[g.family]}</h2>
               {g.family === 'non_commercial' && <p className="text-sm">Layers made from these sources are for non-commercial use only. They are off by default on the map, and nothing paid is built on them.</p>}
+              {g.family === 'none_stated' && <p className="text-sm">Figures and sentences quoted from public documents, each with its publisher and link. The project records no license for these documents; the quoted text remains their publishers&apos;.</p>}
               {g.sources.map((s) => <SourceBlock key={s.source_id} s={s} logo={data.source_logos[s.source_id]} />)}
             </section>
           ))}

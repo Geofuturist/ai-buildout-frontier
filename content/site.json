@@ -297,9 +297,9 @@
       "value_labels": {
         "source_category": {
           "official": "Official figure",
-          "official_via_media": "Official figure, via media only",
+          "official_via_media": "Official figure, reported by others only",
           "non_official_only": "Non-official sources only",
-          "not_found": "Searched, no figure found",
+          "not_found": "Searched, no qualifying figure found",
           "not_checked": "Not checked"
         },
         "dc_scope": {
@@ -317,7 +317,7 @@
           "capacity_unspecified": "Capacity, status not stated",
           "load": "Load (power drawn)",
           "consumption": "Electricity consumption",
-          "consumption_share": "Share of national electricity consumption",
+          "consumption_share": "Share of electricity consumption",
           "projection": "Forecast",
           "additions": "Additions in a period"
         },
@@ -335,10 +335,12 @@
           "confirmed": "Re-checked: confirmed",
           "disputed_fixed": "Re-checked: corrected",
           "unclear": "Re-checked: unclear",
+          "reviewed": "Read and accepted by the project's AI reviewer",
           "not_sampled": "Checked by script only"
         },
         "row_origin": {
-          "collection": "Collection",
+          "collection": "First collection, October 2026",
+          "collection_2": "Second collection, December 2026",
           "ver_missed": "Found by the re-check",
           "dcrus_aggregate": "Review of Russian industry sources"
         },
@@ -442,8 +444,8 @@
         "card_block_title": "Statements on data center power",
         "card_counts": "Statements: {n_mentions} · Sources of figures: {n_origins} · Published by official bodies: {n_official}",
         "card_intro": "Figures named by the sources below, as they wrote them. They are not our estimate and are not added up or averaged.",
-        "card_not_found": "Searched: no published figure on data center power was found in the sources we checked. This does not mean that none exists.",
-        "card_not_checked": "Not checked yet: we have not searched this country's sources. This does not mean that no figures are published.",
+        "card_not_found": "Searched: no figure on data center power that meets the rules of the registry was found in the sources we checked. This does not mean that none exists.",
+        "card_not_checked": "Not checked: this country's sources have not been searched, or the search is not finished. This does not mean that no figures are published.",
         "card_official_filter": "Official publishers only",
         "card_group_range": "Smallest and largest named figure, {period_year}: {value_min}–{value_max} {unit_std}",
         "card_group_range_forecast": "Smallest and largest named figure for {target_year}: {value_min}–{value_max} {unit_std}",
@@ -466,6 +468,9 @@
         "card_field_note": "Note",
         "card_copies_seen": "Also reported in {n} other documents.",
         "card_copies_seen_one": "Also reported in one other document.",
+        "card_copies_links": "Also reported in:",
+        "card_copies_links_partial": "Also reported in {n} other documents, among them:",
+        "card_reviewed_note": "A script found the phrase in the saved copy; an AI agent of the project read and accepted the row. It is not an independent re-check.",
         "card_show_all": "Show all {n} statements",
         "card_download_csv": "Download these statements (CSV)",
         "card_cite": "Cite this statement",
@@ -478,7 +483,7 @@
         "chart_legend_forecast": "Forecasts (outline)",
         "chart_legend_shape_all": "All data centers",
         "chart_legend_shape_ai": "AI data centers",
-        "chart_legend_shape_other": "Commercial or other scope",
+        "chart_legend_shape_other": "Commercial, hyperscale or other scope",
         "card_failed": "The statements could not be loaded. Please try again later, or download the files from the data page."
       }
     }

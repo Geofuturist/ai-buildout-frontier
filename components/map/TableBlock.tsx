@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import CopyButton from '@/components/CopyButton';
 import { loadCsv } from '@/lib/csvLoad';
 import { doiUrl } from '@/lib/format';
-import { blockState, buildGroups, chartsOf, citeText, countryCsv, formatValue, missingEdgeIds, officialGroups, officialKind, parseTable, splitTemplate, statementsOf } from '@/lib/tableView';
+import { blockState, buildGroups, chartsOf, citeText, copyLinks, countryCsv, formatValue, missingEdgeIds, officialGroups, officialKind, parseTable, splitTemplate, statementsOf, textDir } from '@/lib/tableView';
 import type { Chart, ChartPoint, Group, GroupKind, Row } from '@/lib/tableView';
 import type { TableView } from '@/lib/data';
 
@@ -96,43 +96,57 @@ export function GroupLine({ view, g, official, onJump }: { view: TableView; g: G
 }
 
 /** One statement of a group (SPEC 5 p. 6). Every quoted field is shown as published. */
-export function Statement({ view, s, first, cite, showLang }: { view: TableView; s: Row; first: boolean; cite: string; showLang: boolean }) {
+export function Statement({ view, s, first, cite, showLang, showNote = false }: { view: TableView; s: Row; first: boolean; cite: string; showLang: boolean; showNote?: boolean }) {
   const t = view.texts;
   const lo = formatValue(s.value_low_std);
   const hi = formatValue(s.value_high_std);
   const std = lo === hi ? lo : `${lo}–${hi}`;
   const basis = s.power_basis === 'unspecified' || !s.power_basis ? null : label(view, 'power_basis', s.power_basis);
   const copies = Number(s.copies_seen);
+  const links = copyLinks(s.copy_urls);
   const href = /^https?:\/\//.test(s.url) ? s.url : null;
   const originType = s.origin_type ? ` (${label(view, 'publisher_type', s.origin_type)})` : '';
   return (
     <li id={s.mention_id} className={`${first ? '' : 'border-t border-line pt-2'} scroll-mt-16 pb-2 text-xs text-ink2`}>
       <p className="text-sm text-ink">
-        <strong>{s.value_as_written}</strong>
+        <strong dir="auto">{s.value_as_written}</strong>
         <span className="ml-2 text-xs text-ink2">{std} {s.unit_std}</span>
       </p>
       {basis ? <p>{t.card_field_basis}: {basis}</p> : s.power_basis === 'unspecified' && (s.dimension === 'power' || s.dimension === 'apparent_power') ? <p className="text-muted">{t.card_basis_unspecified}</p> : null}
       <p>{t.card_field_origin}: {s.origin_key}{originType}</p>
-      {s.publisher && s.publisher !== s.origin_key && <p>{t.card_field_publisher}: {s.publisher}</p>}
-      {s.attributed_to && <p>{t.card_field_attributed}: {s.attributed_to}</p>}
+      {s.publisher && s.publisher !== s.origin_key && <p>{t.card_field_publisher}: <bdi>{s.publisher}</bdi></p>}
+      {s.attributed_to && <p>{t.card_field_attributed}: <bdi>{s.attributed_to}</bdi></p>}
       {s.ref_period && s.ref_period !== 'unspecified' && <p>{t.card_field_period}: {s.ref_period}</p>}
       {s.target_year && <p>{t.card_field_target_year}: {s.target_year}</p>}
       {s.published_date && <p>{t.card_field_published}: {s.published_date}</p>}
       {(s.doc_title || href) && (
-        <p>
+        <p className="break-words">
           {t.card_field_document}:{' '}
-          {href ? <a href={href} target="_blank" rel="noopener noreferrer">{s.doc_title || href}</a> : s.doc_title}
+          {href ? <a href={href} target="_blank" rel="noopener noreferrer" dir="auto">{s.doc_title || href}</a> : <bdi>{s.doc_title}</bdi>}
         </p>
       )}
       {s.phrase && (
         <>
           {showLang && <p className="mt-1 text-[11px] text-muted">{t.card_quote_language}</p>}
-          <blockquote lang={s.language || undefined} className="mt-1 border-l-4 border-line pl-2 text-ink">“{s.phrase}”</blockquote>
+          <blockquote lang={s.language || undefined} dir={textDir(s.language)} className="mt-1 border-l-4 border-line pl-2 text-ink">“{s.phrase}”</blockquote>
         </>
       )}
       {s.note_en && <p className="mt-1">{t.card_field_note}: {s.note_en}</p>}
       <p className="mt-1 text-muted">{label(view, 'verification', s.verification)}</p>
-      {copies > 0 && <p className="text-muted">{copies === 1 ? t.card_copies_seen_one : t.card_copies_seen.replace('{n}', String(copies))}</p>}
+      {showNote && <p className="text-[11px] text-muted">{t.card_reviewed_note}</p>}
+      {links.length > 0 ? (
+        <p className="text-muted">
+          {links.length < copies ? t.card_copies_links_partial.replace('{n}', String(copies)) : t.card_copies_links}{' '}
+          {links.map((l, i) => (
+            <Fragment key={i}>
+              {i > 0 ? ', ' : ''}
+              <a href={l.href} target="_blank" rel="noopener noreferrer">{l.text}</a>
+            </Fragment>
+          ))}
+        </p>
+      ) : (
+        copies > 0 && <p className="text-muted">{copies === 1 ? t.card_copies_seen_one : t.card_copies_seen.replace('{n}', String(copies))}</p>
+      )}
       <p className="mt-1 flex flex-wrap items-center gap-2">
         <span className="text-muted">{s.mention_id}</span>
         <CopyButton text={cite} label={t.card_cite} className="inline-flex items-center gap-1 rounded-md border border-line px-2 py-0.5 text-xs text-accent hover:bg-[#eef6f5]" />
@@ -314,6 +328,7 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
   };
 
   let langShown = false;
+  let noteShown = false;
   let lastFamily = '';
   return (
     <div>
@@ -361,7 +376,9 @@ export function Body({ view, iso3, data }: { view: TableView; iso3: string; data
                   {list.map((s, i) => {
                     const lang = !langShown && Boolean(s.phrase);
                     if (lang) langShown = true;
-                    return <Statement key={s.mention_id} view={view} s={s} first={i === 0} cite={cite(s.mention_id)} showLang={lang} />;
+                    const note = !noteShown && s.verification === 'reviewed';
+                    if (note) noteShown = true;
+                    return <Statement key={s.mention_id} view={view} s={s} first={i === 0} cite={cite(s.mention_id)} showLang={lang} showNote={note} />;
                   })}
                   {!all.has(g.id) && sts.length > limit && (
                     <li><button type="button" className="text-xs text-accent hover:underline" onClick={() => setAll((p) => new Set(p).add(g.id))}>{t.card_show_all.replace('{n}', String(sts.length))}</button></li>

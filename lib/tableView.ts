@@ -237,3 +237,36 @@ export function citeText(pattern: string, v: { version: string; doi: string | nu
   const url = v.doi ? `https://doi.org/${v.doi}` : '';
   return pattern.replace(/\{version\}/g, v.version).replace(/\{doi_url\}/g, url).replace(/\{record_key\}/g, v.record_key ?? '').replace(/\s+/g, ' ').trim();
 }
+
+/** Languages written from right to left (ISO 639-1) */
+const RTL_LANGUAGES = new Set(['ar', 'fa', 'he', 'ur']);
+
+/** The direction of a quoted phrase, by the language of the document; undefined keeps the direction of the page */
+export function textDir(language: string | undefined): 'rtl' | undefined {
+  return RTL_LANGUAGES.has((language || '').split('-')[0].toLowerCase()) ? 'rtl' : undefined;
+}
+
+export type CopyLink = { href: string; text: string };
+
+/**
+ * The other documents that report a statement: addresses separated by ";". Only http and https are links; the text of a
+ * link is its domain, numbered from the second time the same domain appears.
+ */
+export function copyLinks(urls: string | undefined): CopyLink[] {
+  const seen = new Map<string, number>();
+  const out: CopyLink[] = [];
+  for (const raw of (urls || '').split(';')) {
+    const href = raw.trim();
+    if (!/^https?:\/\//i.test(href)) continue;
+    let host = '';
+    try {
+      host = new URL(href).hostname.replace(/^www\./, '');
+    } catch {
+      continue;
+    }
+    const k = (seen.get(host) ?? 0) + 1;
+    seen.set(host, k);
+    out.push({ href, text: k === 1 ? host : `${host} (${k})` });
+  }
+  return out;
+}

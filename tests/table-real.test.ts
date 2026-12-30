@@ -62,6 +62,8 @@ function tables() {
   const mentionsText = readFileSync(join(dir, 'mentions.csv'), 'utf8');
   return { summary, mentions: parseTable(mentionsText), mentionsText };
 }
+/** Groups without a year whose figures differ, by the version of the release (RES_texts_DCPOWER 6 and SPEC_DCPOWER_v0_2_0) */
+const NO_YEAR_SPREAD: Record<string, number> = { '0.1.0': 16, '0.2.0': 57 };
 const view = () => ({ ...(site.table_views[rel!.name] as any), dataset: rel!.name, version: rel!.man.version, doi: rel!.man.doi, citation: { text: 'C', record_pattern: 'R {record_key}' }, countries: {} }) as TableView;
 
 test('every id of min_ids / max_ids is a mention_id of the statements', opts, () => {
@@ -113,8 +115,7 @@ test('the groups without a year that hold several statements show no smallest-la
     const lines = html.match(/Named figures, year not stated[^<]*/g) ?? [];
     assert.equal(lines.length, buildGroups(summary, mentions, c, v).filter((g) => g.kind === 'no_year').length, c);
   }
-  // 16 of the 42 groups whose figures differ have no year (RES_texts_DCPOWER 6)
-  assert.equal(spread, 16);
+  assert.equal(spread, NO_YEAR_SPREAD[rel!.man.version], `version ${rel!.man.version}`);
 });
 
 test('the charts: only families with two or more years; no statement without a year is plotted', opts, () => {
