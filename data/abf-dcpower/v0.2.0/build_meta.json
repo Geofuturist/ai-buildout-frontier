@@ -1,0 +1,95 @@
+{
+ "dataset": "abf-dcpower",
+ "version": "0.2.0",
+ "status": "built",
+ "boundary_release": "abf-boundaries-v0.4.0",
+ "tools": {
+  "python": "3.13.7",
+  "pyarrow": "25.0.1",
+  "pypdf": "6.19.0",
+  "poppler": "24.02.0"
+ },
+ "inputs": [
+  {
+   "input": "data/abf-dcpower/v0.1.0/tables/mentions.csv",
+   "sha256": "fd933dfe0f84a20d1e651e62587156d0ec02aceb2377fe40b44f79afa9804938",
+   "pinned": "yes"
+  },
+  {
+   "input": "data/abf-dcpower/v0.1.0/tables/country_summary.csv",
+   "sha256": "6fb927cfc1874736e63e193d05c2a14e01b70f60b0e64e2be2f019cfde59975c",
+   "pinned": "yes"
+  },
+  {
+   "input": "data/abf-dcpower/v0.1.0/tables/corrections_log.csv",
+   "sha256": "50ec51040ae53a316798017e2a34f9807e957c3283f76bad47fd3bd3aba94703",
+   "pinned": "yes"
+  },
+  {
+   "input": "data/abf-boundaries/v0.4.0/units.csv",
+   "sha256": "bc3a83c13cc3597deb5fa07e8a9d86dbf9ffda24a3cba213416a62b438e5750b",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_v020_rows_accepted_20261225.csv",
+   "sha256": "75ecddd6074507ec4309249ce3fd917e301c48e201e2f7eecc832f3ed55364b1",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_v020_copies_for_010.csv",
+   "sha256": "a1cc1e2c3afcd533e6089997f3c1e8f14cfed5392ee0127959d9c219f9f69c47",
+   "pinned": "yes"
+  },
+  {
+   "input": "DCPOWER_v020_origin_keys.csv",
+   "sha256": "2a204d68fafdb7cd2920c10184778ef57a6ecc9e2676ffdd0fe027ff8815da4e",
+   "pinned": "yes"
+  },
+  {
+   "input": "claude/DCPOWER_v020_id_map.csv",
+   "sha256": "328e8ba165cd9d80514db35a28e8b87a09844e4c140cff9a2f8bd4c261ac3fa8",
+   "pinned": "yes"
+  },
+  {
+   "input": "claude/DCPOWER_v020_RES_fixes.csv",
+   "sha256": "1f39ef96e4a551b33d0626d1670c813cb4f20220a5fbd1039db0266c93b8cb59",
+   "pinned": "yes"
+  },
+  {
+   "input": "claude/DCPOWER_v020_country_status.csv",
+   "sha256": "4e01a982c118c5e0856a37b737b8e9259a5512b3d5299d5182b357f8f427404e",
+   "pinned": "yes"
+  }
+ ],
+ "rows": {
+  "mentions": 861,
+  "country_summary": 628,
+  "country_layer": 242
+ },
+ "files": {
+  "corrections_log.csv": {
+   "bytes": 77892,
+   "sha256": "57a572c0616dd965b87fcbcc97cb5e462e2d95ac8485cca6601a224fa80cdd94"
+  },
+  "country_layer.csv": {
+   "bytes": 7004,
+   "sha256": "ec0459e50e4c33e54593f7d3673429ad81732a0274b697606046a3a2a0313665"
+  },
+  "country_summary.csv": {
+   "bytes": 68351,
+   "sha256": "08fdfff5b8a2e8acfdc9e213a84cd12a029a33b68552878f91871cfade3ce08f"
+  },
+  "country_summary.parquet": {
+   "bytes": 21042,
+   "sha256": "798e1520c151233cb7179be60a112a6b6a5ef2ff184a58fa54889bc7791253af"
+  },
+  "mentions.csv": {
+   "bytes": 667024,
+   "sha256": "a87e02bc92c1a1ecd0399a7415c023823921858c4ef3cc144dae9c5547e013fa"
+  },
+  "mentions.parquet": {
+   "bytes": 189810,
+   "sha256": "ee22ce96442d7667c5aeb92322900945a8bd0d288a9124c9efaae3d839f6c184"
+  }
+ }
+}

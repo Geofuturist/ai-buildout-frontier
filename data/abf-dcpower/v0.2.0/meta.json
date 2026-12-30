@@ -1,0 +1,773 @@
+{
+  "schema_version": "abf-meta-1.0",
+  "kind": "table",
+  "layer_id": "abf-dcpower",
+  "title": "Data center power · statements by source · country",
+  "title_ru": "Мощность ЦОД · высказывания источников · страна",
+  "domain": "dc",
+  "description": "Statements about the power of data centers in 71 countries and territories: one row for each figure that a source gives in one document, whether operating, planned or requested capacity, load, electricity consumption, its share of total electricity consumption or a forecast. Each row keeps the figure as written, the document, its publisher, whom it names as the author of the figure, the date, the link and the sentence with the figure, word for word. The registry records what sources say; it is not an estimate of national data-center power, and its figures are not added up, averaged or reconciled.",
+  "tables": [
+    {
+      "table_id": "mentions",
+      "file": "tables/mentions.csv",
+      "description": "One row for each figure named in one document (861 statements).",
+      "rows": 861,
+      "fields": [
+        {
+          "name": "mention_id",
+          "type": "string",
+          "description": "Key of the statement: country code and number, such as IRL-002. Keys of version 0.1.0 are unchanged.",
+          "nullable": false
+        },
+        {
+          "name": "row_origin",
+          "type": "string",
+          "description": "How the row entered the registry: collection (found by the collecting agent in the first collection, October 2026), ver_missed (found by the independent re-check in a document already saved), dcrus_aggregate (a national figure for Russia from a separate review of Russian industry sources) or collection_2 (second collection, December 2026).",
+          "nullable": false
+        },
+        {
+          "name": "iso3",
+          "type": "string",
+          "description": "Country or territory of the statement (ISO 3166-1 alpha-3, as in abf-boundaries).",
+          "nullable": false
+        },
+        {
+          "name": "geo_scope",
+          "type": "string",
+          "description": "country: the figure covers the whole country; subnational: a part of it, named in region.",
+          "nullable": false
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "description": "The part of the country that the figure covers, in English: a city, region, state or grid area.",
+          "nullable": true,
+          "null_meaning": "The figure covers the whole country (geo_scope = country)."
+        },
+        {
+          "name": "dc_scope",
+          "type": "string",
+          "description": "Which data centers the figure covers, by the words of the document: all_dc (data centers in general), ai_dc (AI data centers), hyperscale, colocation (commercial or colocation data centers) or other (a wider or different set, such as all large loads, data centers together with crypto-mining, or only the centers that report to a regulator; see note_en).",
+          "nullable": false
+        },
+        {
+          "name": "scope_term",
+          "type": "string",
+          "description": "The document's own term for what the figure covers, word for word, in the document's language. Where the title of the document names data centers, the term may be a more general one, such as computing capacity.",
+          "nullable": true,
+          "null_meaning": "No term for what the figure covers could be kept word for word from the document; the phrase shows what it covers."
+        },
+        {
+          "name": "quantity",
+          "type": "string",
+          "description": "What the figure measures: operating_capacity (capacity of data centers in operation at the stated or current date; a total named for a past or current date is counted here unless the document speaks of construction or plans), under_construction, planned_or_pipeline, grid_requests (capacity requested, reserved or granted for the grid connection of projects, in some documents given as annual energy or as a share of all requests; the grid capacity of data centers already in operation is operating_capacity with power_basis grid), capacity_unspecified (capacity whose status the document does not make clear), load (power drawn), consumption (electricity used in a period), consumption_share (share of the electricity consumption of the country or area), projection (a figure for a future year) or additions (capacity commissioned or due in a period, or growth of annual electricity use, in TWh).",
+          "nullable": false
+        },
+        {
+          "name": "power_basis",
+          "type": "string",
+          "description": "What a power figure is measured on, if the document says: it (IT load), facility (power of the whole site) or grid (connected, contracted or requested grid capacity); unspecified if the document does not say, and for figures of energy or share, which have no such basis.",
+          "nullable": false
+        },
+        {
+          "name": "value_as_written",
+          "type": "string",
+          "description": "The figure as written in the document, word for word.",
+          "nullable": false
+        },
+        {
+          "name": "value_low_std",
+          "type": "number",
+          "description": "The figure as a number, converted to the unit in unit_std by the unit table of the build. For a single figure value_low_std and value_high_std are equal; for a range written with a dash they are its ends. In the second collection a range given in words (\"from 60 to 70 MW\") is two statements, one for each end; note_en says which. Only conversions within one dimension are made: GW to MW, GWh to TWh. MVA are not converted to MW.",
+          "nullable": false
+        },
+        {
+          "name": "value_high_std",
+          "type": "number",
+          "description": "Upper end of the figure, converted as value_low_std.",
+          "nullable": false
+        },
+        {
+          "name": "unit_std",
+          "type": "string",
+          "description": "Unit of the converted values: MW, MVA, TWh or %.",
+          "nullable": false
+        },
+        {
+          "name": "dimension",
+          "type": "string",
+          "description": "What the converted value measures: power (MW), apparent_power (MVA), energy (TWh) or share (%).",
+          "nullable": false
+        },
+        {
+          "name": "ref_period",
+          "type": "string",
+          "description": "The period the figure refers to, as recorded from the document: a year, a quarter, a month, the end of a year or a range; unspecified if the document gives none.",
+          "nullable": false
+        },
+        {
+          "name": "period_year",
+          "type": "integer",
+          "description": "Year of ref_period, read by script: the year; for a range or a fiscal year, its last year. Empty if ref_period names no year; the year of publication is not used instead.",
+          "nullable": true,
+          "null_meaning": "ref_period names no year (year not stated)."
+        },
+        {
+          "name": "target_year",
+          "type": "integer",
+          "description": "For a forecast or a plan, the year the figure is for, as recorded from the document. If the document gives it only in words, such as \"by the end of the decade\", the year is the project's reading, and note_en says so.",
+          "nullable": true,
+          "null_meaning": "Not a forecast or a plan, or the document names no year for it."
+        },
+        {
+          "name": "publisher",
+          "type": "string",
+          "description": "Who published the document: the name recorded by the project, sometimes with the name in the original script or a short remark in parentheses.",
+          "nullable": false
+        },
+        {
+          "name": "publisher_type",
+          "type": "string",
+          "description": "Type of publisher: statistics_office, government, regulator, system_operator (grid operator or utility), parliament, intergovernmental, research, think_tank, industry_association, consultancy (including real-estate brokers), market_research, company, news, trade_press or other.",
+          "nullable": false
+        },
+        {
+          "name": "attributed_to",
+          "type": "string",
+          "description": "Whom the document names as the author of the figure, word for word from the document.",
+          "nullable": true,
+          "null_meaning": "The document gives the figure as its own, or it names the author in words that could not be kept word for word. The origin is always in origin_key."
+        },
+        {
+          "name": "origin_key",
+          "type": "string",
+          "description": "The origin of the figure, in English: the organization that named it, whether it published the document itself or was quoted by others. One key for each organization; n_origins counts these keys.",
+          "nullable": false
+        },
+        {
+          "name": "origin_type",
+          "type": "string",
+          "description": "Type of the origin, with the values of publisher_type, assigned by the project.",
+          "nullable": false
+        },
+        {
+          "name": "doc_title",
+          "type": "string",
+          "description": "Title of the document, word for word: from its text or, for a web page, from its HTML title.",
+          "nullable": true,
+          "null_meaning": "No title of the document was found word for word in its text."
+        },
+        {
+          "name": "url",
+          "type": "string",
+          "description": "Address of the document. Characters outside ASCII are percent-encoded. The text was open when the project read it; since then a page may have changed or moved, and some pages now ask for cookie consent or a subscription before they show the text. The phrase and the figure are those of the saved copy (doc_sha256).",
+          "nullable": false
+        },
+        {
+          "name": "published_date",
+          "type": "string",
+          "description": "Publication date as the document gives it: a day, a month or a year (see published_precision).",
+          "nullable": true,
+          "null_meaning": "The document gives no publication date, or its date could not be confirmed in the saved copy."
+        },
+        {
+          "name": "published_precision",
+          "type": "string",
+          "description": "How precise published_date is: day, month or year.",
+          "nullable": true,
+          "null_meaning": "published_date is empty."
+        },
+        {
+          "name": "language",
+          "type": "string",
+          "description": "Language of the document (ISO 639-1).",
+          "nullable": false
+        },
+        {
+          "name": "retrieved_at",
+          "type": "string",
+          "description": "First collection: when the project saved its copy of the document (UTC). Second collection: when the collecting agent opened the document (UTC); the copy was saved then or in the days that followed. For DNK-006 to DNK-011, the time of the saved file.",
+          "nullable": false
+        },
+        {
+          "name": "doc_sha256",
+          "type": "string",
+          "description": "SHA-256 of the project's saved copy of the document. The copies are not published; the hash lets anyone with the same file confirm that it is the one that was read.",
+          "nullable": false
+        },
+        {
+          "name": "phrase",
+          "type": "string",
+          "description": "The sentence or passage of the document that carries the figure, word for word, in the document's language.",
+          "nullable": false
+        },
+        {
+          "name": "phrase_check",
+          "type": "string",
+          "description": "Result of the re-check by script: FOUND means the phrase was found in the saved copy (spaces, quotation marks and dashes normalized; for PDF text, also with hyphenated line breaks joined; in the second collection, letter case may be ignored).",
+          "nullable": false
+        },
+        {
+          "name": "copies_seen",
+          "type": "integer",
+          "description": "Number of other documents in which the collection found the same statement (same origin, figure and period). Such repeats are counted here, not added as rows.",
+          "nullable": false
+        },
+        {
+          "name": "verification",
+          "type": "string",
+          "description": "How the statement was checked, beyond the script that found its phrase and figure in the saved copy. First collection: confirmed; disputed_fixed (the independent re-check disputed a field, and the reviewer's value was taken); unclear (the re-check could not decide; the row is kept as recorded); not_sampled (checked by script only). Second collection: reviewed (an AI agent of the project read and accepted the row; this is not an independent re-check).",
+          "nullable": false
+        },
+        {
+          "name": "note_en",
+          "type": "string",
+          "description": "The project's note in English: what the figure covers where the quoted words leave it unclear, who named it, whether it is a share of a larger total or one end of a range, or a contradiction in the document.",
+          "nullable": true,
+          "null_meaning": "No note."
+        },
+        {
+          "name": "copy_urls",
+          "type": "string",
+          "description": "Addresses of other documents with the same statement, separated by semicolons. copies_seen can be higher than the number of addresses, because not every repeat was recorded with its address.",
+          "nullable": true,
+          "null_meaning": "No other document with the statement was found (copies_seen = 0), or its address was not recorded."
+        }
+      ],
+      "parquet_file": "tables/mentions.parquet",
+      "value_labels": {
+        "row_origin": {
+          "collection": "First collection, October 2026",
+          "ver_missed": "Found by the re-check",
+          "dcrus_aggregate": "Review of Russian industry sources",
+          "collection_2": "Second collection, December 2026"
+        },
+        "geo_scope": {
+          "country": "Whole country",
+          "subnational": "Part of the country"
+        },
+        "dc_scope": {
+          "all_dc": "All data centers",
+          "ai_dc": "AI data centers",
+          "hyperscale": "Hyperscale data centers",
+          "colocation": "Commercial (colocation) data centers",
+          "other": "Other scope (see note)"
+        },
+        "quantity": {
+          "operating_capacity": "Operating capacity",
+          "under_construction": "Under construction",
+          "planned_or_pipeline": "Planned or in the pipeline",
+          "grid_requests": "Grid connection requests",
+          "capacity_unspecified": "Capacity, status not stated",
+          "load": "Load (power drawn)",
+          "consumption": "Electricity consumption",
+          "consumption_share": "Share of electricity consumption",
+          "projection": "Forecast",
+          "additions": "Additions in a period"
+        },
+        "power_basis": {
+          "it": "IT load",
+          "facility": "Whole site",
+          "grid": "Grid capacity",
+          "unspecified": "Basis not stated"
+        },
+        "dimension": {
+          "power": "Power, MW",
+          "apparent_power": "Apparent power, MVA",
+          "energy": "Energy, TWh",
+          "share": "Share, %"
+        },
+        "publisher_type": {
+          "statistics_office": "Statistics office",
+          "government": "Government",
+          "regulator": "Regulator",
+          "system_operator": "Grid operator or utility",
+          "parliament": "Parliament",
+          "intergovernmental": "Intergovernmental body",
+          "research": "Research institute",
+          "think_tank": "Think tank",
+          "industry_association": "Industry association",
+          "consultancy": "Consultancy or real-estate broker",
+          "market_research": "Market research or financial analyst",
+          "company": "Company",
+          "news": "News media",
+          "trade_press": "Trade press",
+          "other": "Other"
+        },
+        "origin_type": {
+          "statistics_office": "Statistics office",
+          "government": "Government",
+          "regulator": "Regulator",
+          "system_operator": "Grid operator or utility",
+          "parliament": "Parliament",
+          "intergovernmental": "Intergovernmental body",
+          "research": "Research institute",
+          "think_tank": "Think tank",
+          "industry_association": "Industry association",
+          "consultancy": "Consultancy or real-estate broker",
+          "market_research": "Market research or financial analyst",
+          "company": "Company",
+          "news": "News media",
+          "trade_press": "Trade press",
+          "other": "Other"
+        },
+        "verification": {
+          "confirmed": "Re-checked: confirmed",
+          "disputed_fixed": "Re-checked: corrected",
+          "unclear": "Re-checked: unclear",
+          "not_sampled": "Checked by script only",
+          "reviewed": "Read and accepted by the project's AI reviewer"
+        }
+      }
+    },
+    {
+      "table_id": "country_summary",
+      "file": "tables/country_summary.csv",
+      "description": "One row for each country and group of comparable statements (one territory, one indicator, one year or forecast year), with the number of statements and origins and the smallest and largest figure named.",
+      "rows": 628,
+      "fields": [
+        {
+          "name": "iso3",
+          "type": "string",
+          "description": "Country or territory (ISO 3166-1 alpha-3).",
+          "nullable": false
+        },
+        {
+          "name": "geo_scope",
+          "type": "string",
+          "description": "country or subnational, as in mentions.csv.",
+          "nullable": false
+        },
+        {
+          "name": "region",
+          "type": "string",
+          "description": "The part of the country, for subnational groups.",
+          "nullable": true,
+          "null_meaning": "The group covers the whole country."
+        },
+        {
+          "name": "dc_scope",
+          "type": "string",
+          "description": "Which data centers, as in mentions.csv.",
+          "nullable": false
+        },
+        {
+          "name": "quantity",
+          "type": "string",
+          "description": "What the figures measure, as in mentions.csv.",
+          "nullable": false
+        },
+        {
+          "name": "dimension",
+          "type": "string",
+          "description": "power, apparent_power, energy or share.",
+          "nullable": false
+        },
+        {
+          "name": "period_year",
+          "type": "integer",
+          "description": "Year the figures refer to, as in mentions.csv.",
+          "nullable": true,
+          "null_meaning": "The statements of the group name no year (year not stated); their figures may refer to different years."
+        },
+        {
+          "name": "target_year",
+          "type": "integer",
+          "description": "Year a forecast or plan is for.",
+          "nullable": true,
+          "null_meaning": "Not a forecast or a plan, or no year is named for it."
+        },
+        {
+          "name": "ref_period",
+          "type": "string",
+          "description": "For additions only: the period of the additions.",
+          "nullable": true,
+          "null_meaning": "Only groups of additions are kept apart by period."
+        },
+        {
+          "name": "n_mentions",
+          "type": "integer",
+          "description": "Number of statements in the group.",
+          "nullable": false
+        },
+        {
+          "name": "n_origins",
+          "type": "integer",
+          "description": "Number of different origins (origin_key) in the group.",
+          "nullable": false
+        },
+        {
+          "name": "value_min",
+          "type": "number",
+          "description": "Smallest figure named in the group, from the converted values (the low end of a range). Figures in a group are not measurements of one quantity: the spread shows how far the named figures differ, not an uncertainty range.",
+          "nullable": false
+        },
+        {
+          "name": "value_max",
+          "type": "number",
+          "description": "Largest figure named in the group, from the converted values (the high end of a range).",
+          "nullable": false
+        },
+        {
+          "name": "min_ids",
+          "type": "string",
+          "description": "mention_id of the statements that name value_min, separated by semicolons.",
+          "nullable": false
+        },
+        {
+          "name": "max_ids",
+          "type": "string",
+          "description": "mention_id of the statements that name value_max, separated by semicolons.",
+          "nullable": false
+        },
+        {
+          "name": "unit_std",
+          "type": "string",
+          "description": "Unit of value_min, value_max, official_min and official_max.",
+          "nullable": false
+        },
+        {
+          "name": "n_official",
+          "type": "integer",
+          "description": "Number of statements in the group whose publisher is an official body: a statistics office, government, regulator, system operator or parliament. Intergovernmental bodies are not counted.",
+          "nullable": false
+        },
+        {
+          "name": "official_min",
+          "type": "number",
+          "description": "Smallest figure among those statements.",
+          "nullable": true,
+          "null_meaning": "No statement in the group comes from an official publisher."
+        },
+        {
+          "name": "official_max",
+          "type": "number",
+          "description": "Largest figure among those statements.",
+          "nullable": true,
+          "null_meaning": "As official_min."
+        },
+        {
+          "name": "latest_published",
+          "type": "string",
+          "description": "Latest publication date in the group: the latest full date; if none, the latest month; if none, the latest year.",
+          "nullable": true,
+          "null_meaning": "No statement in the group gives a publication date."
+        },
+        {
+          "name": "latest_published_precision",
+          "type": "string",
+          "description": "How precise latest_published is: day, month or year.",
+          "nullable": true,
+          "null_meaning": "latest_published is empty."
+        },
+        {
+          "name": "status",
+          "type": "string",
+          "description": "found: the collection found figures for this country.",
+          "nullable": false
+        }
+      ],
+      "parquet_file": "tables/country_summary.parquet",
+      "value_labels": {
+        "geo_scope": {
+          "country": "Whole country",
+          "subnational": "Part of the country"
+        },
+        "dc_scope": {
+          "all_dc": "All data centers",
+          "ai_dc": "AI data centers",
+          "hyperscale": "Hyperscale data centers",
+          "colocation": "Commercial (colocation) data centers",
+          "other": "Other scope (see note)"
+        },
+        "quantity": {
+          "operating_capacity": "Operating capacity",
+          "under_construction": "Under construction",
+          "planned_or_pipeline": "Planned or in the pipeline",
+          "grid_requests": "Grid connection requests",
+          "capacity_unspecified": "Capacity, status not stated",
+          "load": "Load (power drawn)",
+          "consumption": "Electricity consumption",
+          "consumption_share": "Share of electricity consumption",
+          "projection": "Forecast",
+          "additions": "Additions in a period"
+        },
+        "dimension": {
+          "power": "Power, MW",
+          "apparent_power": "Apparent power, MVA",
+          "energy": "Energy, TWh",
+          "share": "Share, %"
+        }
+      }
+    },
+    {
+      "table_id": "country_layer",
+      "file": "tables/country_layer.csv",
+      "description": "One row for each country and territory of the frame (242): who names figures there (source_category), for the map.",
+      "rows": 242,
+      "fields": [
+        {
+          "name": "iso3",
+          "type": "string",
+          "description": "Country or territory of the frame (ISO 3166-1 alpha-3).",
+          "nullable": false
+        },
+        {
+          "name": "source_category",
+          "type": "string",
+          "description": "Who names figures on data-center power in the country: official (an official body publishes a figure), official_via_media (an official body is named as the author of a figure only in documents of others, mostly media reports), non_official_only, not_found (searched, but no figure met the rules of the registry) or not_checked (not searched, or the search is not finished). This is a category of sources, not a measure of power.",
+          "nullable": false
+        },
+        {
+          "name": "n_mentions",
+          "type": "integer",
+          "description": "Number of statements for the country; 0 if it has none.",
+          "nullable": false
+        },
+        {
+          "name": "n_origins",
+          "type": "integer",
+          "description": "Number of different origins for the country. It depends on the limits of the search in each country, so it is not a measure of how many sources exist.",
+          "nullable": false
+        },
+        {
+          "name": "n_official",
+          "type": "integer",
+          "description": "Number of statements whose publisher is an official body.",
+          "nullable": false
+        },
+        {
+          "name": "latest_published",
+          "type": "string",
+          "description": "Latest publication date among the country's statements, with the precision rule of country_summary.",
+          "nullable": true,
+          "null_meaning": "The country has no statements, or none of them gives a publication date."
+        },
+        {
+          "name": "latest_published_precision",
+          "type": "string",
+          "description": "How precise latest_published is: day, month or year.",
+          "nullable": true,
+          "null_meaning": "latest_published is empty."
+        }
+      ],
+      "value_labels": {
+        "source_category": {
+          "official": "Official figure",
+          "official_via_media": "Official figure, reported by others only",
+          "non_official_only": "Non-official sources only",
+          "not_found": "Searched, no qualifying figure found",
+          "not_checked": "Not checked"
+        }
+      }
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "public_documents",
+      "role": "primary",
+      "publisher": "The publishers named in each row",
+      "product": "Public web pages and PDF documents that give figures on the power of data centers",
+      "url": "Per row: column url of mentions.csv",
+      "edition": "Documents opened on the dates of column retrieved_at (2026-10-25 to 2026-12-23)",
+      "retrieved_at": "2026-10-25 to 2026-12-23",
+      "current_through": null,
+      "publication_mode": "derived_facts",
+      "license": {
+        "id": "LicenseRef-none-stated",
+        "name": "None stated (various publishers)",
+        "url": "https://aibuildoutfrontier.org/methodology",
+        "family": "none_stated",
+        "attribution_text": "The project records no license for the documents. Each quoted sentence is given with its publisher and link and remains the text of its publisher."
+      },
+      "rights_basis": {
+        "type": "facts_only",
+        "text": "Facts only (the figure, its unit, period and scope, the publisher, date and link of the document) and the sentence that carries the figure, quoted word for word with its source. The documents are not republished; the project keeps saved copies for checking.",
+        "checked_at": "2026-12-05",
+        "checked_by": "ARCH8 (decision A-077 item 4)",
+        "evidence_url": "https://aibuildoutfrontier.org/methodology"
+      },
+      "inputs": []
+    }
+  ],
+  "license": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "family": "attribution",
+    "attribution_text": "AI Buildout Frontier, Data center power statements by country (abf-dcpower), version 0.2.0, CC BY 4.0. Compiled from public documents of the publishers named in each row; the quoted sentences remain the text of their publishers."
+  },
+  "rights_note": "The columns phrase, value_as_written, scope_term, doc_title and attributed_to quote the source documents word for word, in their original language. These quotations are given with the source and a link and remain the text of their publishers; the CC BY 4.0 license covers the project's compilation (the selection, classification, converted values and notes), not the quoted text. The project's saved copies of the documents are not published: each row gives the link, the date and the SHA-256 of the copy that was read.",
+  "boundary_release": "abf-boundaries-v0.4.0",
+  "freshness": {
+    "source_current_through": "2026-12-23",
+    "source_cadence": "static",
+    "built_at": "2026-12-30T10:59:55Z",
+    "next_check": null
+  },
+  "coverage": {
+    "geography": "76 countries and territories searched: 71 have statements, in 4 no figure met the rules of the registry, and in 1 (Brunei) the search is not finished; the other 166 of the boundary frame have not been searched",
+    "iso3": [
+      "ARE",
+      "ARG",
+      "ARM",
+      "AUS",
+      "AUT",
+      "BEL",
+      "BGD",
+      "BGR",
+      "BLR",
+      "BRA",
+      "CAN",
+      "CHE",
+      "CHL",
+      "CHN",
+      "COL",
+      "CRI",
+      "CZE",
+      "DEU",
+      "DNK",
+      "EGY",
+      "ESP",
+      "ETH",
+      "FIN",
+      "FRA",
+      "GBR",
+      "GHA",
+      "GRC",
+      "HKG",
+      "HRV",
+      "HUN",
+      "IDN",
+      "IND",
+      "IRL",
+      "ISL",
+      "ISR",
+      "ITA",
+      "JPN",
+      "KAZ",
+      "KEN",
+      "KHM",
+      "KOR",
+      "LUX",
+      "LVA",
+      "MAR",
+      "MEX",
+      "MYS",
+      "NGA",
+      "NLD",
+      "NOR",
+      "NZL",
+      "OMN",
+      "PAK",
+      "PER",
+      "PHL",
+      "POL",
+      "PRT",
+      "PRY",
+      "QAT",
+      "ROU",
+      "RUS",
+      "SAU",
+      "SGP",
+      "SRB",
+      "SWE",
+      "THA",
+      "TUR",
+      "TWN",
+      "USA",
+      "UZB",
+      "VNM",
+      "ZAF"
+    ],
+    "frame": null,
+    "n_units_frame": 242,
+    "n_units_covered": 71,
+    "n_records": 861,
+    "known_gaps": [
+      "This is a registry of statements, not a measurement. Figures for one country differ because they count different things: all data centers or only commercial or AI ones; IT load, the whole site or grid capacity; operation, construction, plans or connection requests. They also refer to different years. 473 of the 664 statements of power do not say whether the figure is IT load, site power or grid capacity (power_basis = unspecified).",
+      "The country summary gives the smallest and largest figure named for one territory, one indicator and one year, or one forecast year. This is the spread of the named figures, not an uncertainty range and not an estimate. Of its 628 groups, 151 hold more than one statement, and in 139 of them the figures differ. In 93 of the 139 the figures come from two or more origins; in the other 46 one origin gives several figures, for example in different scenarios, for the two ends of a range or in different documents.",
+      "318 of the 861 statements name neither a reference year nor a forecast year. They form separate groups (period_year and target_year empty), and the figures in such a group may refer to different years (57 of the 139 groups with differing figures). Two forecasts of the first collection, RUS-011 and THA-007, name no year; in the second collection a forecast without a year was not accepted.",
+      "76 countries and territories were searched: 23 in October 2026 and 55 in December 2026, with Ireland and the Netherlands in both. 71 of them have statements. In Slovakia, Ecuador, Venezuela and Myanmar the search was completed, but no figure met the rules of the registry (not_found). The other 167 countries and territories of the frame are marked not_checked: 166 were not searched, and in Brunei the search is not finished. Neither mark means that no figures are published.",
+      "Countries were not searched with equal effort. Searches were made in English and in the main languages of each country's official texts, with limits on the number of pages and origins; some countries, among them Denmark, Hong Kong, Mexico, Poland and Vietnam, were searched more than once in December 2026. The number of statements or origins therefore reflects the collection as much as the sources and should not be compared between countries. Documents behind a login or a paywall were not opened.",
+      "In 24 countries and territories (Belarus, Brazil, Bulgaria, China, Croatia, Czechia, Egypt, Greece, Hungary, India, Indonesia, Malaysia, Nigeria, Oman, Pakistan, Paraguay, the Philippines, Russia, Serbia, South Korea, Taiwan, Thailand, Turkey and Uzbekistan), no figure was taken from a document of an official body. Official figures there are known only as reported by others, mostly the media (source_category = official_via_media).",
+      "The documents of the first collection were saved on 25–26 October 2026, and those of nine statements for Russia on 4 November 2026. The documents of the second collection were opened on 9–23 December 2026 (UTC). Later statements are not included, and the statements of the first collection were not updated. Publication dates range from 2021 to 2026: 561 statements were published in 2026 and 175 in 2025; 75 have no publication date.",
+      "One document can give a national total and its regional shares. Each share is a separate statement, marked \"Part of the total of …\" in note_en (12 statements); so such breakdowns raise n_mentions but not n_origins. In the second collection the two ends of a range given in words are also two statements.",
+      "In 11 statements of the second collection the year is the project's reading of words such as \"by the end of the decade\" or \"in the next five years\"; note_en names the year that was read.",
+      "Seven statements for Russia from a report of an industry association are not published, because the report has no open web address.",
+      "Values in MVA (6 statements) are apparent power and are not converted to MW.",
+      "scope_term, attributed_to and doc_title are either word for word from the document or empty. In the first collection, descriptions written by the collecting agent were removed by rule where they were not found in the document, and corrections_log.csv lists each change. In the second, such fields were corrected or emptied by the project's AI reviewer before the build, and these changes are not in the log. The origin of every figure is in origin_key, and the project's notes in English are in note_en.",
+      "The two collections were checked in different ways. In the first (322 statements), an independent re-check covered 90 of the collected statements: all 50 from official publishers, all 17 on AI data centers and one random statement per country. It confirmed 78, corrected 9 and left 3 unclear; the other 232 statements were checked by script only. In the second (539 statements), an AI agent of the project read and accepted every statement; no independent re-check was made. For all 861 statements, a script found the phrase and the figure in the saved copy."
+    ]
+  },
+  "download_formats": [
+    "parquet",
+    "csv"
+  ],
+  "release": {
+    "dataset": "abf-dcpower",
+    "version": "0.2.0",
+    "tag": "abf-dcpower-v0.2.0",
+    "doi": "10.5281/zenodo.25789390",
+    "published_at": "2026-12-30"
+  },
+  "verification": {
+    "levels": {
+      "source_as_is": 0.0,
+      "script_rules": 1.0,
+      "human": 0.0,
+      "agent_sample": 0.1045
+    },
+    "method": "Statements were collected by AI agents from public documents, one row for each figure, with the sentence that carries it: 322 in the first collection (October and November 2026) and 539 in the second (December 2026). Each document was saved, and a script found the sentence and the figure in the saved copy for all 861 statements. PDF text was read with Poppler pdftotext 24.02; the sentences of 50 statements of the second collection were found only in the text extracted by pypdf 6.19. In the first collection an independent agent re-checked a sample of 90 statements against the documents: of the collected statements, all 50 from official publishers, all 17 on AI data centers and one random statement per country. It confirmed 78; 9 were disputed and corrected with the reviewer's values; 3 were left as recorded and marked unclear. In the second collection an AI agent of the project read each row with its sentence, corrected or rejected rows that did not follow the rules, and accepted 539; this is a review inside the project, not an independent re-check, and no human checked the rows one by one. Every change made by the builds is listed in corrections_log.csv. The three data tables of version 0.2.0 were assembled a second time by a separately written script; the CSV files are byte-identical.",
+    "sample_share": {
+      "re_check": 0.1045,
+      "ai_review": 0.626
+    },
+    "automated_checks": [
+      {
+        "id": "inputs_sha256",
+        "description": "Every input file of the build matches its recorded SHA-256, and a saved copy with the recorded SHA-256 was found for every statement of the second collection."
+      },
+      {
+        "id": "old_rows_unchanged",
+        "description": "The 322 statements of version 0.1.0 are unchanged, except that four of them received the address of another document with the same figure; its 254 groups in the country summary are unchanged."
+      },
+      {
+        "id": "unit_table",
+        "description": "Every unit spelling is in the unit table; a new spelling stops the build."
+      },
+      {
+        "id": "number_format",
+        "description": "The numbers read from value_as_written follow the number format of the document's language; exceptions are listed by hand."
+      },
+      {
+        "id": "phrase_found",
+        "description": "The phrase of every published statement is found in the saved copy of its document."
+      },
+      {
+        "id": "verbatim_found",
+        "description": "Every non-empty quoted column (scope_term, attributed_to, value_as_written, doc_title) is found in the document."
+      },
+      {
+        "id": "origin_type",
+        "description": "Every origin_key has one origin_type; every iso3 is in the boundary frame."
+      },
+      {
+        "id": "forecast_year",
+        "description": "Every forecast and every figure of additions in the second collection has a year or a period."
+      },
+      {
+        "id": "summary_recount",
+        "description": "The country summary is recounted from the published mentions.csv and matches."
+      },
+      {
+        "id": "language",
+        "description": "Letters outside the Latin alphabet appear only in the quoted columns and in publisher."
+      }
+    ]
+  },
+  "citation": {
+    "text": "AI Buildout Frontier (2026). Data center power statements by country (abf-dcpower), version {version} [Data set]. {doi_url}",
+    "record_pattern": "AI Buildout Frontier (2026). Data center power statements by country (abf-dcpower), version {version}, statement {record_key}. {doi_url}"
+  }
+}

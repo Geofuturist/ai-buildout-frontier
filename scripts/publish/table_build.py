@@ -172,6 +172,28 @@ def recompute_facts(mentions: list[dict[str, str]], summary: list[dict[str, str]
         "official_via_media_countries": len(cats.get("official_via_media", [])),
         "not_checked_countries": len(cats.get("not_checked", [])),
         "via_media_iso3": sorted(cats.get("official_via_media", [])),
+        **second_collection_facts(mentions, summary, layer),
+    }
+
+
+def second_collection_facts(mentions: list[dict[str, str]], summary: list[dict[str, str]], layer: list[dict[str, str]]) -> dict[str, Any]:
+    """Numbers that the texts of 0.2.0 state (RES_texts_DCPOWER_v0_2_0.md section 2)."""
+    power = [r for r in mentions if r["dimension"] in ("power", "apparent_power")]
+    differ = [r for r in summary if int(r["n_mentions"]) > 1 and float(r["value_min"]) < float(r["value_max"])]
+    ver = [r["verification"] for r in mentions]
+    return {
+        "not_found_iso3": sorted(r["iso3"] for r in layer if r["source_category"] == "not_found"),
+        "power_statements": len(power),
+        "power_statements_basis_unspecified": sum(r["power_basis"] == "unspecified" for r in power),
+        "groups_differing_several_origins": sum(int(r["n_origins"]) > 1 for r in differ),
+        "statements_second_collection": sum(r["row_origin"] == "collection_2" for r in mentions),
+        "statements_reviewed": ver.count("reviewed"),
+        "statements_re_checked": sum(v in ("confirmed", "disputed_fixed", "unclear") for v in ver),
+        "statements_script_only": ver.count("not_sampled"),
+        "statements_published_2026": sum(r["published_date"].startswith("2026") for r in mentions),
+        "statements_published_2025": sum(r["published_date"].startswith("2025") for r in mentions),
+        "statements_without_published_date": sum(r["published_date"] == "" for r in mentions),
+        "statements_part_of_total": sum("Part of the total of" in r["note_en"] for r in mentions),
     }
 
 
