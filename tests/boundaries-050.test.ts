@@ -138,6 +138,14 @@ test('contested areas: by named unit only; a table without extent is all "whole"
   assert.deepEqual(n.contested.rows[2].claim, []);
 });
 
+test('links of one cell with the same site name are numbered', async () => {
+  const { contestedAreas } = await rules();
+  const got = contestedAreas([area('AAA-1-01', 'Label', 'whole', 'https://one.example/a;https://two.example/b;https://www.one.example/c', 'https://one.example/d')]);
+  assert.deepEqual(got.rows[0].control.map((l: any) => l.text), ['one.example (1)', 'two.example', 'one.example (2)']);
+  // numbers are counted within one cell
+  assert.deepEqual(got.rows[0].claim.map((l: any) => l.text), ['one.example']);
+});
+
 test('card: the line of a contested unit, whole, part and two rows', async () => {
   const n = await notes();
   const one = card(n, 'AAA-1-01', 1);

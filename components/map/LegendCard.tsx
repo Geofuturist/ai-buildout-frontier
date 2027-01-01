@@ -72,6 +72,12 @@ export default function LegendCard({ data, covered, rows, activeFill, overlays, 
       <>
           <p className="mt-3 text-xs text-muted">Layers are named after their source.</p>
           <p className="mt-1 text-xs text-muted">Boundaries follow the US government&apos;s point of view and do not express a position of the project.</p>
+          {data.map_legend.dashed_border && (
+            <p className="mt-1 flex items-start gap-2 text-xs text-muted">
+              <span className="mt-2 inline-block w-5 shrink-0 border-t border-dashed" style={{ borderColor: COLORS.adm0 }} aria-hidden />
+              {data.map_legend.dashed_border}
+            </p>
+          )}
       </>
     </div>
   );

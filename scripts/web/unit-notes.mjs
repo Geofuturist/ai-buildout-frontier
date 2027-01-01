@@ -65,6 +65,14 @@ export function hostOf(url) {
 /** Addresses of one cell ("a;b;c"); anything that is not http(s) is left out. */
 export const urlsOf = (cell) => String(cell || '').split(';').map((u) => u.trim()).filter((u) => http.test(u));
 
+/** Links of one cell with the same text are told apart by a number: "site (1), site (2)" (SPEC §2.5). */
+const numbered = (links) => {
+  const total = {};
+  const seen = {};
+  for (const l of links) total[l.text] = (total[l.text] || 0) + 1;
+  return links.map((l) => (total[l.text] > 1 ? { ...l, text: `${l.text} (${(seen[l.text] = (seen[l.text] || 0) + 1)})` } : l));
+};
+
 /**
  * Links of a reason (SPEC §2.2): with one address the whole source_en is its text; with several, each takes its own part
  * of source_en (split at "; ") when the numbers agree, and the site name otherwise.
@@ -110,7 +118,7 @@ export function noFirstLevel(status, levels) {
 export function contestedAreas(table) {
   const rows = [];
   const byUnit = {};
-  const links = (cell) => urlsOf(cell).map((href) => ({ href, text: hostOf(href) }));
+  const links = (cell) => numbered(urlsOf(cell).map((href) => ({ href, text: hostOf(href) })));
   for (const r of table) {
     const ids = String(r.frame_unit_ids || '').split(';').map((x) => x.trim()).filter(Boolean);
     if (ids.length === 0 || !r.label) continue;
