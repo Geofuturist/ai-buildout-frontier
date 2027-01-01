@@ -47,7 +47,9 @@ import hashlib
 import json
 import pickle
 import re
+import subprocess
 import sys
+import tempfile
 import time
 import unicodedata
 import zipfile
@@ -83,6 +85,9 @@ TILE_DEG = 0.05
 TINY_OVERLAP_KM2 = 1e-4  # overlap pieces smaller than this (100 m2) are handed over without a boundary test
 COVERAGE_INVALID_EDGE_TOL_KM = 20.0  # edges not matching a neighbour after simplification: more than this = problem (check 13)
 SIMPLIFY_LOSS_STOP = 0.02    # a unit that loses more than 2 % of its area in the simplification stops the build (RES)
+SPLIT_ABOVE_VERTICES = 5_000_000  # a coverage with more vertices is simplified group by group (memory), see _simplify_in_groups
+NEAR_CELL_DEG = 0.01         # parts with vertices in the same or neighbouring cells of this size are simplified together
+BATCH_VERTICES = 3_000_000   # groups are simplified together up to this number of vertices (a larger group alone)
 LOST_PART_KEEP = 0.5         # a part of the official unit is "lost" if less than this share of it is left after simplification
 IDN_NEIGHBOUR_PAIR_TOL_KM2 = 1.0   # D1: check 1, one pair of a rounded country (IDN) with a neighbour (MYS, PNG, TLS)
 IDN_COUNTRY_RESIDUAL_TOL_KM2 = 5.0  # D1: check 3, residual of a rounded country (encroachment, land gap) per country
@@ -99,7 +104,7 @@ def load_table(path: Path) -> pd.DataFrame:
         raise c.BuildError(f"{path}: columns missing: {miss}")
     if df.duplicated(["iso3", "part"]).any():
         raise c.BuildError(f"{path}: duplicate (iso3, part)")
-    for col in V040_COLUMNS:
+    for col in V040_COLUMNS + V050_COLUMNS:
         if col not in df.columns:
             df[col] = ""
     # optional flags (ARCH7 18.11): clean = full (default) | overlaps | no ; simplify = yes (default) | no
@@ -113,7 +118,8 @@ def load_table(path: Path) -> pd.DataFrame:
 
 
 # v0.4.0 (SPEC_BND v0.4.0 S3b): optional columns of national_sources_v040.csv; empty = behaviour of 0.3.0
-#   added_in            '' = release 0.3.0 | '0.4.0'. A row of 0.4.0 also subtracts the ADM1 of the 0.3.0 national countries and the
+#   added_in            '' = release 0.3.0 | '0.4.0' | '0.5.0'. A row also subtracts the ADM1 of the national countries of the earlier
+#                       waves; a row of 0.4.0 or 0.5.0 also subtracts the
 #                       'disputed_unassigned' holes of the ADM0 whitelist (S3 p.6)
 #   outside_stop_share  share of the source outside its ADM0 that stops the build (default OUTSIDE_STOP_SHARE); outside_reason says why
 #   leftover            query on the source rows that belong to no first-level unit (KHM, P7b)
@@ -124,24 +130,50 @@ def load_table(path: Path) -> pd.DataFrame:
 #   code_field 'const:<code>' = the same code for every row of the part;  group_field 'cldr' = dissolve by cldr_code of the names table
 V040_COLUMNS = ["added_in", "outside_stop_share", "outside_reason", "leftover", "clip", "id_suffix", "require"]
 NAMES040_COLUMNS = ["iso3", "source_code", "source_name", "cldr_code", "name", "how", "note"]
-TABLE_NAME = "national_sources_v040.csv"
+TABLE_NAME = "national_sources_v050.csv"
 NAMES_NAME = "adm1_names_v030.csv"
 NAMES040_NAME = "adm1_names_v040.csv"
-UNITS_NAME = "national_adm1_units_v040.csv"
-REPORT_NAME = "national_adm1_report_v040.json"
+NAMES050_NAME = "adm1_names_v050.csv"  # countries of 0.5.0; a country listed there replaces its rows of 0.4.0
+UNITS_NAME = "national_adm1_units_v050.csv"
+REPORT_NAME = "national_adm1_report_v050.json"
+NEW_WAVES = ("0.4.0", "0.5.0")
+# v0.5.0 (SPEC_BND v0.5.0 S4): optional columns
+#   unit_source 'names'  unit_id, name and grouping come from adm1_names_v050.csv: source units with one unit_id are dissolved
+#   frame 'parts:<n>'    no source file: the units are made of the <n> polygons of the country in ADM0, numbered by (lat, lon)
+#         'nearest'      the same polygons, each takes code_field of the nearest object of the source file
+#   require_pages        ' ;; '-separated saved pages of the source that the rights search must find and read
+#   source 'downloads:<path>' = a file given relative to --downloads-root;  name_field 'A|B' = first non-empty column
+V050_COLUMNS = ["unit_source", "frame", "require_pages"]
+DOWNLOADS_ROOT = Path(r"D:\GISData\Boundaries\preflight_v050\downloads")
+EXTRACT_DIR = Path(tempfile.gettempdir()) / "abf_bnd_extract"
+_UNPACKED: dict = {}  # archive hash -> (folder, its files), for this run only
+PREV_DIR = Path(r"D:\GISData\Boundaries\out\abf-boundaries-v0.4.0")
 
 
 def new_wave(rows: pd.DataFrame) -> bool:
-    return "added_in" in rows.columns and rows["added_in"].iloc[0] == "0.4.0"
+    return "added_in" in rows.columns and rows["added_in"].iloc[0] in NEW_WAVES
+
+
+def wave_rank(rows: pd.DataFrame) -> int:
+    """0 for release 0.3.0, then one step per newer wave: a country subtracts the published ADM1 of the earlier waves."""
+    return NEW_WAVES.index(rows["added_in"].iloc[0]) + 1 if new_wave(rows) else 0
 
 
 def load_names040(path: Path) -> pd.DataFrame:
+    """adm1_names_v040.csv + adm1_names_v050.csv next to it (the newer file replaces all rows of the countries it lists)."""
     if not Path(path).exists():
         return pd.DataFrame(columns=NAMES040_COLUMNS)
     df = _read_csv(path)
     miss = [k for k in NAMES040_COLUMNS if k not in df.columns]
     if miss:
         raise c.BuildError(f"{path}: columns missing: {miss}")
+    newer = Path(path).with_name(NAMES050_NAME)
+    if newer.exists():
+        nw = _read_csv(newer)
+        miss = [k for k in NAMES040_COLUMNS + ["unit_id"] if k not in nw.columns]
+        if miss:
+            raise c.BuildError(f"{newer}: columns missing: {miss}")
+        df = pd.concat([df[~df["iso3"].isin(set(nw["iso3"]))], nw], ignore_index=True).fillna("")
     if df.duplicated(["iso3", "source_code"]).any():
         raise c.BuildError(f"{path}: duplicate (iso3, source_code): {df[df.duplicated(['iso3', 'source_code'])].values.tolist()[:5]}")
     return df
@@ -163,7 +195,7 @@ def check_requirements(root: Path, rows: pd.DataFrame) -> list[dict]:
         for item in [x.strip() for x in row["require"].split(" ;; ") if x.strip()]:
             kind, rest = item.split(":", 1)
             rel, arg = (rest.split("|", 1) + [""])[:2]
-            path = _under_root(root, rel)
+            path = resolve_path(root, rel)
             if not path.exists():
                 raise c.BuildError(f"{row['iso3']}: required input {rel!r} not found under {root}")
             sha = _sha(path)
@@ -231,7 +263,57 @@ def _under_root(root: Path, rel: str) -> Path:
     return p
 
 
+def resolve_path(root: Path, rel: str) -> Path:
+    """'downloads:<path>' is relative to DOWNLOADS_ROOT, anything else to the input root."""
+    if rel.startswith("downloads:"):
+        return _under_root(DOWNLOADS_ROOT, rel[10:])
+    return _under_root(root, rel)
+
+
+def extract_archive(path: Path) -> Path:
+    """Unpack a zip or rar (and the zips inside it) into a new folder of this run, named by the SHA-256 of the archive.
+    Nothing is reused from an earlier run: the unpacked files keep their old dates, and in the temporary folder of the system
+    they can be gone while the folder is still there. Within one run the folder is reused only if every file is still in it."""
+    key = _sha(path)[:16]
+    have = _UNPACKED.get(key)
+    if have and all(f.is_file() for f in have[1]):
+        return have[0]
+    EXTRACT_DIR.mkdir(parents=True, exist_ok=True)
+    dest = Path(tempfile.mkdtemp(prefix=key + "_", dir=EXTRACT_DIR))
+    if path.suffix.lower() == ".zip":
+        with zipfile.ZipFile(path) as z:
+            z.extractall(dest)
+    else:  # rar: the tar of Windows (libarchive) reads it
+        res = subprocess.run(["tar", "-xf", str(path), "-C", str(dest)], capture_output=True, text=True)
+        if res.returncode != 0:
+            raise c.BuildError(f"{path.name}: could not unpack with tar ({res.stderr.strip()[:200]}).")
+    for inner in list(dest.rglob("*.zip")):
+        sub = inner.with_suffix("")
+        sub.mkdir(exist_ok=True)
+        with zipfile.ZipFile(inner) as z:
+            z.extractall(sub)
+    files = [q for q in dest.rglob("*") if q.is_file()]
+    if not files:
+        raise c.BuildError(f"{path.name}: nothing was unpacked into {dest}.")
+    _UNPACKED[key] = (dest, files)
+    return dest
+
+
+def _in_folder(folder: Path, pattern: str, iso3: str, archive: str) -> Path:
+    files = [q for q in sorted(folder.rglob("*")) if q.is_file()]
+    hit = [q for q in files if fnmatch.fnmatch(q.name, Path(pattern).name)]
+    if len(hit) != 1:
+        raise c.BuildError(f"{iso3}: {len(hit)} files match {pattern!r} in {archive}: {[q.name for q in hit][:5]}; "
+                           f"unpacked into {folder}: {len(files)} files {[q.name for q in files][:10]}")
+    return hit[0]
+
+
 def _find_file(root: Path, iso3: str, fname: str) -> Path:
+    if fname.startswith("downloads:"):
+        p = resolve_path(root, fname)
+        if p.exists():
+            return p
+        raise c.BuildError(f"{iso3}: downloaded file {fname[10:]!r} not found under {DOWNLOADS_ROOT}")
     if fname.startswith("root:"):
         p = _under_root(root, fname[5:])
         if p.exists():
@@ -253,6 +335,8 @@ def locate(root: Path, row) -> tuple[str, Optional[str], Path]:
     iso3, source, layer = row["iso3"], row["source"], row["layer"] or None
     fname, inner = (source.split("!", 1) + [None])[:2] if "!" in source else (source, None)
     fpath = _find_file(root, iso3, fname)
+    if fpath.suffix.lower() == ".rar":
+        return str(_in_folder(extract_archive(fpath), inner or "*.shp", iso3, fpath.name)), layer, fpath
     if fpath.suffix.lower() == ".zip":
         if inner:
             with zipfile.ZipFile(fpath) as z:
@@ -265,6 +349,8 @@ def locate(root: Path, row) -> tuple[str, Optional[str], Path]:
                 return "/vsizip/" + _posix(fpath) + "/" + dirs[0], layer, fpath
             hit = [n for n in names if fnmatch.fnmatch(n, inner) or fnmatch.fnmatch(Path(n).name, inner)
                    or fnmatch.fnmatch(n, "*" + inner)]
+            if not hit and any(n.lower().endswith(".zip") for n in names):  # zips inside the zip
+                return str(_in_folder(extract_archive(fpath), inner, iso3, fpath.name)), layer, fpath
             if len(hit) != 1:
                 raise c.BuildError(f"{iso3}: {len(hit)} entries match {inner!r} in {fpath.name}: {hit[:5]}")
             return "/vsizip/" + _posix(fpath) + "/" + hit[0], layer, fpath
@@ -350,7 +436,7 @@ def _nfc(s: str) -> str:
     return unicodedata.normalize("NFC", str(s)).strip()
 
 
-def check_names040(iso3: str, row, codes, source_names, table: pd.DataFrame) -> None:
+def check_names040(iso3: str, row, codes, source_names, table: pd.DataFrame, compare_names: bool = True) -> None:
     """v0.4.0: units are tied to CLDR by SOURCE CODE only (no name matching in the build). Every source row must be in
     adm1_names_v040.csv with the same source name: a changed source is a stop, not a silent mismatch."""
     t = dict(zip(table["source_code"], table["source_name"]))
@@ -358,7 +444,7 @@ def check_names040(iso3: str, row, codes, source_names, table: pd.DataFrame) -> 
     missing = [(k, n) for k, n in zip(full, source_names) if k not in t]
     if missing:
         raise c.BuildError(f"{iso3}: source code(s) not in {NAMES040_NAME}: {missing[:20]}. Stop.")
-    differ = [(k, n, t[k]) for k, n in zip(full, source_names) if _nfc(n) != _nfc(t[k])]
+    differ = [(k, n, t[k]) for k, n in zip(full, source_names) if compare_names and _nfc(n) != _nfc(t[k])]
     if differ:
         raise c.BuildError(f"{iso3}: source name differs from {NAMES040_NAME} (code, source, table): {differ[:20]}. Stop.")
 
@@ -386,7 +472,7 @@ def prepare_part(row, gdf: gpd.GeoDataFrame, fpath: Optional[Path] = None, proof
         lg = c.union_clean([shapely.make_valid(g) for g in c.to_wgs84(left).geometry.values])
         pt = max(c.explode_parts(lg), key=c.area_km2).representative_point()
         info["leftover"] = dict(rule=row["leftover"], rows=len(left),
-                                names=[_s(v) for v in left[row["name_field"]]], area_km2=round(c.area_km2(lg), 1),
+                                names=names_of(left, row["name_field"]).tolist(), area_km2=round(c.area_km2(lg), 1),
                                 lon=round(pt.x, 3), lat=round(pt.y, 3))
     by_cldr = group_field == "cldr"
     if by_cldr:
@@ -401,7 +487,7 @@ def prepare_part(row, gdf: gpd.GeoDataFrame, fpath: Optional[Path] = None, proof
     gdf["geometry"] = [shapely.make_valid(g) for g in gdf.geometry.values]
 
     code = gdf[code_field].map(_s)
-    name = gdf[row["name_field"]].map(_s) if row["name_field"] and row["name_field"] in gdf.columns else pd.Series([""] * len(gdf))
+    name = names_of(gdf, row["name_field"])
     pre = row["code_strip"]
     if pre:
         code = code.map(lambda x: x[len(pre):] if x.startswith(pre) else x)
@@ -453,11 +539,30 @@ def prepare_part(row, gdf: gpd.GeoDataFrame, fpath: Optional[Path] = None, proof
 
     nt = names040[names040["iso3"] == iso3] if names040 is not None else None
     if nt is not None and len(nt):
-        check_names040(iso3, row, code.tolist(), name.tolist(), nt)
+        # polygons numbered in the frame have no source name of their own: the number and the polygon count are the check
+        check_names040(iso3, row, code.tolist(), name.tolist(), nt, compare_names=not row.get("frame", "").startswith("parts:"))
         info["source_codes"] = [row["code_strip"] + x for x in code.tolist()]
+        if row.get("frame", ""):  # polygons of ADM0: many of them belong to one source code (MDV islands -> atoll)
+            info["source_codes"] = list(dict.fromkeys(info["source_codes"]))
     elif new_wave(pd.DataFrame([row])):
         raise c.BuildError(f"{iso3}: no rows in {NAMES040_NAME}")
     gdf = gdf.assign(_code=code.values, _name=name.values)
+    if row.get("unit_source", "") == "names":
+        uid = dict(zip(nt["source_code"], nt["unit_id"]))
+        gdf["_uid"] = [uid[row["code_strip"] + x] for x in gdf["_code"]]
+        rows = []
+        for key, g in gdf.groupby("_uid", sort=True):
+            g = g.sort_values("_code", kind="stable")
+            geom = c.union_clean(g.geometry.values) if len(g) > 1 else c.clean(g.geometry.iloc[0])
+            rows.append(dict(code=key, name_src="; ".join(dict.fromkeys(g["_name"])), src_ref=";".join(dict.fromkeys(g["_code"])),
+                             n_raw=len(g), geometry=geom))
+        out = gpd.GeoDataFrame(rows, crs=c.CRS_WGS84)
+        info["dissolved_from"] = len(gdf)
+        info["groups"] = {r["code"]: r["src_ref"] for r in rows if r["n_raw"] > 1}
+        if "distance_km" in gdf.columns:
+            info["nearest_max_km"] = float(gdf["distance_km"].max())
+        out["part"] = int(row["part"])
+        return out, info
     if by_cldr:
         cmap = dict(zip(nt["source_code"], nt["cldr_code"]))
         gdf["_cldr"] = [cmap[row["code_strip"] + x] for x in gdf["_code"]]
@@ -528,22 +633,88 @@ def apply_merge(iso3: str, units: gpd.GeoDataFrame, spec: str) -> tuple[gpd.GeoD
     return gpd.GeoDataFrame(out, crs=c.CRS_WGS84), info
 
 
-def read_country(root: Path, rows: pd.DataFrame, names040: Optional[pd.DataFrame] = None) -> tuple[gpd.GeoDataFrame, list[dict]]:
+def frame_polygons(poly, expected: int, iso3: str) -> gpd.GeoDataFrame:
+    """The polygons of a country of ADM0, numbered 1..n by (latitude, longitude) of a point inside each (as in the pre-flight)."""
+    def key(g):
+        pt = g.representative_point()
+        return (round(pt.y, 4), round(pt.x, 4))
+    parts = sorted(c.explode_parts(poly), key=key)
+    if expected and len(parts) != expected:
+        raise c.BuildError(f"{iso3}: the country has {len(parts)} polygons in ADM0, the table expects {expected}: the numbers of "
+                           "the names table would point at other islands. Stop.")
+    return gpd.GeoDataFrame(dict(part=[str(k + 1) for k in range(len(parts))],
+                                 label=[f"frame part {k + 1}" for k in range(len(parts))]), geometry=parts, crs=c.CRS_WGS84)
+
+
+def assign_nearest(frame: gpd.GeoDataFrame, src: gpd.GeoDataFrame, field: str, iso3: str) -> gpd.GeoDataFrame:
+    """Every polygon of the frame takes `field` of the nearest object of the source file (distance in the local UTM zone)."""
+    if field not in src.columns:
+        raise c.BuildError(f"{iso3}: field {field!r} not in the source; columns: {list(src.columns)}")
+    src = c.to_wgs84(src)
+    src = src[~src.geometry.isna() & ~src.geometry.is_empty]
+    x0, y0, x1, y1 = frame.total_bounds
+    zone = int(((x0 + x1) / 2 + 180) // 6) + 1
+    crs = (32600 if (y0 + y1) / 2 >= 0 else 32700) + zone
+    obj = [shapely.make_valid(g) for g in src.to_crs(crs).geometry.values]
+    tree = shapely.STRtree(obj)
+    vals, dist = [], []
+    for g in frame.to_crs(crs).geometry.values:
+        j = int(tree.nearest(g))
+        vals.append(_s(src[field].iloc[j]))
+        dist.append(round(float(shapely.distance(g, obj[j])) / 1000, 2))
+    out = frame.copy()
+    out[field] = vals
+    out["distance_km"] = dist
+    return out
+
+
+def names_of(gdf, name_field: str) -> pd.Series:
+    """The name column of the source; 'A|B' = first non-empty of the two."""
+    cols = [x for x in name_field.split("|") if x]
+    if not cols or cols[0] not in gdf.columns:
+        return pd.Series([""] * len(gdf), index=gdf.index)
+    out = gdf[cols[0]].map(_s)
+    for col in cols[1:]:
+        if col in gdf.columns:
+            out = out.where(out.ne(""), gdf[col].map(_s))
+    return out
+
+
+def read_country(root: Path, rows: pd.DataFrame, names040: Optional[pd.DataFrame] = None,
+                 frame_geom=None) -> tuple[gpd.GeoDataFrame, list[dict]]:
     """All parts of a country -> units (code, name_src, src_ref, part, geometry, + per-part table fields)."""
     iso3 = rows["iso3"].iloc[0]
     frames, infos = [], []
     for _, row in rows.iterrows():
-        src, layer, fpath = locate(root, row)
-        if row["source"].startswith("root:"):  # one large file shared by many countries: read once
+        frame = row.get("frame", "")
+        fpath = None
+        if frame and frame_geom is None:
+            raise c.BuildError(f"{iso3}: the units are made of ADM0 polygons, no ADM0 polygon given")
+        if frame.startswith("parts:"):
+            gdf = frame_polygons(frame_geom, int(frame.split(":")[1]), iso3)
+        elif frame == "nearest":
+            src, layer, fpath = locate(root, row)
+            gdf = assign_nearest(frame_polygons(frame_geom, 0, iso3), read_source(src, layer), row["code_field"], iso3)
+        elif frame:
+            raise c.BuildError(f"{iso3}: unknown value of column frame: {frame!r}")
+        else:
+            src, layer, fpath = locate(root, row)
+        if frame:
+            pass
+        elif row["source"].startswith("root:"):  # one large file shared by many countries: read once
             if (src, layer, ATTRIBUTES_ONLY) not in _LAYER_CACHE:
                 _LAYER_CACHE[(src, layer, ATTRIBUTES_ONLY)] = read_source(src, layer)
             gdf = _LAYER_CACHE[(src, layer, ATTRIBUTES_ONLY)]
         else:
             gdf = read_source(src, layer)
         units, info = prepare_part(row, gdf, fpath, root, names040)
-        info.update(iso3=iso3, part=int(row["part"]), file=fpath.name, path=str(fpath), sha256=_sha(fpath),
-                    retrieved_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(fpath.stat().st_mtime)),
-                    n_units=len(units), expected=int(row["expected_units"]))
+        if fpath is None:
+            info.update(file="ADM0 of this build", path="", sha256=hashlib.sha256(shapely.to_wkb(frame_geom)).hexdigest(),
+                        retrieved_at="")
+        else:
+            info.update(file=fpath.name, path=str(fpath), sha256=_sha(fpath),
+                        retrieved_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(fpath.stat().st_mtime)))
+        info.update(iso3=iso3, part=int(row["part"]), n_units=len(units), expected=int(row["expected_units"]))
         if row["merge"]:
             units, minfo = apply_merge(iso3, units, row["merge"])
             info["merge"] = minfo
@@ -567,7 +738,7 @@ def read_country(root: Path, rows: pd.DataFrame, names040: Optional[pd.DataFrame
         seen = [x for i in infos for x in i.get("source_codes", [])]
         extra = sorted(set(names040.loc[names040["iso3"] == iso3, "source_code"]) - set(seen))
         if extra or len(seen) != len(set(seen)):
-            raise c.BuildError(f"{iso3}: {NAMES040_NAME} and the source differ: in the table only {extra[:20]}; "
+            raise c.BuildError(f"{iso3}: the names table and the source differ: in the table only {extra[:20]}; "
                                f"repeated source codes {sorted({x for x in seen if seen.count(x) > 1})[:20]}. Stop.")
     return allu, infos
 
@@ -706,9 +877,51 @@ def resolve_names040(iso3: str, units: gpd.GeoDataFrame, rows: pd.DataFrame, nam
     return units, review
 
 
+def resolve_names_table(iso3: str, units: gpd.GeoDataFrame, names040: pd.DataFrame, cldr: Optional[Cldr]) -> tuple[gpd.GeoDataFrame, list[dict]]:
+    """SPEC v0.5.0 S4.1: unit_id and name as accepted in adm1_names_v050.csv (code = unit_id); iso_3166_2 from cldr_code."""
+    t = {}
+    for r in names040[names040["iso3"] == iso3].itertuples():
+        t.setdefault(r.unit_id, []).append(r)
+    out_id, out_name, out_iso, review = [], [], [], []
+    for u in units.itertuples():
+        ent = t[u.code]
+        codes, names = sorted({e.cldr_code for e in ent}), sorted({e.name for e in ent})
+        if len(codes) != 1 or len(names) != 1 or not names[0].strip():
+            raise c.BuildError(f"{iso3} {u.code}: one unit needs one CLDR code and one name in {NAMES050_NAME}: {codes} {names}")
+        code, name = codes[0], names[0].strip()
+        if not u.code.startswith(f"{iso3}-1-"):
+            raise c.BuildError(f"{iso3}: unit_id {u.code!r} does not start with {iso3}-1-")
+        how = " / ".join(dict.fromkeys(e.how.strip() for e in ent if e.how.strip()))
+        note = " ".join(dict.fromkeys(e.note.strip() for e in ent if e.note.strip()))
+        iso = ""
+        if code:
+            cc = cldr.alpha2(iso3)
+            if code not in cldr.reach(cc):
+                raise c.BuildError(f"{iso3} {u.code}: {code!r} is not a code of {cc} in CLDR")
+            iso = from_cldr(code, cc)
+            en = cldr.en_name(code)
+            if en and name != en:
+                how += f"; name from the table, CLDR says {en!r}"
+        if u.n_raw > 1:
+            how += f"; dissolved from {u.n_raw} source units"
+        out_id.append(u.code)
+        out_name.append(name)
+        out_iso.append(iso)
+        review.append(dict(unit_id=u.code, source_code=u.src_ref, source_name=u.name_src, iso_3166_2=iso, name=name, how=how, flag=note))
+    units = units.copy()
+    units["unit_id"], units["name"], units["iso_3166_2"] = out_id, out_name, out_iso
+    for col in ("unit_id", "name", "iso_3166_2"):
+        dup = units.loc[units[col].ne("") & units[col].duplicated(keep=False), col].tolist()
+        if dup:
+            raise c.BuildError(f"{iso3}: duplicate {col}: {sorted(set(dup))}")
+    return units, review
+
+
 def resolve_names(iso3: str, units: gpd.GeoDataFrame, rows: pd.DataFrame, names_tbl: pd.DataFrame, cldr: Optional[Cldr],
                   names040: Optional[pd.DataFrame] = None) -> tuple[gpd.GeoDataFrame, list[dict]]:
     """unit_id, name, iso_3166_2 for every unit (SPEC r4 S2 p.3 and p.5). Returns (units, review rows)."""
+    if "unit_source" in rows.columns and rows["unit_source"].iloc[0] == "names":
+        return resolve_names_table(iso3, units, names040, cldr)
     if new_wave(rows):
         return resolve_names040(iso3, units, rows, names040, cldr)
     cc = ISO2[iso3]
@@ -1284,32 +1497,225 @@ def coverage_needs_cleaning(geoms, gap_width: float = GAP_WIDTH_DEG) -> bool:
     return not bool(shapely.coverage_is_valid(arr, gap_width=gap_width))
 
 
+def computer_memory() -> str:
+    """Total and free memory of the computer, for the build log; empty if unknown."""
+    try:
+        import psutil
+        v = psutil.virtual_memory()
+        return f"computer memory {v.total // 1048576} MB, free {v.available // 1048576} MB"
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class MEM(ctypes.Structure):
+            _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD), ("ullTotalPhys", ctypes.c_ulonglong),
+                        ("ullAvailPhys", ctypes.c_ulonglong), ("ullTotalPageFile", ctypes.c_ulonglong),
+                        ("ullAvailPageFile", ctypes.c_ulonglong), ("ullTotalVirtual", ctypes.c_ulonglong),
+                        ("ullAvailVirtual", ctypes.c_ulonglong), ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+        m = MEM()
+        m.dwLength = ctypes.sizeof(MEM)
+        if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m)):
+            return (f"computer memory {m.ullTotalPhys // 1048576} MB, free {m.ullAvailPhys // 1048576} MB, "
+                    f"free with the page file {m.ullAvailPageFile // 1048576} MB")
+    except Exception:  # noqa: BLE001
+        pass
+    return ""
+
+
+def _pack(geoms) -> dict:
+    """Geometries for a step file. WKB does not store the coordinate grid of a geometry, so the grid is written next to it."""
+    arr = np.array(list(geoms), dtype=object)
+    return {"wkb": list(shapely.to_wkb(arr)), "grid": shapely.get_precision(arr).tolist()}
+
+
+def _unpack(saved: dict, default_grid: float) -> list:
+    """Geometries of a step file, each on its grid again: without it the next steps run without snapping and the result differs
+    from a run without the step file (SPEC S6). Vertices do not move. Files written before 0.5.0 build 4 have no grid."""
+    geoms = list(shapely.from_wkb(saved["wkb"]))
+    grid = saved.get("grid") or [default_grid] * len(geoms)
+    return [shapely.set_precision(g, gr, mode="pointwise") if gr else g for g, gr in zip(geoms, grid)]
+
+
+def _polygons(geom) -> list:
+    return [p for p in c.explode_parts(geom) if p.geom_type == "Polygon" and not p.is_empty]
+
+
+def _simplify_in_groups(geoms, tol: float) -> tuple[list, list[dict]]:
+    """Coverage simplification of a coverage too large for one call: the GEOS coverage simplifier needs about 270 bytes per vertex.
+    The units are split into their polygons (parts). Parts with vertices in the same or in neighbouring cells of NEAR_CELL_DEG form a
+    group (parts with a shared edge have shared vertices); the groups are simplified in batches. A simplified line is made of
+    vertices of the original line, and the simplifier keeps lines from crossing only within one call, so the result is then tested:
+    no simplified part may touch a part of another group. Where one does, the two groups are joined and simplified again.
+    Returns (unit geometries, per unit: parts before and lost parts)."""
+    lg = PROGRESS["log"]
+    t0 = time.time()
+    owner, local, nvert, keys = [], [], [], []
+    for u, g in enumerate(geoms):
+        for j, p in enumerate(_polygons(g)):
+            cell = np.floor(shapely.get_coordinates(p) / NEAR_CELL_DEG).astype(np.int64)
+            keys.append(np.unique(cell[:, 0] * 100_000 + cell[:, 1]))
+            owner.append(u)
+            local.append(j)
+            nvert.append(shapely.get_num_coordinates(p))
+    n = len(owner)
+    root = list(range(n))
+
+    def find(x):
+        while root[x] != x:
+            root[x] = root[root[x]]
+            x = root[x]
+        return x
+
+    def join(i, j):
+        ri, rj = find(i), find(j)
+        if ri != rj:
+            root[rj] = ri
+    cells: dict[int, int] = {}
+    for k in range(n):
+        for key in keys[k].tolist():
+            o = cells.setdefault(key, k)
+            if o != k:
+                join(o, k)
+    for key, k in cells.items():
+        for d in (1, 100_000, 100_001, 99_999):  # the four cells that complete the 8 neighbours
+            o = cells.get(key + d)
+            if o is not None:
+                join(k, o)
+    del cells, keys
+    if lg:
+        sizes: dict[int, int] = {}
+        for k in range(n):
+            sizes[find(k)] = sizes.get(find(k), 0) + nvert[k]
+        mem = computer_memory()
+        lg(f"      simplification in groups: {n} parts, {len(sizes)} group(s), largest {max(sizes.values())} vertices "
+           f"({time.time() - t0:.0f}s){'; ' + mem if mem else ''}")
+        del sizes
+    out = np.empty(n, dtype=object)
+    lost = [False] * n
+    lost_km2 = [0.0] * n
+    had_area = [False] * n
+    todo = {find(k) for k in range(n)}
+    for attempt in range(1, 21):
+        members: dict[int, list[int]] = {}
+        for k in range(n):
+            r = find(k)
+            if r in todo:
+                members.setdefault(r, []).append(k)
+        batches, cur, cur_v = [], [], 0
+        for r in sorted(members, key=lambda r: -sum(nvert[k] for k in members[r])):
+            v = sum(nvert[k] for k in members[r])
+            if cur and cur_v + v > BATCH_VERTICES:
+                batches.append(cur)
+                cur, cur_v = [], 0
+            cur.extend(members[r])
+            cur_v += v
+        if cur:
+            batches.append(cur)
+        for bi, batch in enumerate(batches):
+            if lg:
+                m = rss_mb()
+                lg(f"      simplification batch {bi + 1}/{len(batches)}: {len(batch)} parts, {sum(nvert[k] for k in batch)} vertices "
+                   f"({time.time() - t0:.0f}s{f', memory {m} MB' if m is not None else ''})")
+            batch = sorted(batch)
+            by_unit: dict[int, list[int]] = {}
+            for k in batch:
+                by_unit.setdefault(owner[k], []).append(k)
+            src = []
+            for u in sorted(by_unit):
+                ps = _polygons(geoms[u])
+                src.extend(ps[local[k]] for k in by_unit[u])
+                del ps
+            res = shapely.coverage_simplify(np.array(src, dtype=object), tol, simplify_boundary=True)
+            for k, a, b in zip(batch, src, res):
+                out[k] = b
+                had_area[k] = a.area > 0
+                lost[k], lost_km2[k] = False, 0.0
+                if not a.area > 0:
+                    continue
+                if b is None or b.is_empty:
+                    share = 0.0
+                elif nvert[k] <= 200_000:
+                    share = shapely.intersection(a, b).area / a.area
+                else:  # a very large part: the ratio of the areas, an exact cut would cost more than it says
+                    share = min(a.area, b.area) / a.area
+                if share < LOST_PART_KEEP:
+                    lost[k], lost_km2[k] = True, c.area_km2(a)
+            del src, res
+        # test: no simplified part may touch a part of another group
+        live = np.array([k for k in range(n) if out[k] is not None and not out[k].is_empty], dtype=int)
+        arr = np.array([out[k] for k in live], dtype=object)
+        size = shapely.get_num_coordinates(arr)
+        rank = np.empty(len(arr), dtype=int)
+        rank[np.argsort(-size, kind="stable")] = np.arange(len(arr))
+        grp = np.array([find(int(k)) for k in live], dtype=int)
+        ia, ib = shapely.STRtree(arr).query(arr)  # boxes only; the pair is tested with the larger part prepared
+        keep = (rank[ia] < rank[ib]) & (grp[ia] != grp[ib])
+        ia, ib = ia[keep], ib[keep]
+        hit = np.zeros(len(ia), dtype=bool)
+        if len(ia):
+            shapely.prepare(arr[np.unique(ia)])
+            hit = shapely.intersects(arr[ia], arr[ib])
+        if lg:
+            lg(f"      simplification test: {len(ia)} pair(s) of parts of different groups with overlapping boxes, {int(hit.sum())} touching "
+               f"({time.time() - t0:.0f}s)")
+        if not hit.any():
+            break
+        pairs = [(int(live[i]), int(live[j])) for i, j in zip(ia[hit], ib[hit])]
+        for i, j in pairs:
+            join(i, j)
+        todo = {find(i) for i, _ in pairs}
+    else:
+        raise c.BuildError("simplification in groups: parts of different groups still touch after 20 attempts. Stop.")
+    new_parts: list[list] = [[] for _ in geoms]
+    info = [dict(parts_before=0, lost_parts=0, lost_parts_km2=0.0) for _ in geoms]
+    for k in range(n):
+        u = owner[k]
+        qs = _polygons(out[k]) if out[k] is not None else []
+        new_parts[u].extend(qs)
+        info[u]["parts_before"] += int(had_area[k])
+        info[u]["lost_parts"] += int(lost[k])
+        info[u]["lost_parts_km2"] += lost_km2[k]
+    res = [None if not ps else ps[0] if len(ps) == 1 else shapely.multipolygons(ps) for ps in new_parts]
+    return res, info
+
+
 def simplify_coverage(ids, geoms, tol: float = SIMPLIFY_TOL_DEG) -> tuple[list, list[dict], dict]:
     """Coverage simplification with shared edges kept identical (GEOS coverage simplifier). Returns (geoms, per-unit report, summary).
     Per unit: area before/after, change in per cent, parts before/after, lost parts (less than LOST_PART_KEEP of the part is left).
     A unit that loses more than SIMPLIFY_LOSS_STOP of its area, or vanishes, stops the build."""
     if not hasattr(shapely, "coverage_simplify"):
         raise c.BuildError("shapely.coverage_simplify is missing (needs shapely >= 2.1 with GEOS >= 3.12); upgrade shapely: pip install -U shapely")
-    arr = np.array(geoms, dtype=object)
-    out = shapely.coverage_simplify(arr, tol, simplify_boundary=True)
-    out = [_fix(g, None) for g in out]
+    in_groups = sum(shapely.get_num_coordinates(g) for g in geoms) > SPLIT_ABOVE_VERTICES
+    if in_groups:
+        out, parts_info = _simplify_in_groups(geoms, tol)
+    else:
+        out = shapely.coverage_simplify(np.array(geoms, dtype=object), tol, simplify_boundary=True)
+    out = [None if g is None else _fix(g, None) for g in out]
     rows, stop = [], []
-    for uid, a, b in zip(ids, geoms, out):
+    for n_, (uid, a, b) in enumerate(zip(ids, geoms, out)):
         if b is None or b.is_empty:
             raise c.BuildError(f"coverage simplification: unit {uid} vanished (tolerance {tol} deg). Stop.")
         ka, kb = c.area_km2(a), c.area_km2(b)
-        pa, pb = [p for p in c.explode_parts(a) if p.area > 0], [p for p in c.explode_parts(b) if p.area > 0]
-        tree = shapely.STRtree(pb)
-        lost, lost_km2 = 0, 0.0
-        for p in pa:
-            cand = tree.query(p, predicate="intersects")
-            inter = sum(shapely.intersection(p, pb[k]).area for k in cand) if len(cand) else 0.0
-            if p.area > 0 and inter / p.area < LOST_PART_KEEP:
-                lost += 1
-                lost_km2 += c.area_km2(p)
+        if in_groups:
+            pi = parts_info[n_]
+            n_before, lost, lost_km2 = pi["parts_before"], pi["lost_parts"], pi["lost_parts_km2"]
+            n_after = sum(1 for p in c.explode_parts(b) if p.area > 0)
+        else:
+            pa, pb = [p for p in c.explode_parts(a) if p.area > 0], [p for p in c.explode_parts(b) if p.area > 0]
+            tree = shapely.STRtree(pb)
+            lost, lost_km2 = 0, 0.0
+            for p in pa:
+                cand = tree.query(p, predicate="intersects")
+                inter = sum(shapely.intersection(p, pb[k]).area for k in cand) if len(cand) else 0.0
+                if p.area > 0 and inter / p.area < LOST_PART_KEEP:
+                    lost += 1
+                    lost_km2 += c.area_km2(p)
+            n_before, n_after = len(pa), len(pb)
         ch = (kb - ka) / ka if ka else 0.0
         rows.append(dict(unit_id=uid, area_before_km2=round(ka, 3), area_after_km2=round(kb, 3), change_pct=round(100 * ch, 4),
-                         parts_before=len(pa), parts_after=len(pb), lost_parts=lost, lost_parts_km2=round(lost_km2, 4)))
+                         parts_before=n_before, parts_after=n_after, lost_parts=lost, lost_parts_km2=round(lost_km2, 4)))
         if abs(ch) > SIMPLIFY_LOSS_STOP:
             stop.append(f"{uid}: {100 * ch:+.2f} %")
     if stop:
@@ -1322,7 +1728,8 @@ def simplify_coverage(ids, geoms, tol: float = SIMPLIFY_TOL_DEG) -> tuple[list, 
             if ge is not None and not ge.is_empty:
                 inv_units += 1
                 inv_km += float(shapely.length(ge)) * 111.0
-    summary = dict(method="shapely.coverage_simplify (GEOS coverage simplifier, simplify_boundary=True)", tolerance_deg=tol,
+    how = "; called for groups of nearby parts and tested for lines that touch across groups" if in_groups else ""
+    summary = dict(method="shapely.coverage_simplify (GEOS coverage simplifier, simplify_boundary=True)" + how, tolerance_deg=tol,
                    max_abs_change_pct=max(abs(r["change_pct"]) for r in rows), total_lost_parts=sum(r["lost_parts"] for r in rows),
                    units_with_lost_parts=sum(1 for r in rows if r["lost_parts"]), coverage_valid_after=valid,
                    invalid_edges_km=round(inv_km, 2), units_with_invalid_edges=inv_units)
@@ -1616,11 +2023,26 @@ def _country_files(root: Path, iso3: str):
     return out, folder
 
 
-def rights_search(root: Path, iso3: str = "IDN", words=RIGHTS_WORDS) -> dict:
+def required_pages(rows: pd.DataFrame) -> list[str]:
+    if "require_pages" not in rows.columns:
+        return []
+    return [x.strip() for v in rows["require_pages"] for x in str(v).split(" ;; ") if x.strip()]
+
+
+def rights_search(root: Path, iso3: str = "IDN", words=RIGHTS_WORDS, require_pages: Optional[list[str]] = None) -> dict:
     """ARCH7 r5 item 11: search the saved BIG pages, the ISO 19115-3 XML and the JSON description of the REST layer for a reservation
     of rights. The text of the law itself (UU 28/2014: it contains the words by nature) is listed and left out. Found = a hit in a file
     that is not the law -> IDN is not released."""
     files, folder = _country_files(root, iso3)
+    if require_pages:
+        # v0.5.0: the pages that must be there are named in the country table (relative to the input root); the folders that hold
+        # them are searched instead of the country folder (the raw data next to them is not read)
+        need = [resolve_path(root, x) for x in require_pages]
+        folders = list(dict.fromkeys(x.parent for x in need))
+        files = [q for d in folders if d.exists() for q in sorted(d.rglob("*"))
+                 if q.is_file() and not any(x.startswith("_") for x in q.relative_to(d).parts)
+                 and q.suffix.lower() not in _SKIP_EXT and q.suffix.lower() in _TEXT_EXT and q.stat().st_size <= _MAX_TEXT_BYTES]
+        folder = "; ".join(str(d) for d in folders)
     searched, hits, excluded, unreadable, credit_fields = [], [], [], [], {}
     empty_pages: list[str] = []
     for q in files:
@@ -1658,16 +2080,20 @@ def rights_search(root: Path, iso3: str = "IDN", words=RIGHTS_WORDS) -> dict:
                 hits.append(dict(file=q.name, word=w, context=txt[max(0, k - 70):k + len(w) + 70].replace("\n", " ")))
                 start, n = k + len(wl), n + 1
     kinds = sorted({x["kind"] for x in searched})
-    missing = [k for k in ("xml", "json") if k not in kinds]
+    if require_pages:
+        seen = {x["file"].lower() for x in searched}
+        missing = [x for x in require_pages if Path(x).name.lower() not in seen or not resolve_path(root, x).exists()]
+    else:
+        missing = [k for k in ("xml", "json") if k not in kinds]
     line = (f"{iso3} rights search: words {words}; folder {folder}; searched {len(searched)} file(s) "
             f"({', '.join(f'{k}: ' + str(sum(1 for x in searched if x['kind'] == k)) for k in kinds) or 'none'}); "
             f"left out as the law text: {len(excluded)}; unreadable: {len(unreadable)}; found: {len(hits)} hit(s)"
             + (f"; credit/licence fields of the layer JSON: {credit_fields}" if credit_fields else "")
             + (f"; NOT in the folder: {', '.join(missing)}" if missing else "")
             + (f"; EMPTY pages (no text, not searched): {', '.join(empty_pages)}" if empty_pages else ""))
-    # complete = the ISO 19115 XML of the item was searched and nothing was unreadable; the layer JSON and the empty JS-shell page are
-    # reported in the line (not saved) but do not block
-    complete = ('xml' in kinds) and not unreadable
+    # complete = every page the country table requires was searched (without such a list: the ISO 19115 XML of the item) and nothing
+    # was unreadable; other missing or empty pages are reported in the line but do not block
+    complete = (not missing if require_pages else 'xml' in kinds) and not unreadable
     line += f"; search complete: {complete}"
     return dict(complete=complete, empty_pages=empty_pages, line=line, found=bool(hits), n_hits=len(hits), hits=hits[:40], searched=searched, excluded=excluded,
                 unreadable=unreadable, missing_kinds=missing, words=list(words), json_credit_fields=credit_fields)
@@ -1760,33 +2186,41 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
     PROGRESS["log"] = log  # progress lines of the long steps (cleaning, rounding) go to the build log
     adm0_geom = dict(zip(adm0["unit_id"], adm0.geometry))
     isos = [i for i in table["iso3"].drop_duplicates().tolist() if not only or i in only]
-    isos.sort(key=lambda i: new_wave(table[table["iso3"] == i]))  # stable: all countries of 0.3.0 first (SPEC v0.4.0 S3 p.6)
-    published_040 = None  # ADM1 of v0.2.0 + of the 0.3.0 national countries: what a country of 0.4.0 subtracts
+    isos.sort(key=lambda i: wave_rank(table[table["iso3"] == i]))  # stable: 0.3.0, then 0.4.0, then 0.5.0 (SPEC v0.4.0 S3 p.6)
+    published_waves: dict = {}  # wave rank -> ADM1 of v0.2.0 + of the national countries of the earlier waves: what the wave subtracts
     display_rows, analysis, report, sources, review_all = [], {}, {}, [], []
     extras: dict = {"inputs": []}
     for iso3 in isos:  # all required inputs and their licence phrases first: a missing file must not stop the build after hours
         rows = table[table["iso3"] == iso3]
         extras["inputs"].extend(check_requirements(root, rows))
         for _, r in rows.iterrows():
-            locate(root, r)
-    if "IDN" in isos:
-        rs = rights_search(root, "IDN")
+            if not r.get("frame", "").startswith("parts:"):  # units made of ADM0 polygons have no input file
+                locate(root, r)
+    for iso3 in isos:  # search for a reservation of rights: every country whose table row lists the pages to search
+        pages = required_pages(table[table["iso3"] == iso3])
+        if not pages:
+            continue
+        rs = rights_search(root, iso3, require_pages=pages)
         log("  " + rs["line"])
-        extras["idn_rights_search"] = rs
+        extras.setdefault("rights_search", {})[iso3] = rs
         if rs["found"]:
-            raise c.BuildError("IDN: words of a reservation of rights found in the saved BIG files -- IDN is not released (ARCH7 r5 item 11). "
-                               f"Hits: {rs['hits'][:6]}. Rebuild with --exclude-countries IDN or ask [ARCH7].")
+            raise c.BuildError(f"{iso3}: words of a reservation of rights found in the saved pages of the source -- {iso3} is not released "
+                               f"without a decision. Hits: {rs['hits'][:6]}. Rebuild with --exclude-countries {iso3} or ask [ARCH].")
+        if not rs["complete"]:
+            raise c.BuildError(f"{iso3}: the rights search is incomplete: not found {rs['missing_kinds']}, unreadable {rs['unreadable']}. Stop.")
     for iso3 in isos:
         rows = table[table["iso3"] == iso3]
         wave040 = new_wave(rows)
-        if wave040 and published_040 is None:
+        wave_no = wave_rank(rows)
+        if wave_no and wave_no not in published_waves:  # the list is sorted by wave: display_rows holds exactly the earlier waves
             parts = [x for x in (published_adm1, gpd.GeoDataFrame(display_rows, crs=c.CRS_WGS84) if display_rows else None)
                      if x is not None and len(x)]
-            published_040 = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=c.CRS_WGS84) if parts else None
-            log(f"national ADM1: countries of 0.4.0 follow; published ADM1 they subtract: {0 if published_040 is None else len(published_040)} units")
+            published_waves[wave_no] = gpd.GeoDataFrame(pd.concat(parts, ignore_index=True), crs=c.CRS_WGS84) if parts else None
+            log(f"national ADM1: countries of {NEW_WAVES[wave_no - 1]} follow; published ADM1 they subtract: "
+                f"{0 if published_waves[wave_no] is None else len(published_waves[wave_no])} units")
         t0 = time.time()
         log(f"national ADM1 {iso3}: reading {len(rows)} part(s)...")
-        units, infos = read_country(root, rows, names040)
+        units, infos = read_country(root, rows, names040, frame_geom=adm0_geom.get(iso3))
         for i_ in infos:
             for r_ in i_.get("regroup", []):
                 log(f"  regroup {r_['rule']!r}: {r_['rows']} row(s) {r_['names']} from {r_['from_groups']} to {r_['to']}"
@@ -1824,15 +2258,8 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                     if inside != [uid.strip()]:
                         raise c.BuildError(f"{iso3}: point {lon} {lat} is in {inside}, expected [{uid.strip()!r}]")
                     log(f"  acceptance point {lon} {lat}: in {uid.strip()}")
-        # analysis geometry: official polygons as they are (IDN: rounded to coord_decimals, unit by unit, as published)
-        a_geom = list(units.geometry.values)
-        a = gpd.GeoDataFrame({"unit_id": units["unit_id"].values, "iso3": iso3, "level": "ADM1", "parent_id": iso3,
-                              "geometry": a_geom}, crs=c.CRS_WGS84)
-        if decimals:
-            a["geometry"] = [round_geom(g, decimals) for g in a.geometry.values]
         vintage = sorted({v for v in units["vintage"]})[-1]
         tag = rows["tag"].iloc[0] or "national"
-        analysis[iso3] = (a, f"{iso3}_adm1_{tag}_{re.sub(r'[^0-9]', '', vintage)}.parquet")
         ids = units["unit_id"].tolist()
         official = {u: g for u, g in zip(ids, units.geometry.values)}
         # ---- display geometry: clean -> simplify -> conform -> round (table flags clean= / simplify=, ARCH7 18.11)
@@ -1853,8 +2280,11 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
             rank[k_] = r_
         prio_by_id = {ids[k]: rank[k] for k in range(len(ids))}
         # checkpoint of the long step (clean + simplify): reused only if the input geometries and the parameters are identical
-        ck_key = hashlib.sha256(b"".join(shapely.to_wkb(geoms)) + repr((GAP_WIDTH_DEG, SIMPLIFY_TOL_DEG, TINY_OVERLAP_KM2, decimals, ids,
-                                                                        clean_mode, simplify_on, "v2")).encode()).hexdigest()[:20]
+        h_ = hashlib.sha256()
+        for g_ in geoms:
+            h_.update(shapely.to_wkb(g_))
+        h_.update(repr((GAP_WIDTH_DEG, SIMPLIFY_TOL_DEG, TINY_OVERLAP_KM2, decimals, ids, clean_mode, simplify_on, "v2")).encode())
+        ck_key = h_.hexdigest()[:20]
         big = iso3 in ("IDN", "PHL", "THA", "VNM") or n_vert > 3_000_000
         ck_path = cache_dir / f"{iso3}_clean_simplify_{ck_key}.pkl" if cache_dir and big else None
         loaded = None
@@ -1865,12 +2295,24 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
             except Exception as e:  # noqa: BLE001
                 log(f"  checkpoint {ck_path.name} unreadable ({type(e).__name__}: {e}); recomputing")
         if loaded is not None:
-            geoms = list(shapely.from_wkb(loaded["wkb"]))
+            geoms = _unpack(loaded, c.PRECISION_GRID)
             crep, srows, ssum = loaded["crep"], loaded["srows"], loaded["ssum"]
             log(f"  [checkpoint] cleaned: {(crep or {}).get('overlap_pairs')} overlapping pair(s), {(crep or {}).get('gap_parts')} sliver(s); "
                 f"simplified: max area change {ssum['max_abs_change_pct']} %")
         else:
-            if clean_mode == "no":
+            cl_path = cache_dir / f"{iso3}_clean_{ck_key}.pkl" if ck_path is not None else None
+            cleaned = None
+            if cl_path is not None and cl_path.exists():
+                try:
+                    cleaned = pickle.loads(cl_path.read_bytes())
+                    log(f"  checkpoint {cl_path.name} found: cleaning is taken from it")
+                except Exception as e:  # noqa: BLE001
+                    log(f"  checkpoint {cl_path.name} unreadable ({type(e).__name__}: {e}); recomputing")
+            if cleaned is not None:
+                crep = cleaned["crep"]
+                if cleaned["wkb"] is not None:
+                    geoms = _unpack(cleaned, c.PRECISION_GRID)
+            elif clean_mode == "no":
                 crep = {"mode": "none (clean=no)", "overlap_pairs": 0, "overlap_km2": 0.0, "gap_parts": 0, "gap_km2": 0.0, "units_changed": []}
                 log("  coverage not cleaned (clean=no)")
             elif clean_mode == "overlaps":
@@ -1883,6 +2325,20 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                     f"{crep['gap_parts']} sliver(s) closed ({crep['gap_km2']} km2), {len(crep['units_changed'])} unit(s) changed")
             else:
                 log("  coverage valid: not cleaned")
+            # nothing changed: go on with the source geometries, the rebuilt copies only take memory
+            same = (not (crep or {}).get("units_changed")
+                    and all(shapely.get_num_coordinates(x) == shapely.get_num_coordinates(y) for x, y in zip(geoms, units.geometry.values)))
+            if same:
+                geoms = list(units.geometry.values)
+            if cl_path is not None and cleaned is None:
+                try:
+                    cache_dir.mkdir(parents=True, exist_ok=True)
+                    tmp = cl_path.with_suffix(".tmp")
+                    tmp.write_bytes(pickle.dumps({"crep": crep, **({"wkb": None} if same else _pack(geoms))}))
+                    tmp.replace(cl_path)
+                    log(f"  checkpoint written: {cl_path} ({cl_path.stat().st_size // 1024} KB)")
+                except Exception as e:  # noqa: BLE001
+                    log(f"  checkpoint not written ({type(e).__name__}: {e})")
             if simplify_on:
                 geoms, srows, ssum = simplify_coverage(ids, geoms, SIMPLIFY_TOL_DEG)
             else:
@@ -1897,7 +2353,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                 try:
                     cache_dir.mkdir(parents=True, exist_ok=True)
                     tmp = ck_path.with_suffix(".tmp")
-                    tmp.write_bytes(pickle.dumps({"wkb": list(shapely.to_wkb(np.array(geoms, dtype=object))), "crep": crep, "srows": srows, "ssum": ssum}))
+                    tmp.write_bytes(pickle.dumps({**_pack(geoms), "crep": crep, "srows": srows, "ssum": ssum}))
                     tmp.replace(ck_path)
                     log(f"  checkpoint written: {ck_path} ({ck_path.stat().st_size // 1024} KB)")
                 except Exception as e:  # noqa: BLE001
@@ -1912,7 +2368,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
         absent = [x for x in nb if x not in adm0_geom]
         if absent:
             raise c.BuildError(f"{iso3}: neighbour(s) {absent} are not ADM0 units")
-        pub = published_040 if wave040 else published_adm1
+        pub = published_waves[wave_no] if wave_no else published_adm1
         nb_adm0, mask = neighbour_masks(adm0_geom, pub, nb, adm0_geom[iso3], holes if wave040 else None)
         outside_stop = float(rows["outside_stop_share"].iloc[0] or OUTSIDE_STOP_SHARE)
         # second checkpoint (IDN): the whole display geometry after conforming and rounding; the final build takes IDN from it
@@ -1927,7 +2383,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
         if fk_path is not None and fk_path.exists():
             try:
                 fl = pickle.loads(fk_path.read_bytes())
-                disp = gpd.GeoDataFrame({"unit_id": fl["ids"], "geometry": list(shapely.from_wkb(fl["wkb"]))}, crs=c.CRS_WGS84)
+                disp = gpd.GeoDataFrame({"unit_id": fl["ids"], "geometry": _unpack(fl, 0.0 if decimals else c.PRECISION_GRID)}, crs=c.CRS_WGS84)
                 rep, rrep = fl["rep"], fl["rrep"]
                 logger.add(step="national_conform", **{k: v for k, v in rep.items() if isinstance(v, (int, float, str, type(None)))})
                 log(f"  final checkpoint {fk_path.name} found: conforming and rounding are taken from it")
@@ -1951,8 +2407,8 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                 # what the light cleaning leaves (ARCH7 18.11 item 3): holes inside the union of the units and overlaps after rounding
                 t2 = time.time()
                 uni_all = shapely.union_all(list(disp.geometry.values))
-                holes = [shapely.Polygon(rg) for pg in c.explode_parts(uni_all) if pg.geom_type == "Polygon" for rg in pg.interiors]
-                hk = [c.area_km2(h) for h in holes]
+                inner = [shapely.Polygon(rg) for pg in c.explode_parts(uni_all) if pg.geom_type == "Polygon" for rg in pg.interiors]
+                hk = [c.area_km2(h) for h in inner]
                 ovl = c.pairwise_overlaps(disp.reset_index(drop=True), tol_km2=1e-6)
                 rep["inner_gaps"] = dict(what="holes inside the union of the units (gaps enclosed by the units; lake cut-outs of the source count too)",
                                          n=len(hk), km2=round(sum(hk), 4), n_below_1_km2=sum(1 for x in hk if x < 1.0),
@@ -1966,13 +2422,20 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                 try:
                     cache_dir.mkdir(parents=True, exist_ok=True)
                     tmp = fk_path.with_suffix(".tmp")
-                    tmp.write_bytes(pickle.dumps({"ids": disp["unit_id"].tolist(), "wkb": list(shapely.to_wkb(np.array(list(disp.geometry.values), dtype=object))),
-                                                  "rep": rep, "rrep": rrep}))
+                    tmp.write_bytes(pickle.dumps({"ids": disp["unit_id"].tolist(), **_pack(disp.geometry.values), "rep": rep, "rrep": rrep}))
                     tmp.replace(fk_path)
                     log(f"  final checkpoint written: {fk_path} ({fk_path.stat().st_size // 1024} KB)")
                 except Exception as e:  # noqa: BLE001
                     log(f"  final checkpoint not written ({type(e).__name__}: {e})")
         disp = disp.set_index("unit_id")
+        geoms = None
+        # analysis geometry: official polygons as they are (IDN: rounded to coord_decimals, unit by unit, as published)
+        a_geom = list(units.geometry.values)
+        a = gpd.GeoDataFrame({"unit_id": units["unit_id"].values, "iso3": iso3, "level": "ADM1", "parent_id": iso3,
+                              "geometry": a_geom}, crs=c.CRS_WGS84)
+        if decimals:
+            a["geometry"] = [round_geom(g, decimals) for g in a.geometry.values]
+        analysis[iso3] = (a, f"{iso3}_adm1_{tag}_{re.sub(r'[^0-9]', '', vintage)}.parquet")
         # per-unit report: official -> display
         sdict = {r["unit_id"]: r for r in srows}
         unit_rep = []
@@ -1985,7 +2448,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                       parts_display=len([p for p in c.explode_parts(disp.at[uid, "geometry"]) if p.area > 0]))
             unit_rep.append(r_)
         reg = registry[(registry["iso3"] == iso3) & (registry["level"] == "ADM1")] if registry is not None else None
-        published = reg is not None and bool(len(reg)) and str(reg["verified"].iloc[0]).lower() == "true"
+        published = reg is not None and bool(len(reg)) and str(reg["published"].iloc[0]).lower() == "true"
         lic = rows["license"].iloc[0]
         for u in units.itertuples():
             display_rows.append(dict(
@@ -1995,7 +2458,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
                 src_ref=u.src_ref, published=published, geometry=disp.at[u.unit_id, "geometry"],
             ))
         if wave040:
-            rep.update(added_in="0.4.0", outside_stop_share=outside_stop, outside_reason=rows["outside_reason"].iloc[0],
+            rep.update(added_in=rows["added_in"].iloc[0], outside_stop_share=outside_stop, outside_reason=rows["outside_reason"].iloc[0],
                        clip_to_adm0=clip_info, neighbours=nb)
         rep.update(n_units=len(units), parts=[{k: v for k, v in i.items() if k not in ("columns", "source_codes")} for i in infos],
                    coord_decimals=decimals or None, seconds=round(time.time() - t0, 1),
@@ -2074,14 +2537,20 @@ def texts_main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=texts_main.__doc__)
     ap.add_argument("--input-root", required=True, type=Path)
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--table", default=Path("boundaries") / TABLE_NAME, type=Path)
     a = ap.parse_args(argv)
     lines = []
-    rs = rights_search(a.input_root, "IDN")
-    lines += ["## IDN: search for a reservation of rights", rs["line"], ""]
-    lines += [f"searched: {x['kind']:5s} {x['file']} ({x['chars']} chars)" for x in rs["searched"]]
-    lines += [f"left out: {x['file']} -- {x['reason']}" for x in rs["excluded"]]
-    lines += [f"unreadable: {x}" for x in rs["unreadable"]]
-    lines += [f"HIT [{h['word']}] {h['file']}: ...{h['context']}..." for h in rs["hits"]]
+    table = load_table(a.table)
+    for iso3, rows in table.groupby("iso3", sort=False):
+        pages = required_pages(rows)
+        if not pages:
+            continue
+        rs = rights_search(a.input_root, iso3, require_pages=pages)
+        lines += [f"## {iso3}: search for a reservation of rights", rs["line"], ""]
+        lines += [f"searched: {x['kind']:5s} {x['file']} ({x['chars']} chars)" for x in rs["searched"]]
+        lines += [f"left out: {x['file']} -- {x['reason']}" for x in rs["excluded"]]
+        lines += [f"unreadable: {x}" for x in rs["unreadable"]]
+        lines += [f"HIT [{h['word']}] {h['file']}: ...{h['context']}..." for h in rs["hits"]]
     kd = law_creation_date(a.input_root, "KOR")
     lines += ["", "## KOR: creation date of 전남광주통합특별시 (부칙)", f"date: {kd['date']} (file {kd['file']})", f"note: {kd['note']}",
               f"saved law files: {kd['searched_files']}"]
@@ -2115,6 +2584,9 @@ def names_preview_main(argv=None) -> int:
     for iso3, rows in table.groupby("iso3", sort=False):
         if a.only and iso3 not in a.only:
             continue
+        if "frame" in rows.columns and rows["frame"].ne("").any():
+            print(f"{iso3}: made of ADM0 polygons, checked by --check", flush=True)
+            continue
         try:
             units, _ = read_country(a.input_root, rows, names040)
             _, review = resolve_names(iso3, units, rows, names_tbl, cldr, names040)
@@ -2133,16 +2605,23 @@ def names_preview_main(argv=None) -> int:
 
 
 def check_main(argv=None) -> int:
-    """Quick check of the countries added in 0.4.0 before the long build: inputs and licence phrases, reading, codes and names,
-    cleaning and simplification, nested units. Nothing is conformed to the neighbours. Every country is tried even if one fails."""
+    """Quick check of the countries of 0.5.0 (and of a replaced source file) before the long build: inputs, licence phrases, the rights search, reading,
+    codes and names, cleaning and simplification, nested units. Nothing is conformed to the neighbours. Every country is tried even
+    if one fails."""
     import bnd_plan as bp
+    global DOWNLOADS_ROOT
     ap = argparse.ArgumentParser(description=check_main.__doc__)
     ap.add_argument("--input-root", required=True, type=Path)
     ap.add_argument("--sources-dir", required=True, type=Path)
     ap.add_argument("--boundaries-dir", default=Path("boundaries"), type=Path)
     ap.add_argument("--out-dir", required=True, type=Path)
     ap.add_argument("--only", nargs="*")
+    ap.add_argument("--prev-dir", default=PREV_DIR, type=Path, help="previous release: its display/adm0 gives the ADM0 polygons")
+    ap.add_argument("--downloads-root", default=DOWNLOADS_ROOT, type=Path, help="folder of the files downloaded at pre-flight")
     a = ap.parse_args(argv)
+    DOWNLOADS_ROOT = a.downloads_root
+    prev_adm0 = gpd.read_parquet(a.prev_dir / "display" / "adm0.parquet")
+    adm0_geom = dict(zip(prev_adm0["unit_id"], prev_adm0.geometry))
     manifest = json.loads((a.sources_dir / "sources_manifest.json").read_text(encoding="utf-8"))
     table = load_table(a.boundaries_dir / TABLE_NAME)
     names_tbl = load_names(a.boundaries_dir / NAMES_NAME)
@@ -2151,24 +2630,42 @@ def check_main(argv=None) -> int:
     a.out_dir.mkdir(parents=True, exist_ok=True)
     result, allrev, problems = [], [], []
     for iso3, rows in table.groupby("iso3", sort=False):
-        if not new_wave(rows) or (a.only and iso3 not in a.only):
+        replaced = bool(required_pages(rows))  # a replaced source file (IDN): read and name it, no geometry steps (slow)
+        fresh = rows["added_in"].iloc[0] == "0.5.0"
+        if not (fresh or replaced) or (a.only and iso3 not in a.only):
             continue
         t0 = time.time()
         rec = dict(iso3=iso3, expected=int(rows["expected_units"].astype(int).sum()), units="", ok="NO", max_area_change_pct="",
                    lost_parts="", nested_units="", leftover_km2="", seconds="", error="")
         try:
             check_requirements(a.input_root, rows)
-            units, infos = read_country(a.input_root, rows, names040)
+            pages = required_pages(rows)
+            if pages:
+                rs = rights_search(a.input_root, iso3, require_pages=pages)
+                print("  " + rs["line"], flush=True)
+                if rs["found"] or not rs["complete"]:
+                    raise c.BuildError(f"{iso3}: rights search: hits {rs['hits'][:6]}, not found {rs['missing_kinds']}")
+            units, infos = read_country(a.input_root, rows, names040, frame_geom=adm0_geom.get(iso3))
+            for i in infos:
+                if "nearest_max_km" in i:
+                    print(f"  {iso3}: every ADM0 polygon took the nearest object of the file, farthest {i['nearest_max_km']} km", flush=True)
             units, review = resolve_names(iso3, units, rows, names_tbl, cldr, names040)
             allrev.extend(review)
             rec["units"] = len(units)
             rec["leftover_km2"] = " ".join(str(i["leftover"]["area_km2"]) for i in infos if i.get("leftover"))
             ids = units["unit_id"].tolist()
             geoms = list(units.geometry.values)
-            if coverage_needs_cleaning(geoms):
+            if not fresh:
+                rec["ok"] = "yes"
+                rec["seconds"] = round(time.time() - t0, 1)
+                result.append(rec)
+                print(f"{iso3}: OK ({rec['units']}/{rec['expected']} units, {rec['seconds']}s)", flush=True)
+                continue
+            if (rows["clean"].iloc[0] or "").strip().lower() != "no" and coverage_needs_cleaning(geoms):
                 geoms, _ = clean_coverage(geoms)
-            geoms, _, ssum = simplify_coverage(ids, geoms, SIMPLIFY_TOL_DEG)
-            rec.update(max_area_change_pct=ssum["max_abs_change_pct"], lost_parts=ssum["total_lost_parts"])
+            if (rows["simplify"].iloc[0] or "yes").strip().lower() != "no":
+                geoms, _, ssum = simplify_coverage(ids, geoms, SIMPLIFY_TOL_DEG)
+                rec.update(max_area_change_pct=ssum["max_abs_change_pct"], lost_parts=ssum["total_lost_parts"])
             nested = bp.find_nested_units(gpd.GeoDataFrame({"unit_id": ids, "iso3": iso3, "geometry": geoms}, crs=c.CRS_WGS84))
             rec["nested_units"] = len(nested)
             if len(nested) >= bp.NESTED_STOP_COUNT:
@@ -2180,17 +2677,17 @@ def check_main(argv=None) -> int:
         rec["seconds"] = round(time.time() - t0, 1)
         result.append(rec)
         print(f"{iso3}: {'OK' if rec['ok'] == 'yes' else 'ERROR ' + rec['error'][:300]} ({rec['units']}/{rec['expected']} units, {rec['seconds']}s)", flush=True)
-    pd.DataFrame(result).to_csv(a.out_dir / "check_v040.csv", index=False, encoding="utf-8-sig")
+    pd.DataFrame(result).to_csv(a.out_dir / "check_v050.csv", index=False, encoding="utf-8-sig")
     if allrev:
-        pd.DataFrame(allrev).sort_values("unit_id").to_csv(a.out_dir / "check_v040_units.csv", index=False, encoding="utf-8-sig")
+        pd.DataFrame(allrev).sort_values("unit_id").to_csv(a.out_dir / "check_v050_units.csv", index=False, encoding="utf-8-sig")
     n_ok = sum(1 for r in result if r["ok"] == "yes")
-    print(f"\nCHECK: {n_ok} of {len(result)} countries OK, {sum(r['units'] or 0 for r in result)} units. Report: {a.out_dir / 'check_v040.csv'}")
+    print(f"\nCHECK: {n_ok} of {len(result)} countries OK, {sum(r['units'] or 0 for r in result)} units. Report: {a.out_dir / 'check_v050.csv'}")
     return 0 if not problems else 1
 
 
 if __name__ == "__main__":
-    if "--check-v040" in sys.argv:
-        sys.argv.remove("--check-v040")
+    if "--check" in sys.argv:
+        sys.argv.remove("--check")
         raise SystemExit(check_main())
     if "--texts" in sys.argv:
         sys.argv.remove("--texts")

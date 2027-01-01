@@ -80,7 +80,13 @@ excludes the country (the expected total is then 387; remove the registry row).
 | `boundaries/boundary_registry.csv` | registry of build methods by country (edited by hand) |
 | `boundaries/adm0_overrides.csv` | table of ADM0 overrides where `ISO_A3_EH == "-99"` (SPEC §4.1) |
 | `boundaries/adm1_plan.csv` | v0.2.0: ADM1 plan, 1,578 units of 104 countries (`unit_id`, ISO code, English CLDR name, NE codes, method); from `abf-scratch` `f877a30`, rows `decision = release`. **The plan differs from `f877a30` in exactly two rows**: `RUS-1-35` (Crimea) and `RUS-1-67` (Sevastopol) instead of `UKR-1-43` and `UKR-1-40`, OKATO codes, `match_via = national_code_okato` (edit: `apply_crimea_to_rus.py`) |
-| `boundaries/adm1_leftovers.csv` | parts of ADM0 without ADM1 (rule P7(b)): 10 rows from v0.2.0 and one added in v0.4.0 (KHM); for reference, not used by the build |
+| `boundaries/adm1_leftovers.csv` | parts of ADM0 without ADM1 (rule P7(b)): 10 rows from v0.2.0, one added in v0.4.0 (KHM) and three in v0.5.0 (COK, GRL, SYC); for reference, not used by the build |
+| `boundaries/national_sources_v050.csv` | v0.5.0: the country table of the build (114 countries). The v0.4.0 table with the new countries and the replaced sources |
+| `boundaries/adm1_names_v050.csv` | v0.5.0: names and `unit_id` of the new units, one row per source unit |
+| `boundaries/adm1_documents_v050.csv` | v0.5.0: the document on the current division of each of the 217 countries with ADM1 |
+| `boundaries/adm1_reasons_v050.csv` | v0.5.0: why each of the other 25 territories has no ADM1 |
+| `boundaries/adm1_status.csv` | v0.5.0, written by the build: one row per ADM0 unit, with the number of units or the reason for none |
+| `boundaries/unit_changes_v050.csv` | v0.5.0, written by the build: ADM1 units that differ from 0.4.0. `area_diff_pct` is the area on which the two outlines do not coincide, as a percentage of the 0.4.0 area |
 | `boundaries/code_overrides.csv` | v0.2.0: corrections of CLDR/NE codes and national codes (`mode = national_code`, columns `unit_code`, `code_scheme`: OKATO 35 and 67 for Crimea and Sevastopol); for reference (the plan already reflects them) |
 | `boundaries/adm0_patches.csv` | v0.2.0: corrections of ADM0: Adjara to Georgia (three rows in all); the column `from_iso3` is filled in two transfer rows: Crimea and Sevastopol move from UKR to RUS (decision of V, 18 October, SPEC r6 §2.9); only what is listed, no automatic "to the nearest country" |
 | `boundaries/name_overrides.csv` | v0.2.0: corrected names (France: 6 rows; `CHN-1-NM` "Inner Mongolia" as in CLDR is the 7th); applied to `name` at all levels |

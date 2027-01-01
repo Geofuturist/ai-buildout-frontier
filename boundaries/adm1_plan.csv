@@ -1,22 +1,4 @@
 iso3,unit_id,unit_code_iso,name,ne_adm1_codes,method,match_via,cldr_code
-AGO,AGO-1-BGO,BGO,Bengo,AGO-1877,ne_as_is,own,aobgo
-AGO,AGO-1-BGU,BGU,Benguela,AGO-1887,ne_as_is,own,aobgu
-AGO,AGO-1-BIE,BIE,Bié,AGO-1886,ne_as_is,own,aobie
-AGO,AGO-1-CAB,CAB,Cabinda,AGO-1885,ne_as_is,own,aocab
-AGO,AGO-1-CCU,CCU,Cuando Cubango,AGO-1888,ne_as_is,own,aoccu
-AGO,AGO-1-CNN,CNN,Cunene,AGO-1889,ne_as_is,own,aocnn
-AGO,AGO-1-CNO,CNO,Cuanza Norte,AGO-1878,ne_as_is,own,aocno
-AGO,AGO-1-CUS,CUS,Cuanza Sul,AGO-1879,ne_as_is,own,aocus
-AGO,AGO-1-HUA,HUA,Huambo,AGO-1890,ne_as_is,own,aohua
-AGO,AGO-1-HUI,HUI,Huíla,AGO-1891,ne_as_is,own,aohui
-AGO,AGO-1-LNO,LNO,Lunda Norte,AGO-1874,ne_as_is,own,aolno
-AGO,AGO-1-LSU,LSU,Lunda Sul,AGO-1875,ne_as_is,own,aolsu
-AGO,AGO-1-LUA,LUA,Luanda,AGO-1880,ne_as_is,own,aolua
-AGO,AGO-1-MAL,MAL,Malanje,AGO-1876,ne_as_is,own,aomal
-AGO,AGO-1-MOX,MOX,Moxico,AGO-1892,ne_as_is,own,aomox
-AGO,AGO-1-NAM,NAM,Namibe,AGO-1893,ne_as_is,own,aonam
-AGO,AGO-1-UIG,UIG,Uíge,AGO-1881,ne_as_is,own,aouig
-AGO,AGO-1-ZAI,ZAI,Zaire,AGO-1882,ne_as_is,own,aozai
 ALB,ALB-1-01,01,Berat County,ALB-1523,ne_as_is,own,al01
 ALB,ALB-1-02,02,Durrës County,ALB-1494,ne_as_is,own,al02
 ALB,ALB-1-03,03,Elbasan County,ALB-1524,ne_as_is,own,al03
@@ -326,18 +308,6 @@ CMR,CMR-1-NW,NW,Northwest,CMR-1477,ne_as_is,own,cmnw
 CMR,CMR-1-OU,OU,West,CMR-798,ne_as_is,own,cmou
 CMR,CMR-1-SU,SU,South,CMR-803,ne_as_is,own,cmsu
 CMR,CMR-1-SW,SW,Southwest,CMR-799,ne_as_is,own,cmsw
-COG,COG-1-11,11,Bouenza,COG-2626,ne_as_is,own,cg11
-COG,COG-1-12,12,Pool,COG-3341,ne_as_is,own,cg12
-COG,COG-1-13,13,Sangha,COG-2880,ne_as_is,own,cg13
-COG,COG-1-14,14,Plateaux,COG-3346,ne_as_is,own,cg14
-COG,COG-1-15,15,Cuvette-Ouest,COG-2185,ne_as_is,own,cg15
-COG,COG-1-16,16,Pointe-Noire,COG-5855,ne_as_is,own,cg16
-COG,COG-1-2,2,Lékoumou,COG-3344,ne_as_is,own,cg2
-COG,COG-1-5,5,Kouilou,COG-3343,ne_as_is,own,cg5
-COG,COG-1-7,7,Likouala,COG-2838,ne_as_is,own,cg7
-COG,COG-1-8,8,Cuvette,COG-3342,ne_as_is,own,cg8
-COG,COG-1-9,9,Niari,COG-3345,ne_as_is,own,cg9
-COG,COG-1-BZV,BZV,Brazzaville,COG-4855,ne_as_is,own,cgbzv
 COM,COM-1-A,A,Anjouan,COM-4936,ne_as_is,own,kma
 COM,COM-1-G,G,Grande Comore,COM-4935,ne_as_is,own,kmg
 COM,COM-1-M,M,Mohéli,COM-4934,ne_as_is,own,kmm
@@ -397,8 +367,7 @@ DMA,DMA-1-11,11,Saint Peter,DMA-1441,ne_as_is,own,dm11
 DNK,DNK-1-81,81,Northern Denmark,DNK-3418,ne_as_is,own,dk81
 DNK,DNK-1-82,82,Central Denmark,DNK-3416,ne_as_is,own,dk82
 DNK,DNK-1-83,83,Southern Denmark,DNK-3417,ne_as_is,own,dk83
-DNK,DNK-1-84,84,Capital Region,DNK-3419,ne_as_is,own,dk84
-DNK,DNK-1-85,85,Zealand,DNK-3420,ne_as_is,own,dk85
+DNK,DNK-1-XOS,,Eastern Denmark,DNK-3419;DNK-3420,ne_dissolve,project_code,
 ECU,ECU-1-A,A,Azuay,ECU-1266,ne_as_is,own,eca
 ECU,ECU-1-B,B,Bolívar,ECU-1277,ne_as_is,own,ecb
 ECU,ECU-1-C,C,Carchi,ECU-1409,ne_as_is,own,ecc
@@ -523,14 +492,6 @@ GEO,GEO-1-SJ,SJ,Samtskhe-Javakheti,GEO-3038,ne_as_is,own,gesj
 GEO,GEO-1-SK,SK,Shida Kartli,GEO-3039,ne_as_is,own,gesk
 GEO,GEO-1-SZ,SZ,Samegrelo-Zemo Svaneti,GEO-3029,ne_as_is,own,gesz
 GEO,GEO-1-TB,TB,Tbilisi,GEO-3036,ne_as_is,own,getb
-GIN,GIN-1-B,B,Boké Region,GIN-5646;GIN-5639;GIN-5629;GIN-5628;GIN-5638,ne_dissolve,cldr_parent,gnb
-GIN,GIN-1-C,C,Conakry,GIN-5630,ne_dissolve,own,gnc
-GIN,GIN-1-D,D,Kindia Region,GIN-5643;GIN-5637;GIN-5635;GIN-5631;GIN-5660,ne_dissolve,cldr_parent,gnd
-GIN,GIN-1-F,F,Faranah Region,GIN-5636;GIN-5632;GIN-5634;GIN-5644,ne_dissolve,cldr_parent,gnf
-GIN,GIN-1-K,K,Kankan Region,GIN-5641;GIN-5654;GIN-5657;GIN-5642;GIN-5647,ne_dissolve,cldr_parent+own,gnk
-GIN,GIN-1-L,L,Labé Region,GIN-5652;GIN-5645;GIN-5658;GIN-5649;GIN-5648,ne_dissolve,cldr_parent,gnl
-GIN,GIN-1-M,M,Mamou Region,GIN-5653;GIN-5633;GIN-5656,ne_dissolve,cldr_parent,gnm
-GIN,GIN-1-N,N,Nzérékoré Region,GIN-5640;GIN-5627;GIN-5650;GIN-5651;GIN-5659;GIN-5655,ne_dissolve,cldr_parent,gnn
 GMB,GMB-1-B,B,Banjul,GMB-2153,ne_as_is,own,gmb
 GMB,GMB-1-L,L,Lower River Division,GMB-2154,ne_as_is,own,gml
 GMB,GMB-1-M,M,Central River Division,GMB-2151,ne_as_is,own,gmm
@@ -1265,16 +1226,6 @@ SMR,SMR-1-06,06,Borgo Maggiore,SMR-4883,ne_as_is,own,sm06
 SMR,SMR-1-07,07,San Marino,SMR-4884,ne_as_is,own,sm07
 SMR,SMR-1-08,08,Montegiardino,SMR-4889,ne_as_is,own,sm08
 SMR,SMR-1-09,09,Serravalle,SMR-4886,ne_as_is,own,sm09
-SSD,SSD-1-BN,BN,Northern Bahr el Ghazal,SDS-147,ne_as_is,own,ssbn
-SSD,SSD-1-BW,BW,Western Bahr el Ghazal,SDS-873,ne_as_is,own,ssbw
-SSD,SSD-1-EC,EC,Central Equatoria,SDS-865,ne_as_is,own,ssec
-SSD,SSD-1-EE,EE,Eastern Equatoria,SDS-892,ne_as_is,own,ssee
-SSD,SSD-1-EW,EW,Western Equatoria,SDS-864,ne_as_is,own,ssew
-SSD,SSD-1-JG,JG,Jonglei,SDS-870,ne_as_is,own,ssjg
-SSD,SSD-1-LK,LK,Lakes,SDS-863,ne_as_is,own,sslk
-SSD,SSD-1-NU,NU,Upper Nile,SDS-869,ne_as_is,own,ssnu
-SSD,SSD-1-UY,UY,Unity,SDS-871,ne_as_is,own,ssuy
-SSD,SSD-1-WR,WR,Warrap,SDS-872,ne_as_is,own,sswr
 SUR,SUR-1-BR,BR,Brokopondo,SUR-66,ne_as_is,own,srbr
 SUR,SUR-1-CM,CM,Commewijne,SUR-70,ne_as_is,own,srcm
 SUR,SUR-1-CR,CR,Coronie,SUR-71,ne_as_is,own,srcr
@@ -1323,19 +1274,6 @@ TGO,TGO-1-K,K,Kara,TGO-88,ne_as_is,own,tgk
 TGO,TGO-1-M,M,Maritime,TGO-87,ne_as_is,own,tgm
 TGO,TGO-1-P,P,Plateaux,TGO-86,ne_as_is,own,tgp
 TGO,TGO-1-S,S,Savanes,TGO-90,ne_as_is,own,tgs
-TLS,TLS-1-AL,AL,Aileu,TLS-544,ne_as_is,own,tlal
-TLS,TLS-1-AN,AN,Ainaro,TLS-545,ne_as_is,own,tlan
-TLS,TLS-1-BA,BA,Baucau,TLS-546,ne_as_is,own,tlba
-TLS,TLS-1-BO,BO,Bobonaro,TLS-547,ne_as_is,own,tlbo
-TLS,TLS-1-CO,CO,Cova Lima,TLS-548,ne_as_is,own,tlco
-TLS,TLS-1-DI,DI,Dili,TLS-541,ne_as_is,own,tldi
-TLS,TLS-1-ER,ER,Ermera,TLS-549,ne_as_is,own,tler
-TLS,TLS-1-LA,LA,Lautém,TLS-553,ne_as_is,own,tlla
-TLS,TLS-1-LI,LI,Liquiçá,TLS-542,ne_as_is,own,tlli
-TLS,TLS-1-MF,MF,Manufahi,TLS-551,ne_as_is,own,tlmf
-TLS,TLS-1-MT,MT,Manatuto,TLS-550,ne_as_is,own,tlmt
-TLS,TLS-1-OE,OE,Oecusse,TLS-543,ne_as_is,own,tloe
-TLS,TLS-1-VI,VI,Viqueque,TLS-552,ne_as_is,own,tlvi
 TON,TON-1-01,01,ʻEua,TON-4949,ne_as_is,own,to01
 TON,TON-1-02,02,Haʻapai,TON-4948,ne_as_is,own,to02
 TON,TON-1-03,03,Niuas,TON-4947,ne_as_is,own,to03

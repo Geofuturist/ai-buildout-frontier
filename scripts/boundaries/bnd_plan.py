@@ -19,7 +19,9 @@ Everything here uses the same precision-grid / make_valid discipline as bnd_comm
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
+from typing import Optional
 
 import geopandas as gpd
 import pandas as pd
@@ -38,6 +40,7 @@ TRANSFER_SUM_TOL_KM2 = 0.01  # S2.9 p.3: area(to) + area(from) is the same befor
 TRANSFER_AREA_TOL_KM2 = 0.1  # S2.9 p.1: area_km2 of a transfer row is "by the build"; the build must reproduce it
 NATIONAL_CODE_MATCH = "national_code_okato"  # S2.9 p.2: plan rows with a national (OKATO) code instead of a CLDR code
 
+PROJECT_CODE_MATCH = "project_code"  # v0.5.0: a unit with no CLDR code; unit_id suffix = X + letters assigned by the project
 PLAN_COLUMNS = ["iso3", "unit_id", "unit_code_iso", "name", "ne_adm1_codes", "method", "match_via", "cldr_code"]
 ALLOWED_PLAN_METHODS = {"ne_as_is", "ne_dissolve"}
 CONTESTED_COLUMNS = [
@@ -249,7 +252,7 @@ def build_plan_adm1(plan: pd.DataFrame, ne_adm1_raw: gpd.GeoDataFrame, adm0: gpd
             ))
         if reg is not None and r.iso3 in reg.index:
             ut_local, ut_en = reg.loc[r.iso3, "unit_type_local"], reg.loc[r.iso3, "unit_type_en"]
-            published = str(reg.loc[r.iso3, "verified"]).lower() == "true"
+            published = str(reg.loc[r.iso3, "published"]).lower() == "true"
         else:
             ut_local, ut_en, published = "", "", False
         rows.append(dict(
@@ -427,7 +430,15 @@ def _cldr_files(manifest: dict) -> dict[str, Path]:
     return out
 
 
-def check_cldr(plan: pd.DataFrame, unit_names: dict[str, str], manifest: dict) -> dict:
+def name_override_map(path: Path) -> dict:
+    """unit_id -> name set by name_overrides.csv."""
+    if not Path(path).exists():
+        return {}
+    ov = _read_csv(path)
+    return dict(zip(ov["unit_id"], ov["name"]))
+
+
+def check_cldr(plan: pd.DataFrame, unit_names: dict[str, str], manifest: dict, overrides: Optional[dict] = None) -> dict:
     """S2.4a. For every row of adm1_plan.csv, after name_overrides:
     1. cldr_code is in the containment tree of subdivisions.xml under its own country;
     2. the suffix of unit_id = cldr_code without its first two letters, upper case;
@@ -457,6 +468,7 @@ def check_cldr(plan: pd.DataFrame, unit_names: dict[str, str], manifest: dict) -
                 ET.parse(files["cldr_supplemental_metadata"]).getroot().iter("subdivisionAlias")
                 if a.get("reason") == "overlong"}
     viol, exceptions, national = [], [], []
+    overrides = overrides or {}
     for r in plan.itertuples():
         if r.match_via == NATIONAL_CODE_MATCH:
             # S2.9 p.2 / RES_texts r4 S6.3: a unit that our frame shows under another country than ISO 3166-2 does
@@ -472,6 +484,14 @@ def check_cldr(plan: pd.DataFrame, unit_names: dict[str, str], manifest: dict) -
                 national.append(dict(unit_id=r.unit_id, national_code=r.unit_code_iso, name=unit_names[r.unit_id],
                                      note="national code (OKATO); S2.4a not applicable, see S2.9 p.2"))
             continue
+        if r.match_via == PROJECT_CODE_MATCH:
+            if r.cldr_code or r.unit_code_iso:
+                viol.append((r.unit_id, "project_code_row_has_iso_or_cldr_code", r.cldr_code or r.unit_code_iso))
+            if not re.fullmatch(r"X[A-Z]{2,3}", r.unit_id.rsplit("-", 1)[-1]):
+                viol.append((r.unit_id, "project_code_suffix_is_not_X_and_letters", r.unit_id))
+            if r.unit_id not in unit_names:
+                viol.append((r.unit_id, "unit_missing_in_build", ""))
+            continue
         code = r.cldr_code
         cc = code[:2].upper()
         if cc not in reach_cache:
@@ -485,7 +505,10 @@ def check_cldr(plan: pd.DataFrame, unit_names: dict[str, str], manifest: dict) -
             continue
         built = unit_names[r.unit_id]
         cand = [t for alt, t in names.get(code, []) if alt == ""]
-        if not cand:
+        if overrides.get(r.unit_id) == built and cand != [built]:
+            exceptions.append(dict(unit_id=r.unit_id, cldr_code=code, name=built, replacement=" / ".join(cand),
+                                   note="name set by name_overrides.csv (see its column source)"))
+        elif not cand:
             if code in overlong:
                 exceptions.append(dict(unit_id=r.unit_id, cldr_code=code, name=built, replacement=overlong[code],
                                        note="no name in en.xml; code replaced by the region code (reason=overlong); plan name kept"))

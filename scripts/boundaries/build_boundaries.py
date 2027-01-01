@@ -29,7 +29,11 @@ Writes, under --out-dir (SPEC S6):
     analysis/USA_adm1_cb2023_500k.parquet, analysis/USA_adm2_cb2023_500k.parquet
     analysis/NOR_adm1_inndelingsbase_20260101.parquet, analysis/NOR_adm2_inndelingsbase_20260101.parquet
     display/contested_areas.parquet + .geojson.gz (v0.2.0, SPEC S2.6; empty layer allowed)
+    display/land_borders.parquet + .geojson.gz, adm1_status.csv, unit_changes_v050.csv (v0.5.0, bnd_release.py)
     meta.json, build_log.json, sources_manifest.json (copied from --sources-dir), unit_hashes.csv
+
+v0.5.0 (SPEC_BND_v0_5_0.md r5): the table is national_sources_v050.csv, the new names are in adm1_names_v050.csv; --prev-dir is the
+folder of the 0.4.0 release (needed for unit_changes_v050.csv), --downloads-root the files downloaded at pre-flight.
 
 v0.4.0 (SPEC_BND_boundaries_v0_4_0.md r3): 47 more countries through the same adapter, table boundaries/national_sources_v040.csv,
 names boundaries/adm1_names_v040.csv; outputs national_adm1_units_v040.csv, national_adm1_report_v040.json and
@@ -63,6 +67,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnd_common as c  # noqa: E402
 import bnd_national as bn  # noqa: E402
 import bnd_plan as bp  # noqa: E402
+import bnd_release as br  # noqa: E402
 
 T0 = time.time()
 
@@ -571,7 +576,9 @@ def main() -> int:
     ap.add_argument("--sources-dir", required=True, type=Path)
     ap.add_argument("--out-dir", required=True, type=Path)
     ap.add_argument("--pov", default="usa")
-    ap.add_argument("--release", default="abf-boundaries-v0.4.0", help="release name written to meta.json")
+    ap.add_argument("--release", default="abf-boundaries-v0.5.0", help="release name written to meta.json")
+    ap.add_argument("--prev-dir", default=bn.PREV_DIR, type=Path, help="v0.5.0: folder of the 0.4.0 release, for unit_changes_v050.csv")
+    ap.add_argument("--downloads-root", default=bn.DOWNLOADS_ROOT, type=Path, help="v0.5.0: folder of the files downloaded at pre-flight")
     ap.add_argument("--input-root", default=Path(r"D:\GISData\AI\Administrative units"), type=Path,
                      help="v0.3.0: folder with one sub-folder per national source country (<ISO3 lower case>), SPEC r4 S3v p.4")
     ap.add_argument("--exclude-countries", nargs="*", default=[],
@@ -589,6 +596,7 @@ def main() -> int:
     # The timed stack dump is OFF by default: twice (PHL 17.11, IDN 17.11) the process vanished in the middle of such a dump, without any
     # error message (the dump reads the frames of the main thread without holding the GIL). ABF_STACK_DUMP=1 switches it on again.
     faulthandler.enable()  # a real crash (access violation) now prints its own message
+    log("code version: 0.5.0 build 6 (01.01.2027)")
     if os.environ.get("ABF_STACK_DUMP") == "1":
         faulthandler.dump_traceback_later(300, repeat=True)
 
@@ -602,6 +610,13 @@ def main() -> int:
     overrides = c.load_adm0_overrides(overrides_path)
     registry_path = args.boundaries_dir / "boundary_registry.csv"
     registry = c.read_registry(registry_path) if registry_path.exists() else None
+
+    bn.DOWNLOADS_ROOT = args.downloads_root
+    reasons_path = args.boundaries_dir / br.REASONS_NAME
+    documents_path = args.boundaries_dir / br.DOCUMENTS_NAME
+    for needed in (reasons_path, documents_path, args.prev_dir / "display" / "adm1.parquet"):
+        if not needed.exists():  # before hours of work, not after them
+            raise c.BuildError(f"{needed} not found. Stop.")
 
     logger = c.BuildLogger()
     src = load_sources(args.sources_dir)
@@ -702,14 +717,14 @@ def main() -> int:
         if not nested_n["passed"]:
             raise c.BuildError(f"P8: >= {bp.NESTED_STOP_COUNT} nested units in a country: {nested_n['over_limit']}. Stop and ask.")
 
-    # apply registry "verified" -> published, where a registry is available
+    # apply registry "published" (the release gate since v0.5.0), where a registry is available
     def apply_published(gdf: gpd.GeoDataFrame, iso3: str, level: str) -> gpd.GeoDataFrame:
         if registry is None:
             return gdf
         rows = registry[(registry["iso3"] == iso3) & (registry["level"] == level)]
         if len(rows):
             gdf = gdf.copy()
-            gdf["published"] = rows["verified"].iloc[0].lower() == "true"
+            gdf["published"] = rows["published"].iloc[0].lower() == "true"
         return gdf
 
     fra_adm1 = apply_published(fra_adm1, "FRA", "ADM1")
@@ -735,7 +750,8 @@ def main() -> int:
 
     # v0.2.0 S2.4a -- codes and names against Unicode CLDR release-48-2 (stop on a violation)
     if plan_adm1 is not None:
-        cldr = bp.check_cldr(plan, dict(zip(display_adm1["unit_id"], display_adm1["name"])), src["manifest"])
+        cldr = bp.check_cldr(plan, dict(zip(display_adm1["unit_id"], display_adm1["name"])), src["manifest"],
+                             overrides=bp.name_override_map(args.boundaries_dir / "name_overrides.csv"))
         logger.add(step="cldr_check", **cldr)
         log(f"CLDR check: {cldr['n_checked']} units, {cldr['n_violations']} violations, {len(cldr['exceptions'])} exception(s)")
         if not cldr["passed"]:
@@ -769,8 +785,26 @@ def main() -> int:
     c.write_parquet(contested, out_dir / "display" / "contested_areas.parquet", sort_col="area_id")
     c.write_geojson_gz(contested, out_dir / "display" / "contested_areas.geojson.gz", sort_col="area_id")
     # v0.4.0 S3 p.7: the layer of areas assigned to no country comes from the committed whitelist
-    c.write_disputed_layer(gpd.read_file(args.boundaries_dir / "holes_whitelist.geojson"), out_dir, args.pov)
+    holes_wl = gpd.read_file(args.boundaries_dir / "holes_whitelist.geojson")
+    c.write_disputed_layer(holes_wl, out_dir, args.pov)
     log("display/adm0, adm1, adm2, contested_areas, adm0_disputed_unassigned written")
+
+    # v0.5.0 (SPEC S4.5, S5): land borders, adm1_status, unit_changes
+    zones = list(holes_wl[holes_wl["kind"] == "disputed_unassigned"].geometry.values) + list(contested.geometry.values)
+    lines = br.build_land_borders(adm0, display_adm1, zones, log=log)
+    c.write_parquet(lines, out_dir / "display" / f"{br.LINES_NAME}.parquet", sort_col="line_id")
+    c.write_geojson_gz(lines, out_dir / "display" / f"{br.LINES_NAME}.geojson.gz", sort_col="line_id")
+    status = br.build_adm1_status(adm0, display_adm1, reasons_path)
+    br.write_csv(status, out_dir / br.STATUS_NAME)
+    changes, over_threshold = br.build_unit_changes(br.load_previous(args.prev_dir, "adm1"), display_adm1, documents_path,
+                                                    args.boundaries_dir / "name_overrides.csv")
+    br.write_csv(changes, out_dir / br.CHANGES_NAME)
+    logger.add(step="release_tables", n_land_borders=len(lines), adm1_status=status["adm1_status"].value_counts().to_dict(),
+               unit_changes=changes["change"].value_counts().to_dict(), territory_cross_check=over_threshold)
+    log(f"adm1_status: {status['adm1_status'].value_counts().to_dict()}")
+    log(f"unit_changes vs 0.4.0: {changes['change'].value_counts().to_dict()}")
+    for r_ in over_threshold:
+        log(f"  cross-check: {r_['unit_id']} differs from 0.4.0 by {r_['share']:.1%} of its area; stays source_changed (no document on a change of territory)")
 
     # --- write analysis layers (USA, Norway only -- SPEC S4.7) ---
     c.write_parquet(usa_analysis_adm1, out_dir / "analysis" / "USA_adm1_cb2023_500k.parquet")
@@ -780,6 +814,8 @@ def main() -> int:
     log("analysis/USA_*, NOR_* written")
     for iso3, (a_gdf, a_name) in nat_analysis.items():
         c.write_parquet(a_gdf, out_dir / "analysis" / a_name)
+        if iso3 in br.REPLACED_SOURCE_COUNTRIES:
+            log(f"  analysis/{a_name}: {(out_dir / 'analysis' / a_name).stat().st_size / 1e6:.1f} MB")
     if nat_analysis:
         log(f"analysis/ national ADM1: {len(nat_analysis)} file(s) written")
         pd.DataFrame(nat_review).sort_values("unit_id").to_csv(out_dir / bn.UNITS_NAME, index=False, encoding="utf-8")
@@ -827,7 +863,7 @@ def main() -> int:
     if nat_adm1 is not None:
         meta["sources"].extend(nat_sources)
         meta["boundary_source"] = ("Natural Earth 1:10m framework, conformed to national sources for USA, Norway and "
-                                   f"{nat_adm1['iso3'].nunique()} more countries (v0.3.0, v0.4.0)")
+                                   f"{nat_adm1['iso3'].nunique()} more countries (v0.3.0, v0.4.0, v0.5.0)")
         meta["national_adm1"] = {k: {"units": v["n_units"], "coord_decimals": v.get("coord_decimals"),
                                      "vintage_is_retrieval_date": any(p.get("vintage_is_retrieval_date") for p in v["parts"]),
                                      "coverage_cleaning": ({kk: vv for kk, vv in v["coverage_cleaning"].items() if kk != "units_changed"}
@@ -854,16 +890,24 @@ def main() -> int:
                              "numbers); NZL Chatham Islands Territory: code 067 of the Territorial Authority layer; KOR merged unit: project "
                              "code X2436 (SGIS 24 Gwangju + 36 Jeonnam). v0.4.0: World Bank countries: ISO 3166-2 suffix; HDX COD-AB "
                              "countries (NAM, COD, TZA, TCD, MRT, MLI, LBY): suffix of the P-code, which need not equal the ISO 3166-2 "
-                             "number; PAK-1-XJK: Jammu and Kashmir (World Bank NDLSA polygon)",
+                             "number; PAK-1-XJK: Jammu and Kashmir (World Bank NDLSA polygon). v0.5.0: ISO 3166-2 suffix, else the code of the "
+                             "national file, else the P-code, else X and two or three letters as a project code (boundaries/adm1_names_v050.csv)",
             "iso_and_names_rule": "where CLDR 48.2 has a valid code of the unit: ISO 3166-2 code and the English CLDR name; otherwise the "
                                   "name of the source (VNM, HKG, PHL Negros Island Region, KOR merged unit); deviations from the CLDR name "
-                                  "are listed in national_adm1_units_v040.csv (column how)",
+                                  "are listed in national_adm1_units_v050.csv (column how)",
         }
         if "KOR" in nat_report and nat_report["KOR"].get("merge_creation_date"):
             meta["national_adm1_method"]["kor_merged_unit_creation_date"] = nat_report["KOR"]["merge_creation_date"]
-        if nat_extras.get("idn_rights_search"):
-            rs = nat_extras["idn_rights_search"]
-            meta["national_adm1_method"]["idn_rights_search"] = {k: rs[k] for k in ("line", "found", "n_hits", "words", "json_credit_fields", "complete", "empty_pages", "missing_kinds")}
+        if nat_extras.get("rights_search"):
+            meta["national_adm1_method"]["rights_search"] = {
+                iso3: {k: rs[k] for k in ("line", "found", "n_hits", "words", "json_credit_fields", "complete", "empty_pages", "missing_kinds")}
+                for iso3, rs in nat_extras["rights_search"].items()}
+    idn_inputs = [dict(file=x["rel"], sha256=x["sha256"], size_bytes=x["size_bytes"])
+                  for x in nat_extras.get("inputs", []) if x["iso3"] == "IDN"]
+    if idn_inputs:
+        meta["idn_inputs"] = idn_inputs
+    meta["land_borders"] = {"level_0": "shared edges of two countries of the frame", "level_1": "shared edges of two ADM1 units of one "
+                            "country", "coast": "not included", "n_lines": len(lines)}
     meta["analysis_notes"] = {"NOR_adm1_inndelingsbase_20260101.parquet":
                               f"16 rows: 15 Kartverket counties + NOR-1-21 Svalbard from Natural Earth {c.NE_VERSION} as it is"}
     (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -883,7 +927,9 @@ def main() -> int:
     if nat_adm1 is not None:
         n040 = int(nat_adm1["iso3"].isin(set(nat_table.loc[nat_table["added_in"] == "0.4.0", "iso3"])).sum())
         print(f"national ADM1 added in 0.4.0: {n040} units")
-        print(f"national ADM1 (v0.3.0 + v0.4.0): {len(nat_adm1)} units in {nat_adm1['iso3'].nunique()} countries: "
+        n050 = int(nat_adm1["iso3"].isin(set(nat_table.loc[nat_table["added_in"] == "0.5.0", "iso3"])).sum())
+        print(f"national ADM1 added or replaced in 0.5.0: {n050} units")
+        print(f"national ADM1 (v0.3.0 to v0.5.0): {len(nat_adm1)} units in {nat_adm1['iso3'].nunique()} countries: "
               f"{ {k: v['n_units'] for k, v in nat_report.items()} }")
     print(f"USA gap report: {usa_gap}")
     print(f"USA ADM1 vs Census cross-check: {usa_cross}")

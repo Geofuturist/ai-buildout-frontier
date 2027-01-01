@@ -23,6 +23,9 @@ v0.4.0 additions (SPEC_BND_boundaries_v0_4_0.md r3): national table _v040; check
   ADM1 and the disputed holes; check 9 with --prev-release v0.3.0; check 13 also ties every unit to adm1_names_v040.csv; report only:
   coverage_v040.csv and neighbour_losses_v040.csv.
 
+v0.5.0 additions (SPEC_BND_v0_5_0.md r5 S6): national table _v050, names adm1_names_v050.csv; check 9 with --prev-release v0.4.0
+  (default) and --prev-dir; checks 14-18 (bnd_release.py): registry = table, adm1_status, composition, unit_changes, land borders.
+
 v0.3.0 additions (SPEC_BND_boundaries_v0_3_0.md r4 S4):
   check 3  also for every national ADM1 country of boundaries/national_sources_v040.csv present in the output: encroachment on the
            neighbours and land gap along the land border (corridor), tolerance 0.05 km2 per country (rounded countries: see below)
@@ -60,7 +63,8 @@ import shapely
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnd_common as c  # noqa: E402
 import bnd_national as bn  # noqa: E402
-import bnd_plan as bp  # noqa: E402
+import bnd_plan as bp
+import bnd_release as br  # noqa: E402
 
 
 def log(msg: str) -> None:
@@ -289,15 +293,21 @@ def check_conform_residual(adm0: gpd.GeoDataFrame, adm2: gpd.GeoDataFrame, lakes
 
 
 def wave040_isos(table: pd.DataFrame) -> set:
-    return set(table.loc[table["added_in"] == "0.4.0", "iso3"])
+    """The countries of the newer waves (0.4.0 and 0.5.0): built after the others, subtract their ADM1."""
+    return set(table.loc[table["added_in"].isin(bn.NEW_WAVES), "iso3"])
 
 
 def masks_for(adm0_geom: dict, adm1, table: pd.DataFrame, iso3: str, holes):
     """-> (rows, neighbours, ADM0 of the neighbours, mask, ADM1 subtracted). A country of 0.3.0 subtracts the ADM1 that is not in the
-    table (v0.2.0); a country of 0.4.0 subtracts every ADM1 that is not of 0.4.0, and the disputed holes (SPEC v0.4.0 S3 p.6)."""
+    table (v0.2.0); a country of a newer wave subtracts every ADM1 that is not of its own wave or a later one, and the disputed holes
+    (SPEC v0.4.0 S3 p.6)."""
     rows = table[table["iso3"] == iso3]
     wave = bn.new_wave(rows)
-    published = adm1[~adm1["iso3"].isin(wave040_isos(table) if wave else set(table["iso3"]))]
+    if wave:
+        later = set(table.loc[table["added_in"].isin(bn.NEW_WAVES[bn.wave_rank(rows) - 1:]), "iso3"])
+    else:
+        later = set(table["iso3"])
+    published = adm1[~adm1["iso3"].isin(later)]
     nb = [x for x in rows["neighbors"].iloc[0].split(";") if x]
     nb_adm0, mask = bn.neighbour_masks(adm0_geom, published, nb, adm0_geom[iso3], holes if wave else None)
     return rows, nb, nb_adm0, mask, published
@@ -617,7 +627,7 @@ def check_reconciliation_v040(prev_hashes: Path, out_dir: Path, table: pd.DataFr
     prev = pd.read_csv(prev_hashes, dtype=str).set_index("unit_id")
     new = pd.read_csv(out_dir / "unit_hashes.csv", dtype=str).set_index("unit_id")
     nat = pd.read_csv(out_dir / bn.UNITS_NAME, dtype=str, keep_default_na=False)
-    wave = wave040_isos(table)
+    wave = set(table.loc[table["added_in"] == "0.4.0", "iso3"])
     expect = {u for u in nat["unit_id"] if u.split("-")[0] in wave}
     missing = sorted(set(prev.index) - set(new.index))
     added = set(new.index) - set(prev.index)
@@ -687,8 +697,8 @@ def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registr
             if iso3 not in reg1.index:
                 problems.append(f"{iso3}: no ADM1 row in boundary_registry.csv")
             else:
-                if str(reg1.loc[iso3, "verified"]).lower() != "true" or not g["published"].all():
-                    problems.append(f"{iso3}: registry verified / published flag is not true")
+                if str(reg1.loc[iso3, "published"]).lower() != "true" or not g["published"].all():
+                    problems.append(f"{iso3}: registry / unit published flag is not true")
         # analysis file
         aname = rep.get("analysis_files", {}).get(iso3)
         decimals = int(trows["coord_decimals"].iloc[0]) if trows["coord_decimals"].iloc[0] else None
@@ -713,9 +723,10 @@ def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registr
         if len(rv) != len(g):
             problems.append(f"{iso3}: {bn.UNITS_NAME} has {len(rv)} rows, ADM1 has {len(g)}")
         name_of = dict(zip(g["unit_id"], g["name"]))
+        over = bp.name_override_map(boundaries_dir / "name_overrides.csv")  # the published name may be set there
         flagged = []
         for x in rv.itertuples():
-            if name_of.get(x.unit_id) != x.name:
+            if name_of.get(x.unit_id) != over.get(x.unit_id, x.name):
                 problems.append(f"{x.unit_id}: name in ADM1 {name_of.get(x.unit_id)!r} differs from the review table {x.name!r}")
             if x.iso_3166_2 and cldr is not None:
                 cc = x.iso_3166_2[:2]
@@ -785,15 +796,15 @@ def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registr
             if "KOR-1-X2436" not in ids_k or "KOR-1-X2936" in ids_k:
                 problems.append("KOR: the merged unit must be KOR-1-X2436 (SGIS 24 + 36), not X2936")
             r["merge_creation_date"] = crep.get("merge_creation_date", {}).get("date")
-        if iso3 == "IDN":
-            rs = rep.get("extras", {}).get("idn_rights_search")
+        if bn.required_pages(trows):
+            rs = rep.get("extras", {}).get("rights_search", {}).get(iso3)
             if not rs:
-                problems.append("IDN: no rights search record (ARCH7 r5 item 11)")
+                problems.append(f"{iso3}: no rights search record (ARCH7 r5 item 11)")
             elif rs.get("found"):
-                problems.append(f"IDN: the rights search found {rs.get('n_hits')} hit(s): IDN must not be released")
+                problems.append(f"{iso3}: the rights search found {rs.get('n_hits')} hit(s): {iso3} must not be released")
             elif not rs.get("complete"):
-                problems.append("IDN: the rights search is incomplete (layer JSON / rendered BIG item page missing or empty): "
-                                f"missing {rs.get('missing_kinds')}, empty pages {rs.get('empty_pages')} -- 'no reservation found' cannot be claimed")
+                problems.append(f"{iso3}: the rights search is incomplete: missing {rs.get('missing_kinds')}, unreadable {rs.get('unreadable')} "
+                                "-- 'no reservation found' cannot be claimed")
             r["rights_search"] = rs.get("line") if rs else None
         rows[iso3] = r
     # Svalbard in the Norway analysis file
@@ -896,7 +907,8 @@ def main() -> int:
                           "(report-only) reads ne_10m_admin_2_counties from here.")
     ap.add_argument("--prev-hashes", type=Path, default=None,
                      help="unit_hashes.csv of the previous release (v0.1.0) for the S2.5 reconciliation (check 9)")
-    ap.add_argument("--prev-release", choices=["v0.1.0", "v0.2.0", "v0.3.0"], default="v0.1.0",
+    ap.add_argument("--prev-dir", type=Path, default=bn.PREV_DIR, help="folder of the 0.4.0 release (checks 9 and 17)")
+    ap.add_argument("--prev-release", choices=["v0.1.0", "v0.2.0", "v0.3.0", "v0.4.0"], default="v0.4.0",
                      help="which release --prev-hashes belongs to. v0.2.0 (for the 0.3.0 build): all old units identical, new rows = the "
                           "national ADM1 units. Default v0.1.0 = the check of v0.2.0.")
     ap.add_argument("--rounded-pair-tol-km2", type=float, default=bn.IDN_NEIGHBOUR_PAIR_TOL_KM2,
@@ -1008,7 +1020,13 @@ def main() -> int:
     log(f"  passed={r8['passed']} max per country={r8['max_per_country']} {r8['per_country']}")
 
     log("check 9: reconciliation with the previous release...")
-    if args.prev_release == "v0.3.0":
+    if args.prev_release == "v0.4.0":
+        r9 = br.check_previous_040(args.prev_dir, adm0, adm1, adm2, args.boundaries_dir / "name_overrides.csv",
+                                   out_dir / br.CHANGES_NAME, registry, nat_table)
+        log(f"  {len(r9['shifts_next_to_changed_countries'])} unit(s) moved next to the changed countries, "
+            f"{len(r9['numerical_noise'])} unit(s) differ by less than 4 cm (both listed in the report); unit types differ from 0.4.0 "
+            f"in {r9['types_changed_vs_040']['countries']} countries, {r9['types_changed_vs_040']['units']} units (outside the changed ones)")
+    elif args.prev_release == "v0.3.0":
         r9 = check_reconciliation_v040(Path(args.prev_hashes), out_dir, nat_table) if args.prev_hashes and Path(args.prev_hashes).exists() \
             else {"passed": False, "problems": ["--prev-release v0.3.0 needs --prev-hashes (unit_hashes.csv of 0.3.0)"]}
     elif args.prev_release == "v0.2.0":
@@ -1025,7 +1043,8 @@ def main() -> int:
 
     log("check 11: codes and names vs Unicode CLDR release-48-2...")
     plan_df = bp.load_plan(args.boundaries_dir / "adm1_plan.csv")
-    r11 = bp.check_cldr(plan_df, dict(zip(adm1["unit_id"], adm1["name"])), manifest)
+    r11 = bp.check_cldr(plan_df, dict(zip(adm1["unit_id"], adm1["name"])), manifest,
+                        overrides=bp.name_override_map(args.boundaries_dir / "name_overrides.csv"))
     log(f"  passed={r11['passed']} violations={r11['n_violations']} exceptions={[e['unit_id'] for e in r11['exceptions']]} "
         f"national_code_units={[e['unit_id'] for e in r11['national_code_units']]}")
 
@@ -1039,6 +1058,21 @@ def main() -> int:
     log("check 13: national ADM1...")
     r13 = check_national_adm1(out_dir, args.boundaries_dir, adm0, adm1, registry, manifest)
     log(f"  passed={r13['passed']} countries={r13.get('n_countries')} units={r13.get('n_units')}" + (f" -- {r13['problems'][:10]}" if r13.get("problems") else ""))
+
+    log("checks 14-18: registry = table, adm1_status, composition, unit_changes, land borders...")
+    exp_nat = bn.expected_per_country(nat_table) if nat_table is not None else {}
+    new_checks = {}
+    if registry is not None and nat_table is not None:
+        new_checks["check_14_registry_table"] = br.check_registry_table(registry, nat_table, exp_nat)
+    new_checks["check_15_adm1_status"] = br.check_status(out_dir / br.STATUS_NAME, adm0, adm1)
+    if nat_table is not None:
+        new_checks["check_16_composition"] = br.check_composition(args.boundaries_dir / bn.NAMES050_NAME, out_dir / bn.UNITS_NAME,
+                                                                  nat_table, exp_nat)
+    new_checks["check_17_unit_changes"] = br.check_unit_changes(out_dir / br.CHANGES_NAME,
+                                                                br.load_previous(args.prev_dir, "adm1"), adm1)
+    new_checks["check_18_land_borders"] = br.check_land_borders(out_dir, adm0, adm1)
+    for name, res in new_checks.items():
+        log(f"  {name}: passed={res['passed']}" + (f" -- {res['problems'][:10]}" if res["problems"] else ""))
 
     cov = {}
     if nat_table is not None and wave040_isos(nat_table) & set(adm1["iso3"]):
@@ -1074,9 +1108,11 @@ def main() -> int:
         "check_13_national_adm1": r13,
         "plan_adm1_clip_losses": clip_losses,
         "coverage_v040_report_only": cov,
+        **new_checks,
     }
     overall_passed = all([r1["passed"], r2["passed"], r3["passed"], r4["passed"], r5["passed"],
-                           r7["passed"], r8["passed"], r9["passed"], r10["passed"], r11["passed"], r12["passed"], r13["passed"]])
+                           r7["passed"], r8["passed"], r9["passed"], r10["passed"], r11["passed"], r12["passed"], r13["passed"]]
+                         + [res["passed"] for res in new_checks.values()])
     report["overall_passed"] = overall_passed
 
     (out_dir / "validation_report.json").write_text(
@@ -1099,8 +1135,9 @@ def main() -> int:
           f"| 11. CLDR codes and names | {r11['passed']} (exceptions: {', '.join(e['unit_id'] for e in r11['exceptions']) or 'none'}; "
           f"national codes: {', '.join(e['unit_id'] for e in r11.get('national_code_units', [])) or 'none'}) |",
           f"| 12. ADM0 transfers and acceptance points | {r12['passed']} ({len(r12['transfers'])} transfers) |",
-          f"| 13. national ADM1 | {r13['passed']} ({r13.get('n_countries', 0)} countries, {r13.get('n_units', 0)} units) |",
-          ""]
+          f"| 13. national ADM1 | {r13['passed']} ({r13.get('n_countries', 0)} countries, {r13.get('n_units', 0)} units) |"]
+    md += [f"| {name.split('_')[1]}. {' '.join(name.split('_')[2:])} | {res['passed']} |" for name, res in new_checks.items()]
+    md += [""]
     (out_dir / "validation_report.md").write_text("\n".join(md), encoding="utf-8")
 
     log(f"validation_report.json / .md written to {out_dir}")
