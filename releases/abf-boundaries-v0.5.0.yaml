@@ -1,0 +1,242 @@
+# Release of the boundaries dataset, version 0.5.0 (SPEC_BND_v0_5_0): build 7 of CODE-BND (1 January 2027), copied under the
+# publication names. A NEW VERSION of the Zenodo record of abf-boundaries, not a new record. Not released before 2027-01-01
+# (the new regions of Denmark). Promote only when the site code of 0.5.0 is on main.
+# Before the final build V sets `doi` (reserved with "New version") and `published_at`:
+#   python scripts\publish\set_release_doi.py releases\abf-boundaries-v0.5.0.yaml 10.5281/zenodo.NNNNNNN 2027-MM-DD
+# The public texts here and in the layer yaml are those of RES (abf_boundaries_v050_texts.yaml r2, SHA-256 d20eb405...).
+dataset: abf-boundaries
+version: 0.5.0
+tag: abf-boundaries-v0.5.0
+doi: null
+published_at: null
+built_at: "2027-01-01T14:18:49Z"
+boundary_release: null
+boundaries:
+  dir: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7'
+  registry: 'boundaries\boundary_registry.csv'
+layers:
+  - 'layers\abf_boundaries.yaml'
+# Mapping: file of the CODE-BND output (without extension) -> name in the release.
+file_map:
+  display/adm0: adm0
+  display/adm1: adm1
+  display/adm2: adm2
+  display/adm0_disputed_unassigned: disputed_unassigned
+  display/contested_areas: contested_areas
+  display/land_borders: land_borders
+  analysis/AFG_adm1_wb_20261021: analysis_afg_adm1
+  analysis/AGO_adm1_wb_20261021: analysis_ago_adm1
+  analysis/ALA_adm1_national_2026: analysis_ala_adm1
+  analysis/ASM_adm1_national_20260212: analysis_asm_adm1
+  analysis/ATF_adm1_wb_20261021: analysis_atf_adm1
+  analysis/AZE_adm1_national_20250722: analysis_aze_adm1
+  analysis/BDI_adm1_wb_20261021: analysis_bdi_adm1
+  analysis/BFA_adm1_wb_20261021: analysis_bfa_adm1
+  analysis/BGD_adm1_wb_20261021: analysis_bgd_adm1
+  analysis/BHR_adm1_hdx_20261116: analysis_bhr_adm1
+  analysis/BHS_adm1_wb_20261021: analysis_bhs_adm1
+  analysis/BIH_adm1_wb_20261021: analysis_bih_adm1
+  analysis/BWA_adm1_wb_20261021: analysis_bwa_adm1
+  analysis/CAF_adm1_wb_20261021: analysis_caf_adm1
+  analysis/CIV_adm1_wb_20261021: analysis_civ_adm1
+  analysis/COD_adm1_hdx_20261126: analysis_cod_adm1
+  analysis/COG_adm1_wb_20261021: analysis_cog_adm1
+  analysis/COK_adm1_frame_512: analysis_cok_adm1
+  analysis/COL_adm1_dane_mgn2018_2018: analysis_col_adm1
+  analysis/CPV_adm1_wb_20261021: analysis_cpv_adm1
+  analysis/CUB_adm1_wb_20261021: analysis_cub_adm1
+  analysis/CYP_adm1_wb_20261021: analysis_cyp_adm1
+  analysis/DOM_adm1_wb_20261021: analysis_dom_adm1
+  analysis/DZA_adm1_wb_20261021: analysis_dza_adm1
+  analysis/EST_adm1_maaamet_maakond_20261104: analysis_est_adm1
+  analysis/ETH_adm1_wb_20261021: analysis_eth_adm1
+  analysis/FRO_adm1_national_20261216: analysis_fro_adm1
+  analysis/GGY_adm1_wb_20261021: analysis_ggy_adm1
+  analysis/GHA_adm1_wb_20261021: analysis_gha_adm1
+  analysis/GIN_adm1_hdx_20160304: analysis_gin_adm1
+  analysis/GNQ_adm1_wb_20261021: analysis_gnq_adm1
+  analysis/GRL_adm1_hdx_20261218: analysis_grl_adm1
+  analysis/GUM_adm1_national_20260212: analysis_gum_adm1
+  analysis/HKG_adm1_had_districts_20261115: analysis_hkg_adm1
+  analysis/HRV_adm1_wb_20261021: analysis_hrv_adm1
+  analysis/HUN_adm1_wb_20261021: analysis_hun_adm1
+  analysis/IDN_adm1_big_provinsi_20260612: analysis_idn_adm1
+  analysis/IMN_adm1_wb_20261021: analysis_imn_adm1
+  analysis/IRL_adm1_tailte_counties_2024_2024: analysis_irl_adm1
+  analysis/IRN_adm1_wb_20261021: analysis_irn_adm1
+  analysis/IRQ_adm1_wb_20261021: analysis_irq_adm1
+  analysis/ISL_adm1_wb_20261021: analysis_isl_adm1
+  analysis/JEY_adm1_wb_20261021: analysis_jey_adm1
+  analysis/KAZ_adm1_wb_20261021: analysis_kaz_adm1
+  analysis/KEN_adm1_wb_20261021: analysis_ken_adm1
+  analysis/KGZ_adm1_hdx_20181119: analysis_kgz_adm1
+  analysis/KHM_adm1_wb_20261021: analysis_khm_adm1
+  analysis/KIR_adm1_wb_20261021: analysis_kir_adm1
+  analysis/KNA_adm1_wb_20261021: analysis_kna_adm1
+  analysis/KOR_adm1_sgis_sido_2025q2_20250630: analysis_kor_adm1
+  analysis/LAO_adm1_wb_20261021: analysis_lao_adm1
+  analysis/LBN_adm1_wb_20261021: analysis_lbn_adm1
+  analysis/LBR_adm1_wb_20261021: analysis_lbr_adm1
+  analysis/LBY_adm1_hdx_20180507: analysis_lby_adm1
+  analysis/LCA_adm1_wb_20261021: analysis_lca_adm1
+  analysis/LUX_adm1_limadmin_20261005: analysis_lux_adm1
+  analysis/LVA_adm1_vzd_aw_20261007: analysis_lva_adm1
+  analysis/MAR_adm1_wb_20261021: analysis_mar_adm1
+  analysis/MDA_adm1_wb_20261021: analysis_mda_adm1
+  analysis/MDG_adm1_wb_20261021: analysis_mdg_adm1
+  analysis/MDV_adm1_frame_512: analysis_mdv_adm1
+  analysis/MEX_adm1_inegi_via_hdx_20210618: analysis_mex_adm1
+  analysis/MKD_adm1_national_20261230: analysis_mkd_adm1
+  analysis/MLI_adm1_hdx_20250904: analysis_mli_adm1
+  analysis/MMR_adm1_wb_20261021: analysis_mmr_adm1
+  analysis/MNE_adm1_national_20241212: analysis_mne_adm1
+  analysis/MNP_adm1_national_20260212: analysis_mnp_adm1
+  analysis/MOZ_adm1_wb_20261021: analysis_moz_adm1
+  analysis/MRT_adm1_hdx_20240327: analysis_mrt_adm1
+  analysis/MSR_adm1_wb_20261021: analysis_msr_adm1
+  analysis/MUS_adm1_wb_20261021: analysis_mus_adm1
+  analysis/MWI_adm1_wb_20261021: analysis_mwi_adm1
+  analysis/NAM_adm1_hdx_20200109: analysis_nam_adm1
+  analysis/NCL_adm1_national_20241028: analysis_ncl_adm1
+  analysis/NIU_adm1_hdx_20250912: analysis_niu_adm1
+  analysis/NOR_adm1_inndelingsbase_20260101: analysis_nor_adm1
+  analysis/NOR_adm2_inndelingsbase_20260101: analysis_nor_adm2
+  analysis/NPL_adm1_wb_20261021: analysis_npl_adm1
+  analysis/NZL_adm1_statsnz_2025_2025: analysis_nzl_adm1
+  analysis/OMN_adm1_wb_20261021: analysis_omn_adm1
+  analysis/PAK_adm1_wb_20261021: analysis_pak_adm1
+  analysis/PAN_adm1_wb_20261021: analysis_pan_adm1
+  analysis/PER_adm1_ign_departamentos_20261109: analysis_per_adm1
+  analysis/PHL_adm1_psa_via_hdx_admin2_20250213: analysis_phl_adm1
+  analysis/PNG_adm1_wb_20261021: analysis_png_adm1
+  analysis/PRI_adm1_national_20260212: analysis_pri_adm1
+  analysis/PRK_adm1_wb_20261021: analysis_prk_adm1
+  analysis/PSE_adm1_wb_20261021: analysis_pse_adm1
+  analysis/PYF_adm1_national_20261229: analysis_pyf_adm1
+  analysis/QAT_adm1_national_20250602: analysis_qat_adm1
+  analysis/SDN_adm1_wb_20261021: analysis_sdn_adm1
+  analysis/SLB_adm1_wb_20261021: analysis_slb_adm1
+  analysis/SLE_adm1_wb_20261021: analysis_sle_adm1
+  analysis/SOM_adm1_wb_20261021: analysis_som_adm1
+  analysis/SPM_adm1_wb_20261021: analysis_spm_adm1
+  analysis/SRB_adm1_wb_20261021: analysis_srb_adm1
+  analysis/SSD_adm1_wb_20261021: analysis_ssd_adm1
+  analysis/SVN_adm1_national_20261226: analysis_svn_adm1
+  analysis/SYC_adm1_wb_20261021: analysis_syc_adm1
+  analysis/SYR_adm1_wb_20261021: analysis_syr_adm1
+  analysis/TCA_adm1_wb_20261021: analysis_tca_adm1
+  analysis/TCD_adm1_hdx_20250212: analysis_tcd_adm1
+  analysis/THA_adm1_dopa_via_hdx_20220122: analysis_tha_adm1
+  analysis/TJK_adm1_wb_20261021: analysis_tjk_adm1
+  analysis/TKM_adm1_wb_20261021: analysis_tkm_adm1
+  analysis/TLS_adm1_wb_20261021: analysis_tls_adm1
+  analysis/TUN_adm1_wb_20261021: analysis_tun_adm1
+  analysis/TUV_adm1_wb_20261021: analysis_tuv_adm1
+  analysis/TWN_adm1_nlsc_village_dissolved_20260817: analysis_twn_adm1
+  analysis/TZA_adm1_hdx_20181019: analysis_tza_adm1
+  analysis/UGA_adm1_wb_20261021: analysis_uga_adm1
+  analysis/UMI_adm1_frame_512: analysis_umi_adm1
+  analysis/USA_adm1_cb2023_500k: analysis_usa_adm1
+  analysis/USA_adm2_cb2023_500k: analysis_usa_adm2
+  analysis/VIR_adm1_national_20260212: analysis_vir_adm1
+  analysis/VNM_adm1_gso_via_hdx_20250925: analysis_vnm_adm1
+  analysis/XKX_adm1_wb_20261021: analysis_xkx_adm1
+  analysis/YEM_adm1_wb_20261021: analysis_yem_adm1
+# Every analysis file of the build is published; the build stops if one is not listed above.
+analysis_complete: true
+# Zenodo takes at most 100 files per record: it gets the analysis files in one archive (ARCH9). R2 has the single files
+# and the archive; manifest.json lists all of them.
+analysis_archive:
+  file: analysis_adm1_adm2.zip
+  prefix: analysis_
+  description: "All 118 analysis files of this release in one ZIP archive, one GeoParquet file for each country and level: the geometry used for calculations for the first and second levels of the United States and Norway and for the first level of 114 more countries and territories. For the Cook Islands, the Maldives and the U.S. Minor Outlying Islands, these are polygons of the 1:10m country frame. The same files are also published one by one at data.aibuildoutfrontier.org."
+expected_counts: {adm0: 242, adm1: 3881, adm2: 3602}
+# The countries whose coordinates are published rounded (IDN: BIG Regulation No. 1 of 2026).
+coordinate_decimals: {IDN: 4}
+# The lines between the first-level units of a country with coord_decimals in this table are rounded before they are
+# written (SPEC_BND_v0_5_0 section 8): the ends of a shared edge carry more decimals than the units.
+line_rounding_sources: 'boundaries\national_sources_v050.csv'
+# verification.sample_share: counted from the column `verified` of the registry; the names are the fields of the texts of RES.
+verification_from_verified:
+  countries: adm1_countries_official_document
+  units: adm1_units_official_document
+registry_unit_types:
+  exclude_iso3: [USA, FRA, GBR, NOR]
+  multi_type: 76
+  empty: 0
+# Every row of the registry of 0.4.0 is still there with the same values in these columns, except the nine countries with
+# a changed division, Indonesia (new edition of the source) and the attribution of Taiwan.
+registry_kept_columns:
+  reference: 'releases\reference\boundary_registry_abf-boundaries-v0.4.0.csv'
+  columns: [method, dissolve_field, source_name, source_url, source_vintage, license, attribution, code_scheme, expected_units]
+  except_iso3: [AGO, COG, TLS, LBN, SSD, DNK, GIN, IRQ, CIV, IDN]
+  except_cells: {"TWN|ADM1": [attribution]}
+# Every source record of the meta.json of the build has a source in the layer yaml.
+source_coverage:
+  exempt_publishers: [geoBoundaries]
+# No published text file holds a path of the computer that built it.
+forbid_local_paths: true
+contested_areas_columns_from_reference: true
+# Descriptions of automated checks and of the reference files of this version: texts of RES.
+check_texts:
+  registry_published: "Every country and level with ADM1 or ADM2 units in the release has published = true in the boundary registry."
+  contested_areas: "Every frame unit named in the {n_rows} rows of contested_areas.csv exists in the release. The layer holds the {n_whole} areas with extent = whole. The polygon of each area equals the union of its frame units or, where the row names a whole country, the outline of that country. The areas do not overlap. Every state named in controlled_by and claimed_by is a country of the ADM0 layer."
+reference_descriptions:
+  contested_areas: "Areas of disputed control: the units, who controls and who claims each area, the date, the sources and the checks. Rows with extent = whole are the input of the contested_areas layer; rows with extent = part have no polygon."
+  registry: "Boundary registry: method, source, license and status of every country and level, including whether an official document confirms the division (verified), whether the units are published (published) and the project's reading of commercial use (commercial_use)."
+  adm1_status: "Why each country or territory has first-level units in this release or not: one row for each of the 242, with the status, the number of units and, where there are none, the reason and its source."
+  unit_changes: "First-level units that differ from version 0.4.0: added, removed, renamed, or with a changed territory or source, with the basis of each change. area_diff_pct is the area where the polygons of versions 0.4.0 and 0.5.0 differ, as a percentage of the unit's area in 0.4.0; it can exceed 100 when the unit has become much larger."
+  national_adm1_units: "One row for each first-level unit from a national source, the World Bank, OCHA or the country frame in versions 0.3.0 to 0.5.0: the code and name in the source, the ISO 3166-2 code, the published name and how it was chosen."
+  national_adm1_report: "Build report of the first-level units from national sources, the World Bank, OCHA and the country frame in versions 0.3.0 to 0.5.0."
+  coverage: "For each country with first-level units from national sources, the World Bank or OCHA whose land outside these units exceeds 1% of the country's area: the pieces of that land, with area, center and class (coast, water or other)."
+  neighbour_losses: "First-level units from national sources, the World Bank and OCHA that lost part of their area to neighboring countries when they were fitted to the frame: the unit, its area in the source, the area cut off and its share."
+# Reference files: tables of the repository, then files of the build output with the SHA-256 of the handoff
+# (CODE_BND_to_ARCH9_v050, section 14), the diagnostic file of the 0.4.0 build and the CLDR notice.
+reference_files:
+  registry: 'boundaries\boundary_registry.csv'
+  adm0_overrides: 'boundaries\adm0_overrides.csv'
+  adm0_patches: 'boundaries\adm0_patches.csv'
+  name_overrides: 'boundaries\name_overrides.csv'
+  contested_areas:
+    path: 'boundaries\contested_areas.csv'
+    sha256: a715b1618255d045eb2b1faae45e6a4ff5dac7bb537003220b590c7419d2fb3b
+    lf: true
+  adm1_plan: 'boundaries\adm1_plan.csv'
+  adm1_leftovers: 'boundaries\adm1_leftovers.csv'
+  code_overrides: 'boundaries\code_overrides.csv'
+  holes_whitelist: 'boundaries\holes_whitelist.geojson'
+  overlap_whitelist: 'boundaries\overlap_whitelist.csv'
+  adm1_status:
+    path: 'boundaries\adm1_status.csv'
+    sha256: 8cd4e024fd043d5659a0fe30784c91b9349ed7a2e929c4b824553900bad794ec
+    lf: true
+  unit_changes:
+    path: 'boundaries\unit_changes_v050.csv'
+    sha256: 132984f3e7b99227315575102564e9ab7896b4e973783037905d88a5af553bc7
+    lf: true
+  validation_report:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7\validation_report.json'
+    sha256: 274bb976bcde4e4ec6fce0913d0b010dc17dab984f03c720986886dc1bcfb5a6
+  unit_hashes:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7\unit_hashes.csv'
+    sha256: a754be47fa436c950741ef43dcce2c6d96124a25884a8b9aa4726812656f0bba
+  national_adm1_units:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7\national_adm1_units_v050.csv'
+    sha256: 475e6cc2f2507b88b991faa4a3f17d1015efe94c31ab00af13eddf4dd2cd1983
+  national_adm1_report:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7\national_adm1_report_v050.json'
+    sha256: 35e0fbe5cf81dc24e51a2550428a594bdd7b5f9323abd4d366836c3ac85e3d40
+  diag_outside_adm0:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.4.0\diag_outside_adm0_v030.json'
+    sha256: 4f6d898089fe5d42bc7d0878de13a89b3c0c071024025faf83162bbdeddb64cf
+  coverage:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7\coverage_v050.csv'
+    sha256: 200f265303807522effc95ec1932849a8e74a3355f1c51f2acc5539cb1268db7
+  neighbour_losses:
+    path: 'D:\GISData\Boundaries\out\abf-boundaries-v0.5.0-b7\neighbour_losses_v050.csv'
+    sha256: 8ee5e837ccd33148b3881793b217fca8309098d63ab6cd66d97317908f331e3b
+  license_unicode:
+    find: 'D:\GISData\Boundaries\sources'
+    name: '*LICENSE*'
+    sha256: b49d0e9f8ead51ca8b7df6fec89cc3ae6809198b4b9d43c74216da0118f23f5b
+    publish_as: LICENSE_Unicode-3.0.txt

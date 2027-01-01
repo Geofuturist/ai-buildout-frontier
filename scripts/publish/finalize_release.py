@@ -88,7 +88,8 @@ def compose_manifest(plan: dict[str, Any], work: Path) -> dict[str, Any]:
         "boundary_release": plan.get("boundary_release"),
         "base_path": plan["base_path"],
         "layers": layers,
-        "extra_files": [{**file_ref(work / e["path"], e["path"]), "description": e["description"]} for e in plan.get("extra_files", [])],
+        "extra_files": [{**file_ref(work / e["path"], e["path"]), "description": e["description"],
+                         **({"members": e["members"]} if e.get("members") else {})} for e in plan.get("extra_files", [])],
         "source_archives": [{**file_ref(work / a["path"], a["path"]), "description": a["description"]}
                             for a in plan.get("source_archives", [])],
     }

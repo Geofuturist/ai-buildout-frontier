@@ -36,8 +36,9 @@ import scan_meta_texts as SC  # noqa: E402
 from common import GateError, load_yaml  # noqa: E402
 
 REL = ROOT / "releases" / "abf-boundaries-v0.3.0.yaml"
-LAYER = ROOT / "layers" / "abf_boundaries.yaml"
-REGISTRY = ROOT / "boundaries" / "boundary_registry.csv"
+# From version 0.5.0 the shared layer yaml and the registry have moved on: these tests read frozen copies of 0.4.0.
+LAYER = ROOT / "releases" / "reference" / "abf_boundaries_layer_v0.4.0.yaml"
+REGISTRY = ROOT / "releases" / "reference" / "boundary_registry_abf-boundaries-v0.4.0.csv"
 SOURCES_CSV = ROOT / "boundaries" / "national_sources_v030.csv"
 UNITS_020 = ROOT / "data" / "abf-boundaries" / "v0.2.0" / "units.csv"
 SCHEMA = ROOT / "schemas" / "meta.schema.json"
@@ -69,6 +70,7 @@ class ReleaseFiles(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.rel = load_yaml(REL)
+        cls.rel["boundaries"]["registry"] = str(REGISTRY)
         cls.cfg = load_yaml(LAYER)
         cls.registry = pd.read_csv(REGISTRY, dtype=str, keep_default_na=False)
 

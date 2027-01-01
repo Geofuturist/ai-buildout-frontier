@@ -15,6 +15,7 @@ import gzip
 import json
 import logging
 import platform
+import re
 import shutil
 import sys
 import time
@@ -123,6 +124,26 @@ def scan_text_values(layer: LayerOutput, report: Report) -> None:
             hits[col] = found[:20]
     if hits:
         report.section("P9 words in text values (not a stop)", [f"- {layer.layer_id}.{c}: {v}" for c, v in hits.items()])
+
+
+LOCAL_PATH_REGEX = re.compile(r"(?<![A-Za-z])[A-Za-z]:[\\/]")   # a drive letter; not the "s:/" of https://
+TEXT_SUFFIXES = (".csv", ".json", ".geojson", ".txt", ".md")
+
+
+def check_no_local_paths(paths: list[Path], report: Report) -> None:
+    """G7: no published text file holds a path of the computer that built it (ARCH9, boundaries 0.5.0)."""
+    checked = [p for p in paths if p.name.endswith(TEXT_SUFFIXES)]
+    bad: list[str] = []
+    for path in checked:
+        with path.open(encoding="utf-8", errors="replace") as fh:
+            for n, line in enumerate(fh, start=1):
+                m = LOCAL_PATH_REGEX.search(line)
+                if m:
+                    bad.append(f"{path.name}, line {n}: {line[m.start():m.start() + 60].strip()!r}")
+                    break
+    if bad:
+        raise GateError("G7", f"local paths in published files: {bad}")
+    report.note(f"G7: no local path in {len(checked)} published text files")
 
 
 def check_inputs_unchanged(ctx: BuildContext) -> None:
@@ -491,7 +512,10 @@ def run(args: argparse.Namespace) -> int:
         report.section("Boundaries", bo.report_lines)
         metas.append((bo.meta_path, bo.meta))
         for f in bo.extra_files:
-            plan_extra.append({"path": f["file"].name, "description": f["description"]})
+            entry = {"path": f["file"].name, "description": f["description"]}
+            if f.get("members"):                          # an archive of files that are also published one by one
+                entry["members"] = f["members"]
+            plan_extra.append(entry)
         for lo in bo.layers:
             plan_layers.append(plan_layer(lo, out, [], "boundaries.pmtiles"))
         tile_builds.append(bo.tile_build)
@@ -563,6 +587,10 @@ def run(args: argparse.Namespace) -> int:
         write_json(path, meta)
 
     check_inputs_unchanged(ctx)
+    if rel.get("forbid_local_paths"):
+        published = [p for p, _ in metas] + [out / e["path"] for e in plan_extra]
+        published += [p for lo in all_layers for p in lo.files.values()]
+        check_no_local_paths(published, report)
 
     source_archives = [{"path": f"sources/{name}", "description": a["description"]} for name, a in sorted(archives.items())]
     plan = {
@@ -592,7 +620,9 @@ def run(args: argparse.Namespace) -> int:
         names += [p.name for p in lo.files.values()]
         names += [e["path"] for e in lo.extra_files]
     names += sorted({p.name for p, _ in metas})
-    names += [e["path"] for e in plan_extra if not e["path"].startswith("index/")]
+    # a file that is inside an archive of the release goes to Zenodo in the archive only (the record takes 100 files)
+    in_archive = {m for e in plan_extra for m in e.get("members", [])}
+    names += [e["path"] for e in plan_extra if not e["path"].startswith("index/") and e["path"] not in in_archive]
     names += [a["path"] for a in source_archives]
     names += index_build.index_zenodo_names(index_entries)
     if table_entry is not None:

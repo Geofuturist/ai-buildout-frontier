@@ -9,15 +9,20 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import json
 import logging
 import re
 import shutil
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
+import shapely
+from shapely.geometry import LineString, MultiLineString
 from shapely.ops import unary_union
 
 import tilesio
@@ -41,7 +46,11 @@ REQUIRED_FOR_UNITS = ["unit_id", "iso3", "level", "name", "parent_id"]
 LEVEL_FILES = {"adm0": "ADM0", "adm1": "ADM1", "adm2": "ADM2"}
 # layers that are not a level of their own: shown in the manifest as ADM0 (like the unassigned areas)
 LEVEL_OF_LAYER = {"adm0": "ADM0", "adm1": "ADM1", "adm2": "ADM2",
-                  "disputed_unassigned": "ADM0", "contested_areas": "ADM0"}
+                  "disputed_unassigned": "ADM0", "contested_areas": "ADM0", "land_borders": "line"}
+LINES_LAYER = "land_borders"                                  # from 0.5.0: shared borders as lines (SPEC_BND_v0_5_0 4.5)
+SORT_KEY = {"contested_areas": "area_id", LINES_LAYER: "line_id"}   # the other layers are sorted by unit_id
+TODO_TEXT = "[RES]"                                           # a public text that RES has not given: a stop in final
+ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 VERDICT_REGEX = re.compile(r"verdict\W{0,3}(confirmed|disputed|refer_arch)\b", re.I)
 # description of every reference file of the release that may be named in `reference_files` of the release yaml
 REFERENCE_DESCRIPTIONS = {
@@ -75,6 +84,10 @@ REFERENCE_DESCRIPTIONS = {
     "neighbour_losses": ("First-level units from the World Bank and OCHA that lost part of their area to neighboring "
                          "countries when they were fitted to the frame: the unit, its area in the source, the area cut "
                          "off and its share."),
+    # version 0.5.0: the texts of the two new tables and the newer texts of the older ones come from the release yaml
+    # (`reference_descriptions`), so that an older release is built with the texts it was published with
+    "adm1_status": TODO_TEXT,
+    "unit_changes": TODO_TEXT,
 }
 
 
@@ -147,6 +160,10 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
 
     if rel_cfg.get("registry_frozen_rows"):
         check_registry_frozen_rows(rel_cfg, report_lines)
+    if rel_cfg.get("registry_kept_columns"):
+        check_registry_kept_columns(rel_cfg, report_lines)
+    if rel_cfg.get("analysis_complete"):
+        check_analysis_complete(root, file_map, report_lines)
 
     # inputs hashed up front (G6)
     for rel in file_map:
@@ -163,8 +180,9 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
         gdf = ctx.boundaries.read(f"display/{lvl}.parquet")
         if lvl != "adm0":
             for (iso3, level), _ in gdf.groupby(["iso3", gdf["level"].map(Boundaries.norm_level)]):
-                if not ctx.boundaries.verified(iso3, level):
-                    raise GateError("G12", f"{iso3} {level} is in display/{lvl}.parquet but verified is not true in the registry")
+                if not ctx.boundaries.published(iso3, level):
+                    raise GateError("G12", f"{iso3} {level} is in display/{lvl}.parquet but {ctx.boundaries.gate_column()} "
+                                           f"is not true in the registry")
         if gdf["unit_id"].duplicated().any():
             raise GateError("G4", f"duplicated unit_id in display/{lvl}.parquet")
         levels[lvl] = gdf
@@ -173,6 +191,7 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
     layer_outputs: list[LayerOutput] = []
     tile_inputs: list[dict[str, Any]] = []
     tile_fields_cfg = cfg["display"]["tile_fields_by_layer"]
+    published_lines = None
     for rel, name in file_map.items():
         if not rel.startswith("display/"):
             continue
@@ -184,8 +203,16 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
         dropped = [c for c in gdf.columns if c not in cols and c != "geometry"]
         if dropped:
             report_lines.append(f"- {name}: input columns not published (not declared in fields[]): {dropped}")
-        sort_key = "area_id" if name == "contested_areas" else "unit_id"   # the contested areas have no unit_id
-        sub = gdf[cols + ["geometry"]].sort_values(sort_key, kind="stable").reset_index(drop=True)
+        if name == LINES_LAYER:
+            check_land_borders_input(gdf, levels, report_lines)
+            if rel_cfg.get("line_rounding_sources"):
+                sources = resolve_path(rel_cfg["line_rounding_sources"])
+                if not sources.exists():
+                    raise GateError("G4", f"line_rounding_sources: file is missing: {sources}")
+                hash_input(ctx, sources)
+                gdf = round_lines(gdf, levels["adm1"], sources, report_lines)
+            published_lines = gdf
+        sub = gdf[cols + ["geometry"]].sort_values(SORT_KEY.get(name, "unit_id"), kind="stable").reset_index(drop=True)
         base = f"boundaries_{name}"       # layer_id in the manifest
         files = {"parquet": out / f"{name}.parquet", "geojson.gz": out / f"{name}.geojson.gz"}
         tilesio.write_parquet(sub, files["parquet"])
@@ -207,6 +234,8 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
         ))
         layer_outputs[-1].tile_fields = tf
         layer_outputs[-1].source_layer = name
+        if name == LINES_LAYER:
+            layer_outputs[-1].geometry_type = "line"
         layer_outputs[-1].tile_cfg = lcfg
         report_lines.append(f"- {name}: {len(sub)} rows, bbox {bbox}")
 
@@ -219,9 +248,13 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
         if wrong:
             raise GateError("G4", f"unit counts differ from expected_counts of the release yaml (found, expected): {wrong}")
         report_lines.append(f"- unit counts equal expected_counts of the release yaml: {dict(expected)}")
-    contested_checks = check_contested_areas(ctx, levels, report_lines) if "contested_areas" in file_map.values() else None
+    contested_checks = (check_contested_areas(ctx, levels, rel_cfg, report_lines)
+                        if "contested_areas" in file_map.values() else None)
     ver_cfg = compute_verification(cfg, rel_cfg, registry, levels, ctx, report_lines)
+    ver_cfg = compute_verified_shares(ver_cfg, rel_cfg, registry, levels, ctx, report_lines)
     check_registry_unit_types(rel_cfg, registry, ctx, report_lines)
+    if rel_cfg.get("coordinate_decimals"):
+        check_coordinate_decimals(ctx, rel_cfg, levels, report_lines, published_lines)
 
     # analysis files, copied under the names of SPEC section 4.2
     extra: list[dict[str, Any]] = []
@@ -246,21 +279,38 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
 
     # reference files of the boundaries release
     license_checked = False
+    descriptions = {**REFERENCE_DESCRIPTIONS,
+                    **{k: " ".join(str(v).split()) for k, v in (rel_cfg.get("reference_descriptions") or {}).items()}}
+    unknown = sorted(set(descriptions) - set(REFERENCE_DESCRIPTIONS))
+    if unknown:
+        raise GateError("G6", f"reference_descriptions: unknown keys {unknown}")
     for key, value in (rel_cfg.get("reference_files") or {}).items():
         if key not in REFERENCE_DESCRIPTIONS:
             raise GateError("G6", f"reference_files: unknown key {key!r}; known keys: {sorted(REFERENCE_DESCRIPTIONS)}")
         p, publish_as, sha = _reference_path(value, ctx, key)
+        # `lf: true`: a table of the repository with a pinned SHA-256. Git on Windows may check it out with CRLF, so it
+        # is hashed and published with LF line ends, the form in which it is committed and accepted.
+        lf_data = p.read_bytes().replace(b"\r\n", b"\n") if isinstance(value, dict) and value.get("lf") else None
         if sha is not None:
-            got = hashlib.sha256(p.read_bytes()).hexdigest()
+            got = hashlib.sha256(lf_data if lf_data is not None else p.read_bytes()).hexdigest()
             if got != sha.lower():
                 raise GateError("G6", f"{key}: SHA-256 of {p.name} is {got}, expected {sha}")
             license_checked = license_checked or key == "license_unicode"
             report_lines.append(f"- {publish_as}: SHA-256 equals {sha[:8]}... (checked)")
         dst = out / publish_as
         check_reference_text(p)
-        shutil.copyfile(p, dst)
+        if lf_data is not None:
+            dst.write_bytes(lf_data)
+        else:
+            shutil.copyfile(p, dst)
         hash_input(ctx, p)
-        extra.append({"file": dst, "description": REFERENCE_DESCRIPTIONS[key]})
+        extra.append({"file": dst, "description": descriptions[key]})
+
+    if rel_cfg.get("analysis_archive"):
+        extra.append(build_analysis_archive(rel_cfg["analysis_archive"], out, extra, report_lines))
+    todo = sorted(e["file"].name for e in extra if TODO_TEXT in e["description"])
+    if todo:
+        _stop_in_final(ctx, "G13", f"files without a description from RES: {todo}")
 
     # fields[] = union of the published columns, with the descriptions of the yaml
     fields = copy.deepcopy(cfg["fields"])
@@ -277,14 +327,23 @@ def build_boundaries(cfg: dict[str, Any], ctx: BuildContext, rel_cfg: dict[str, 
     # sources: upstream inputs from the BND meta.json
     sources = _boundaries_sources(cfg, ctx)
     gate_licences(layer_id, sources)
+    texts = json.dumps([cfg, rel_cfg.get("check_texts")], ensure_ascii=False, default=str)
+    if TODO_TEXT in texts:
+        _stop_in_final(ctx, "G13", f"{texts.count(TODO_TEXT)} texts of the layer yaml or of check_texts are still {TODO_TEXT}")
+    if rel_cfg.get("source_coverage"):
+        check_source_coverage(cfg, rel_cfg, ctx, report_lines)
+    if ctx.boundaries.gate_column() == "published":
+        registry_check = {"id": "registry_published", "description": _check_text(rel_cfg, "registry_published")}
+    else:
+        registry_check = {"id": "registry_verified", "description":
+                          "Every country and level with ADM1 or ADM2 units in the release has verified = true in the boundary registry."}
     checks = [
         {"id": "input_sha256", "description":
          "SHA-256 of every input file was computed at the start and again at the end of the build; they match."},
         {"id": "frame_complete", "description":
          f"Unit counts of the release were counted from the files: ADM0 {counts['adm0']}, ADM1 {counts['adm1']}, ADM2 {counts['adm2']}; "
          f"unit_id is unique across all levels."},
-        {"id": "registry_verified", "description":
-         "Every country and level with ADM1 or ADM2 units in the release has verified = true in the boundary registry."},
+        registry_check,
         {"id": "schema_fields", "description":
          "Columns of every published Parquet file are declared in fields[]."},
     ]
@@ -420,24 +479,60 @@ def join_contested_columns(ctx: BuildContext, rel_cfg: dict[str, Any], report_li
         raise GateError("G6", "contested_areas_columns_from_reference needs reference_files.contested_areas")
     path, _, _ = _reference_path(ref_value, ctx, "contested_areas")
     hash_input(ctx, path)
-    ref = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
-    if "area_id" not in ref.columns or ref["area_id"].duplicated().any():
-        raise GateError("G4", f"{path.name}: area_id is missing or not unique")
+    ref = _read_contested_csv(path)
+    # from 0.5.0 the CSV has the column extent: the layer holds the rows `whole`, a row `part` stays in the CSV only
+    has_extent = "extent" in ref.columns
+    if has_extent:
+        wrong = sorted(ref.loc[~ref["extent"].isin(["whole", "part"]), "area_id"])
+        if wrong:
+            raise GateError("G4", f"{path.name}: extent is not 'whole' or 'part' in {wrong}")
+        ref = ref[ref["extent"] == "whole"]
     if sorted(ref["area_id"]) != sorted(gdf["area_id"]):
-        raise GateError("G4", f"contested_areas: areas of the layer {sorted(gdf['area_id'])} differ from {path.name} {sorted(ref['area_id'])}")
+        raise GateError("G4", f"contested_areas: areas of the layer {sorted(gdf['area_id'])} differ from {path.name} "
+                              f"{'(rows with extent = whole) ' if has_extent else ''}{sorted(ref['area_id'])}")
     ref = ref.set_index("area_id")
     for col in (c for c in gdf.columns if c in ref.columns):
-        bad = [a for a, v in zip(gdf["area_id"], gdf[col].astype(str)) if ref.at[a, col] != v]
+        bad = [a for a, v in zip(gdf["area_id"], gdf[col]) if ref.at[a, col] != _text(v)]
         if bad:
             raise GateError("G4", f"contested_areas: column {col} of the layer differs from {path.name} in {bad}")
     added = [c for c in ref.columns if c not in gdf.columns]
     for col in added:
         gdf[col] = gdf["area_id"].map(ref[col])
+    if has_extent:
+        for col in ("controlled_by", "control_since"):      # empty means "no value" (null_meaning in fields[])
+            if col in gdf.columns:
+                gdf[col] = pd.Series([_text(v) or None for v in gdf[col]], index=gdf.index, dtype=object)
     ctx.boundaries._cache[key] = gdf
     report_lines.append(f"- contested_areas: columns {added} added from {path.name} by area_id; shared columns are equal")
 
 
-def check_contested_areas(ctx: BuildContext, levels: dict[str, gpd.GeoDataFrame], report_lines: list[str]) -> str:
+def _text(value: Any) -> str:
+    """A cell as text: a missing value is the empty string."""
+    return "" if value is None or (isinstance(value, float) and pd.isna(value)) else str(value)
+
+
+def _codes(value: Any) -> list[str]:
+    return [x.strip() for x in _text(value).split(";") if x.strip()]
+
+
+def _read_contested_csv(path: Path) -> pd.DataFrame:
+    ref = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    if "area_id" not in ref.columns or ref["area_id"].duplicated().any():
+        raise GateError("G4", f"{path.name}: area_id is missing or not unique")
+    return ref
+
+
+def contested_outline_ids(ids: list[str], adm0_ids: set[str]) -> list[str]:
+    """The units that make the polygon of a row (SPEC_BND_v0_5_0 section 11 item 9; the same rule as in CODE-BND).
+
+    A row that names a whole country gives the ADM0 outline of it only: its ADM1 units stay in the row for the unit
+    cards, but their lines come from another source, with their own coast."""
+    whole = {x for x in ids if x in adm0_ids}
+    return [x for x in ids if x in whole or x.split("-", 1)[0] not in whole]
+
+
+def check_contested_areas(ctx: BuildContext, levels: dict[str, gpd.GeoDataFrame], rel_cfg: dict[str, Any],
+                          report_lines: list[str]) -> str:
     """Checks of the contested_areas layer; returns the text for automated_checks (what was really checked)."""
     gdf = ctx.boundaries.read("display/contested_areas.parquet")
     need = ["area_id", "frame_unit_ids", "controlled_by", "claimed_by"]
@@ -446,32 +541,329 @@ def check_contested_areas(ctx: BuildContext, levels: dict[str, gpd.GeoDataFrame]
         raise GateError("G4", f"contested_areas: columns {absent} are missing; found {list(gdf.columns)}: stop and ask [ARCH]/[CODE-BND]")
     if gdf["area_id"].duplicated().any():
         raise GateError("G4", "contested_areas: area_id is not unique")
+    has_extent = "extent" in gdf.columns
     frame = pd.concat([levels[k][["unit_id", "geometry"]] for k in ("adm0", "adm1", "adm2")], ignore_index=True)
     geom = dict(zip(frame["unit_id"], frame["geometry"]))
     countries = set(levels["adm0"]["iso3"])
-    for _, row in gdf.iterrows():
-        ids = [x.strip() for x in str(row["frame_unit_ids"]).split(";") if x.strip()]
+    adm0_ids = set(levels["adm0"]["unit_id"])
+
+    def check_row(row: Any) -> list[str]:
+        ids = _codes(row["frame_unit_ids"])
         missing = [i for i in ids if i not in geom]
         if not ids or missing:
             raise GateError("G4", f"contested_areas {row['area_id']}: frame units not found in the release: {missing or 'none named'}")
         for col in ("controlled_by", "claimed_by"):
-            codes = [x.strip() for x in str(row[col]).split(";") if x.strip()]
+            codes = _codes(row[col])
             bad = [c for c in codes if c not in countries]
-            if not codes or bad:
+            # from 0.5.0 controlled_by may be empty: the authority in control has no country code (the label says who it is)
+            if bad or (not codes and not (has_extent and col == "controlled_by")):
                 raise GateError("G4", f"contested_areas {row['area_id']}: {col} is not an ADM0 iso3 of the release: {bad or 'empty'}")
-        union = unary_union([geom[i] for i in ids])
+        return ids
+
+    n_rows = len(gdf)
+    if has_extent:
+        if set(gdf["extent"]) - {"whole"}:
+            raise GateError("G4", "contested_areas: the layer holds a row that is not extent = whole")
+        path, _, _ = _reference_path((rel_cfg.get("reference_files") or {}).get("contested_areas"), ctx, "contested_areas")
+        table = _read_contested_csv(path)
+        n_rows = len(table)
+        in_whole: dict[str, str] = {}
+        for _, row in table.iterrows():                       # every row of the CSV, also the rows without a polygon
+            ids = check_row(row)
+            if row["extent"] != "whole":
+                continue
+            for unit in ids:
+                if unit in in_whole:
+                    raise GateError("G4", f"contested_areas: {unit} is in two rows with extent = whole "
+                                          f"({in_whole[unit]}, {row['area_id']})")
+                in_whole[unit] = row["area_id"]
+    for _, row in gdf.iterrows():
+        ids = check_row(row)
+        outline = contested_outline_ids(ids, adm0_ids) if has_extent else ids
+        union = unary_union([geom[i] for i in outline])
         diff = gpd.GeoSeries([row.geometry.symmetric_difference(union)], crs=4326).to_crs(6933).area.iloc[0] / 1e6
         if diff > 0.01:
             raise GateError("G4", f"contested_areas {row['area_id']}: geometry differs from the union of its frame units by {diff:.3f} km2")
-        report_lines.append(f"- contested_areas {row['area_id']}: {len(ids)} frame unit(s), geometry equals their union (difference {diff:.4f} km2)")
+        report_lines.append(f"- contested_areas {row['area_id']}: {len(outline)} frame unit(s), geometry equals their union (difference {diff:.4f} km2)")
     rows = list(gdf.sort_values("area_id")["geometry"])
     for i in range(len(rows)):
         for j in range(i + 1, len(rows)):
             ov = gpd.GeoSeries([rows[i].intersection(rows[j])], crs=4326).to_crs(6933).area.iloc[0] / 1e6
             if ov > 0.01:
                 raise GateError("G4", f"contested_areas: two areas overlap by {ov:.3f} km2")
+    if has_extent:
+        report_lines.append(f"- contested_areas: {n_rows} rows in the CSV, {len(gdf)} polygons (rows with extent = whole)")
+        template = (rel_cfg.get("check_texts") or {}).get("contested_areas")      # the sentence of RES, numbers put in here
+        if not template:
+            raise GateError("G13", "check_texts.contested_areas of the release yaml is missing")
+        return " ".join(template.split()).replace("{n_rows}", str(n_rows)).replace("{n_whole}", str(len(gdf)))
     return (f"Every frame unit named by the {len(gdf)} contested area(s) exists in the release; the geometry of each area equals "
             f"the union of its frame units; the areas do not overlap; the states are countries of the ADM0 layer.")
+
+
+def check_land_borders_input(gdf: gpd.GeoDataFrame, levels: dict[str, gpd.GeoDataFrame], report_lines: list[str]) -> None:
+    """The layer of shared borders (SPEC_BND_v0_5_0 4.5): types the map relies on, and units that exist in the release."""
+    need = ["line_id", "level", "unit_a", "unit_b", "disputed"]
+    absent = [c for c in need if c not in gdf.columns]
+    if absent:
+        raise GateError("G4", f"land_borders: columns {absent} are missing: stop and ask [ARCH]/[CODE-BND]")
+    if gdf["line_id"].duplicated().any():
+        raise GateError("G4", "land_borders: line_id is not unique")
+    if str(gdf["disputed"].dtype) not in ("bool", "boolean") or gdf["disputed"].isna().any():
+        raise GateError("G4", f"land_borders: disputed must be true or false, the column is {gdf['disputed'].dtype}")
+    wrong = sorted({str(v) for v in gdf["level"]} - {"ADM0", "ADM1"})
+    if wrong:
+        raise GateError("G4", f"land_borders: level must be the text ADM0 or ADM1, found {wrong}")
+    types = sorted(set(gdf.geometry.geom_type))
+    if set(types) - {"LineString", "MultiLineString"}:
+        raise GateError("G4", f"land_borders: the geometry must be lines, found {types}")
+    for level in ("ADM0", "ADM1"):
+        rows = gdf[gdf["level"] == level]
+        unknown = sorted((set(rows["unit_a"]) | set(rows["unit_b"])) - set(levels[level.lower()]["unit_id"]))
+        if unknown:
+            raise GateError("G4", f"land_borders: units of {level} lines are not in the release: {unknown[:10]}")
+    report_lines.append(f"- land_borders: {len(gdf)} lines ({int((gdf['level'] == 'ADM0').sum())} between countries), "
+                        f"{int(gdf['disputed'].sum())} disputed")
+
+
+def _decimals_by_country(sources: Path) -> dict[str, int]:
+    """iso3 -> coord_decimals of the table of national sources of CODE-BND (only the countries where it is filled)."""
+    table = pd.read_csv(sources, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+    out: dict[str, int] = {}
+    for iso3, value in zip(table["iso3"], table["coord_decimals"]):
+        if value.strip() and out.setdefault(iso3, int(value)) != int(value):
+            raise GateError("G4", f"{sources.name}: {iso3} has two values of coord_decimals")
+    return out
+
+
+def round_lines(lines: gpd.GeoDataFrame, adm1: gpd.GeoDataFrame, sources: Path,
+                report_lines: list[str]) -> gpd.GeoDataFrame:
+    """Round the lines between the first-level units of a country whose coordinates are published rounded
+    (SPEC_BND_v0_5_0 section 8, answers to report r3 of CODE-PUB).
+
+    The ends of a shared edge leave the junction by a fraction of a meter, so they carry more decimals than the units.
+    Rounded here once, so that parquet, GeoJSON and tiles come from one geometry. Lines of level ADM0 are not touched
+    (Natural Earth). Gate, a stop in every channel: every vertex is a vertex of the outlines of both units in
+    display/adm1, and no line or part of a line becomes shorter than 1e-5 degrees.
+    """
+    out = lines.copy()
+    geoms = list(out.geometry)
+    problems: list[str] = []
+    for iso3, decimals in sorted(_decimals_by_country(sources).items()):
+        scale = 10 ** decimals
+        on_grid = lambda xy: (np.abs(xy * scale - np.rint(xy * scale)) <= 1e-3).all(axis=1)
+        points = lambda xy: [tuple(p) for p in np.rint(xy * scale).astype("int64").tolist()]
+        outline: dict[str, set] = {}
+        for unit_id, geom in zip(adm1.loc[adm1["iso3"] == iso3, "unit_id"], adm1.loc[adm1["iso3"] == iso3].geometry):
+            xy = shapely.get_coordinates(geom)
+            outline[unit_id] = set(points(xy[on_grid(xy)]))
+        picked = np.flatnonzero(((out["level"] == "ADM1") & (out["iso3_a"] == iso3)).to_numpy())
+        finer = repeated = 0
+        for i in picked:
+            line_id, unit_a, unit_b = (out[c].iat[i] for c in ("line_id", "unit_a", "unit_b"))
+            parts = []
+            for part in shapely.get_parts(geoms[i]):
+                xy = shapely.get_coordinates(part)
+                finer += int((~on_grid(xy)).sum())
+                xy = np.round(xy, decimals)
+                keep = np.r_[True, (np.diff(np.rint(xy * scale), axis=0) != 0).any(axis=1)]
+                repeated += int((~keep).sum())
+                xy = xy[keep]
+                if len(xy) < 2 or LineString(xy).length < 1e-5:
+                    problems.append(f"{line_id}: a line is shorter than 1e-5 degrees after rounding")
+                    continue
+                for unit_id in (unit_a, unit_b):
+                    off = sum(p not in outline.get(unit_id, set()) for p in points(xy))
+                    if off:
+                        problems.append(f"{line_id}: {off} vertices are not vertices of {unit_id}")
+                parts.append(LineString(xy))
+            if parts:
+                geoms[i] = parts[0] if geoms[i].geom_type == "LineString" else MultiLineString(parts)
+        report_lines.append(f"- land_borders: {iso3}: {len(picked)} lines between ADM1 units rounded to {decimals} decimals; "
+                            f"{finer} vertices had more, {repeated} repeated points removed")
+    if problems:
+        raise GateError("G4", f"land_borders after rounding ({len(problems)} problem(s)): " + "; ".join(problems[:10])
+                              + ": stop and ask [ARCH]")
+    out[out.geometry.name] = gpd.GeoSeries(geoms, index=out.index, crs=out.crs)
+    return out
+
+
+def _check_text(rel_cfg: dict[str, Any], check_id: str) -> str:
+    """Description of an automated check from the release yaml (`check_texts`, text of RES); [RES] when it is not given."""
+    return " ".join(str((rel_cfg.get("check_texts") or {}).get(check_id) or TODO_TEXT).split())
+
+
+def _stop_in_final(ctx: BuildContext, gate: str, msg: str) -> None:
+    if ctx.channel == "final":
+        raise GateError(gate, msg)
+    ctx.report.warn(msg + " (a stop in final)")
+
+
+def compute_verified_shares(cfg: dict[str, Any], rel_cfg: dict[str, Any], registry: pd.DataFrame,
+                            levels: dict[str, gpd.GeoDataFrame], ctx: BuildContext,
+                            report_lines: list[str]) -> dict[str, Any]:
+    """verification.sample_share from the column `verified` (SPEC_BND_v0_5_0 section 8).
+
+    `verification_from_verified` of the release yaml names the two fields: `countries` (share of the published
+    first levels whose division an official document confirms) and `units` (the same share counted in ADM1 units).
+    A value written in the layer yaml (the texts of RES cite it) must be equal to the counted one.
+    """
+    vcfg = rel_cfg.get("verification_from_verified")
+    if not vcfg:
+        return cfg
+    true = lambda col: col.astype(str).str.strip().str.lower() == "true"
+    reg = registry[registry["level"].map(Boundaries.norm_level) == "ADM1"]
+    reg = reg[true(reg["published"])]
+    confirmed = set(reg.loc[true(reg["verified"]), "iso3"])
+    n_units, total = int(levels["adm1"]["iso3"].isin(confirmed).sum()), len(levels["adm1"])
+    shares = {vcfg["countries"]: round(len(confirmed) / len(reg), 3), vcfg["units"]: round(n_units / total, 3)}
+    report_lines.append(f"- verified by an official document: {len(confirmed)} of {len(reg)} countries and territories, "
+                        f"{n_units} of {total} ADM1 units; sample_share {shares}")
+    declared = cfg["verification"].get("sample_share") or {}
+    if declared and declared != shares:
+        _stop_in_final(ctx, "G12", f"sample_share of the layer yaml {declared} differs from the counted {shares}")
+    out = copy.deepcopy(cfg)
+    out["verification"]["sample_share"] = shares
+    return out
+
+
+def check_registry_kept_columns(rel_cfg: dict[str, Any], report_lines: list[str]) -> None:
+    """G6 from 0.5.0: every row of the previous registry is still there, with the same values in the listed columns.
+
+    `registry_kept_columns`: `reference` (registry of the previous release), `columns`, `except_iso3` (countries whose
+    division or source changed on purpose) and `except_cells` ("ISO3|LEVEL": [columns]).
+    """
+    kcfg = rel_cfg["registry_kept_columns"]
+    frames = []
+    for value in (kcfg["reference"], rel_cfg["boundaries"]["registry"]):
+        path = resolve_path(value)
+        if not path.exists():
+            raise GateError("G6", f"registry_kept_columns: file is missing: {path}")
+        df = pd.read_csv(path, dtype=str, keep_default_na=False, encoding="utf-8-sig")
+        df["_key"] = df["iso3"] + "|" + df["level"].map(Boundaries.norm_level)
+        absent = [c for c in kcfg["columns"] if c not in df.columns]
+        if absent:
+            raise GateError("G6", f"registry_kept_columns: {path.name} has no column(s) {absent}")
+        if df["_key"].duplicated().any():
+            raise GateError("G6", f"registry_kept_columns: {path.name} has two rows for {sorted(df.loc[df['_key'].duplicated(), '_key'])}")
+        frames.append(df.set_index("_key"))
+    ref, reg = frames
+    gone = sorted(set(ref.index) - set(reg.index))
+    if gone:
+        raise GateError("G6", f"registry_kept_columns: rows of the previous release are missing: {gone}")
+    except_iso3 = set(kcfg.get("except_iso3") or [])
+    except_cells = {k: set(v) for k, v in (kcfg.get("except_cells") or {}).items()}
+    problems = [f"{key}: {col}" for key in ref.index if key.split("|")[0] not in except_iso3
+                for col in kcfg["columns"] if col not in except_cells.get(key, ()) and ref.at[key, col] != reg.at[key, col]]
+    if problems:
+        raise GateError("G6", "registry values of the previous release changed and are not named as exceptions: "
+                              + "; ".join(problems[:20]) + (f" (and {len(problems) - 20} more)" if len(problems) > 20 else ""))
+    report_lines.append(f"- Registry: {len(ref)} rows of the previous release are there; {len(kcfg['columns'])} columns are equal "
+                        f"outside {sorted(except_iso3)} and {sorted(except_cells)}")
+
+
+def check_analysis_complete(root: Path, file_map: dict[str, str], report_lines: list[str]) -> None:
+    """Every analysis file of the build is published (ARCH9, Q2): none is left out of file_map by mistake."""
+    have = {f"analysis/{p.stem}" for p in (root / "analysis").glob("*.parquet")}
+    listed = {k for k in file_map if k.startswith("analysis/")}
+    if have != listed:
+        raise GateError("G4", f"analysis files of the build and file_map differ: not listed {sorted(have - listed)}, "
+                              f"listed but absent {sorted(listed - have)}")
+    report_lines.append(f"- all {len(have)} analysis files of the build are in file_map")
+
+
+def check_coordinate_decimals(ctx: BuildContext, rel_cfg: dict[str, Any], levels: dict[str, gpd.GeoDataFrame],
+                              report_lines: list[str], published_lines: gpd.GeoDataFrame | None = None) -> None:
+    """Coordinates of a country that must be published rounded (IDN: BIG Regulation No. 1 of 2026, 4 decimals).
+    `published_lines`: the lines as they are published; without them the file of the build is read.
+
+    Checked: the analysis files of the country, its first-level units in display/adm1 and the lines between them.
+    The country outline in display/adm0 comes from Natural Earth and is not part of the rule.
+    """
+    for iso3, decimals in rel_cfg["coordinate_decimals"].items():
+        sets = [("display/adm1", levels["adm1"][levels["adm1"]["iso3"] == iso3].geometry)]
+        for rel in rel_cfg["file_map"]:
+            if rel.startswith(f"analysis/{iso3}_"):
+                sets.append((rel, ctx.boundaries.read(f"{rel}.parquet").geometry))
+            if rel == f"display/{LINES_LAYER}":
+                lines = published_lines if published_lines is not None else ctx.boundaries.read(f"{rel}.parquet")
+                sets.append((rel, lines[(lines["level"] == "ADM1") & (lines["iso3_a"] == iso3)].geometry))
+        for where, geoms in sets:
+            xy = shapely.get_coordinates(geoms.values) * 10 ** int(decimals)
+            n_bad = int((abs(xy - xy.round()) > 1e-3).any(axis=1).sum()) if len(xy) else 0
+            if n_bad:
+                _stop_in_final(ctx, "G4", f"{iso3}: {n_bad} of {len(xy)} vertices in {where} have more than {decimals} decimals")
+            else:
+                report_lines.append(f"- {iso3}: {len(xy)} vertices in {where} have at most {decimals} decimals")
+
+
+def build_analysis_archive(acfg: dict[str, Any], out: Path, extra: list[dict[str, Any]],
+                           report_lines: list[str]) -> dict[str, Any]:
+    """One archive of all analysis files for Zenodo (it takes at most 100 files per record; ARCH9, SPEC section 8).
+
+    Like the archive of a territory index: names sorted, stored (no compression), fixed time, so the same files give the
+    same bytes. One file is read at a time. The single files stay in the release; `members` of the archive names them.
+    """
+    members = sorted((e["file"] for e in extra if e["file"].name.startswith(acfg["prefix"])), key=lambda p: p.name)
+    if not members:
+        raise GateError("G4", f"analysis_archive: no file starts with {acfg['prefix']!r}")
+    path = out / acfg["file"]
+    hashes: dict[str, str] = {}
+    with zipfile.ZipFile(path, "w", zipfile.ZIP_STORED) as z:
+        for member in members:
+            data = member.read_bytes()
+            hashes[member.name] = hashlib.sha256(data).hexdigest()
+            zi = zipfile.ZipInfo(member.name, ZIP_TIME)
+            zi.compress_type = zipfile.ZIP_STORED
+            zi.external_attr = 0o644 << 16
+            z.writestr(zi, data)
+    with zipfile.ZipFile(path) as z:                          # check of the finished archive
+        if z.namelist() != [m.name for m in members]:
+            raise GateError("G9", f"{path.name}: the archive does not hold the analysis files")
+        for name in z.namelist():
+            if hashlib.sha256(z.read(name)).hexdigest() != hashes[name]:
+                raise GateError("G9", f"{path.name}: {name} in the archive differs from the file")
+    report_lines.append(f"- {path.name}: {len(members)} files, {path.stat().st_size} bytes; content and SHA-256 checked")
+    return {"file": path, "description": " ".join(str(acfg.get("description") or TODO_TEXT).split()),
+            "members": [m.name for m in members]}
+
+
+def check_source_coverage(cfg: dict[str, Any], rel_cfg: dict[str, Any], ctx: BuildContext, report_lines: list[str]) -> None:
+    """G6: every source record of the CODE-BND meta.json is claimed by a source of the layer yaml (publisher and product).
+
+    `source_coverage.exempt_publishers`: publishers whose files are read by the build but give no geometry or names.
+    """
+    path = ctx.boundaries.root / "meta.json"
+    if not path.exists():
+        raise GateError("G6", "source_coverage: the boundaries meta.json of CODE-BND is missing")
+    records = json.loads(path.read_text(encoding="utf-8")).get("sources", [])
+    exempt = set((rel_cfg["source_coverage"] or {}).get("exempt_publishers") or [])
+    lost = sorted({f"{r.get('publisher')} | {r.get('product')}" for r in records if r.get("publisher") not in exempt
+                   and not any(s["publisher"] == r.get("publisher") and any(m in str(r.get("product", "")) for m in s.get("bnd_match", []))
+                               for s in cfg["sources"])})
+    if lost:
+        raise GateError("G6", f"source records of the build with no source in the layer yaml: {lost}")
+    report_lines.append(f"- all {len(records)} source records of the build are claimed by a source (exempt: {sorted(exempt) or 'none'})")
+
+
+def _distinct_input_names(rows: list[tuple[dict[str, Any], dict[str, Any]]]) -> list[dict[str, Any]]:
+    """Inputs (input, meta record) with the same name but different files get the country code or the file name added."""
+    groups: dict[str, list[tuple[dict[str, Any], dict[str, Any]]]] = {}
+    for inp, item in rows:
+        groups.setdefault(inp["file"], []).append((inp, item))
+    result = []
+    for name, group in groups.items():
+        if len(group) > 1:
+            for pick in (lambda i: str(i.get("iso3") or ""),
+                         lambda i: re.split(r"[\\/]", str(i.get("file") or ""))[-1],
+                         lambda i: str(i.get("sha256") or "")[:8]):
+                labels = [pick(item) for _, item in group]
+                if all(labels) and len(set(labels)) == len(labels):
+                    for (inp, _), label in zip(group, labels):
+                        inp["file"] = f"{name} ({label})"
+                    break
+        result += [inp for inp, _ in group]
+    return result
 
 
 def compute_verification(cfg: dict[str, Any], rel_cfg: dict[str, Any], registry: pd.DataFrame,
@@ -551,7 +943,6 @@ def _boundaries_sources(cfg: dict[str, Any], ctx: BuildContext) -> list[dict[str
     bnd_meta_path = ctx.boundaries.root / "meta.json"
     bnd_sources: list[dict[str, Any]] = []
     if bnd_meta_path.exists():
-        import json
         bnd_sources = json.loads(bnd_meta_path.read_text(encoding="utf-8")).get("sources", [])
     else:
         ctx.report.warn("boundaries meta.json of CODE-BND not found: upstream hashes are not recorded")
@@ -559,15 +950,17 @@ def _boundaries_sources(cfg: dict[str, Any], ctx: BuildContext) -> list[dict[str
     for raw in cfg["sources"]:
         src = copy.deepcopy(raw)
         match = src.pop("bnd_match", [])
-        inputs = []
+        inputs, records = [], []
         for item in bnd_sources:
             product = str(item.get("product", ""))
             if item.get("publisher") == src["publisher"] and any(m in product for m in match):
                 # the schema forbids a path in `file`: for "Unicode CLDR release-48-2: common/subdivisions/en.xml" keep the file name
                 name = re.split(r"[\\/]", product.split(": ")[-1])[-1] if "CLDR" in product else re.sub(r"\s*[\\/]\s*", "-", product)
                 inputs.append({"file": name, "bytes": None, "sha256": item["sha256"]})
+                records.append(item)
         # one record for each country can name the same file (World Bank: 40 records of one file): keep one input
-        inputs = list({(i["file"], i["sha256"]): i for i in inputs}.values())
+        unique = {(i["file"], i["sha256"]): (i, r) for i, r in zip(inputs, records)}
+        inputs = _distinct_input_names(list(unique.values()))
         if not inputs:
             raise GateError("G6", f"{src['source_id']}: no upstream record with a SHA-256 in the boundaries meta.json")
         src["inputs"] = sorted(inputs, key=lambda x: x["file"])

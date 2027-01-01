@@ -64,6 +64,16 @@ Conforming differs from US/NOR: land is added only within a 0.10° strip along t
 coastline mismatch does not go to a single unit. IDN: coordinates have at most 4 decimals in all files (Perban BIG 1/2026, art. 5(1)(a)); `--exclude-countries IDN`
 excludes the country (the expected total is then 387; remove the registry row).
 
+## Registry columns added or changed in v0.5.0
+
+| Column of `boundaries/boundary_registry.csv` | Meaning |
+|---|---|
+| `published` | True if the units of this country and level are part of the release. |
+| `verified` | True if the project has read an official document that confirms the current first-level division; false if no such document was found or the documents disagree. It does not describe the accuracy of the lines, and it does not mean that the units have an administration of their own. |
+| `commercial_use` | The project's reading of the terms of the source: yes, check (the terms are unclear or need reading before commercial use) or no. It is not legal advice. |
+| `commercial_use_phrase` | Words of the license or of the publisher's page on which the value rests; empty if there are none. |
+| `level_name_en` | Short name of the whole level in the country, used as a label on the map, for example province or federal subject. |
+
 ## Files
 
 | File | Purpose |

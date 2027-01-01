@@ -105,10 +105,15 @@ class Boundaries:
             self._cache[rel] = tilesio.read_geo(path)
         return self._cache[rel]
 
-    def verified(self, iso3: str, level: str) -> bool:
+    def gate_column(self) -> str:
+        """Registry column that lets a country and level into a release: `published` from boundaries 0.5.0,
+        `verified` in the registries before it (there the two meant the same)."""
+        return "published" if "published" in self.registry.columns else "verified"
+
+    def published(self, iso3: str, level: str) -> bool:
         reg = self.registry
         rows = reg[(reg["iso3"] == iso3) & (reg["level"].map(self.norm_level) == level)]
-        return bool(len(rows) == 1 and str(rows.iloc[0]["verified"]).strip().lower() == "true")
+        return bool(len(rows) == 1 and str(rows.iloc[0][self.gate_column()]).strip().lower() == "true")
 
     def analysis_path(self, iso3: str, level: str, optional: bool = False) -> Path | None:
         """Geometry for calculations; countries taken as-is from Natural Earth have none (display geometry is used)."""
@@ -628,8 +633,8 @@ def build_adm_layer(cfg: dict[str, Any], ctx: BuildContext) -> LayerOutput:
         raise GateError("G2", f"{layer_id}: frame.world is only defined for level ADM0, got {level}")
     log.info("== %s", layer_id)
 
-    if not world and not ctx.boundaries.verified(iso3, level):
-        raise GateError("G12", f"{layer_id}: boundary registry row {iso3} {level} is not verified=true")
+    if not world and not ctx.boundaries.published(iso3, level):
+        raise GateError("G12", f"{layer_id}: boundary registry row {iso3} {level} is not {ctx.boundaries.gate_column()}=true")
 
     table_path = resolve_input(cfg, ctx)
     hash_input(ctx, table_path)
@@ -1406,8 +1411,8 @@ def check_units_and_codes(cfg, ctx, table, prec_c, checks, report) -> None:  # n
             known = uid_set
             what = "a country"
         else:
-            if not ctx.boundaries.verified(rule["iso3"], level):
-                raise GateError("G12", f"{layer_id}: boundary registry row {rule['iso3']} {level} is not verified=true")
+            if not ctx.boundaries.published(rule["iso3"], level):
+                raise GateError("G12", f"{layer_id}: boundary registry row {rule['iso3']} {level} is not {ctx.boundaries.gate_column()}=true")
             disp = ctx.boundaries.read(f"display/{level.lower()}.parquet")
             known = set(disp["unit_id"].astype(str))
             what = f"a {rule['iso3']} {level} unit"
@@ -2048,8 +2053,8 @@ def build_point_layer(cfg: dict[str, Any], ctx: BuildContext) -> LayerOutput:
          f"record_id is present and unique in all {len(table):,} records."},
     ]
     if uc:
-        if not ctx.boundaries.verified(uc["iso3"], uc["level"]):
-            raise GateError("G12", f"{layer_id}: boundary registry row {uc['iso3']} {uc['level']} is not verified=true")
+        if not ctx.boundaries.published(uc["iso3"], uc["level"]):
+            raise GateError("G12", f"{layer_id}: boundary registry row {uc['iso3']} {uc['level']} is not {ctx.boundaries.gate_column()}=true")
         disp = ctx.boundaries.read(f"display/{uc['level'].lower()}.parquet")
         known = set(disp["unit_id"].astype(str))
         col = uc.get("column", "unit_id")
