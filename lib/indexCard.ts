@@ -14,6 +14,10 @@ export interface IndexSetMeta {
   /** country codes that have a file */
   countries: string[];
   index_version: string;
+  /** boundaries version the index was built on, e.g. "abf-boundaries-v0.3.0" */
+  boundary_release?: string | null;
+  /** units the index does not lay out although it lays out their level: new or changed since it was built (fetch-data) */
+  not_split?: string[];
 }
 
 export interface Agg {
@@ -200,9 +204,11 @@ export function countryOnly(rows: Row[], hasAdm1: boolean): number {
  * boundaries, not because nothing is there, so the card must not show "0". A country is always laid out; a country
  * missing from levels_by_country has no records at all, and "0" is true for it.
  * parent: the level of the nearest unit above that the index does lay out (0 = the country, 1 = the first level).
+ * A single unit below the country is also "not indexed" when it is in `notSplit` (IndexSetMeta.not_split).
  */
-export function indexState(levels: { adm1: boolean; adm2: boolean } | undefined, level: number): { indexed: true } | { indexed: false; parent: 0 | 1 } {
+export function indexState(levels: { adm1: boolean; adm2: boolean } | undefined, level: number, unitId = '', notSplit: string[] = []): { indexed: true } | { indexed: false; parent: 0 | 1 } {
   if (!levels || level <= 0) return { indexed: true };
+  if (notSplit.includes(unitId)) return { indexed: false, parent: level > 1 && levels.adm1 ? 1 : 0 };
   if (level === 1) return levels.adm1 === false ? { indexed: false, parent: 0 } : { indexed: true };
   return levels.adm2 === false ? { indexed: false, parent: levels.adm1 ? 1 : 0 } : { indexed: true };
 }

@@ -13,6 +13,7 @@ import { levelNumber } from '@/lib/indicators';
 import { onMap } from '@/lib/panel';
 import { objectsAtSpot } from '@/lib/spots';
 import { COLORS } from '@/lib/style';
+import { borderLayers, isBasemapLost } from '@/lib/borders';
 import { MODULES, MODULE_BY_TYPE } from './modules';
 import { selectBoundaryLayers, selectDataLayers } from './select';
 
@@ -79,7 +80,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
   const bnd = useMemo(() => {
     const all = selectBoundaryLayers(data);
     const by = (sl: string) => all.find((l) => l.tiles.source_layer === sl);
-    return { adm0: by('adm0'), adm1: by('adm1'), adm2: by('adm2'), disputed: by('disputed_unassigned') };
+    return { adm0: by('adm0'), adm1: by('adm1'), adm2: by('adm2'), disputed: by('disputed_unassigned'), borders: by('land_borders') };
   }, [data]);
 
   // display.map = false: not a map item (its files stay in the downloads and on /data)
@@ -269,6 +270,24 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
   );
 
   const layerIdSet = useMemo(() => new Set(data.layers.map((l) => l.layer_id)), [data]);
+  // The description of the basemap did not come: borders are then drawn as the outlines of the units
+  const [noBasemap, setNoBasemap] = useState(false);
+  const ownSources = useMemo(() => new Set(['boundaries', ...layerIdSet]), [layerIdSet]);
+  // Borders of a level: from the layer of lines when the boundaries have one, else the outlines of its polygons
+  const borders = (level: 0 | 1, units: string) =>
+    borderLayers(level, Boolean(bnd.borders), noBasemap).map((b) => (
+      <Layer
+        key={b.id}
+        id={b.id}
+        type="line"
+        source-layer={b.from === 'lines' ? (bnd.borders?.tiles.source_layer ?? units) : units}
+        beforeId={BEFORE}
+        {...(b.minzoom === undefined ? {} : { minzoom: b.minzoom })}
+        {...(b.filter ? { filter: b.filter } : {})}
+        {...(b.visibility ? { layout: { visibility: b.visibility } } : {})}
+        paint={b.paint}
+      />
+    ));
   const ctx = useMemo(() => ({ metas: data.metas, visible, selected, typeFilter, layerFilters, before: BEFORE, beforeFill: UNDER_WATER }), [data.metas, visible, selected, typeFilter, layerFilters]);
 
   return (
@@ -293,8 +312,9 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
       }}
       onMove={(e) => onZoom(Math.round(e.viewState.zoom * 10) / 10)}
       onError={(e) => {
-        const sid = (e as unknown as { sourceId?: string }).sourceId;
-        if (sid && layerIdSet.has(sid)) onFailed(sid);
+        const err = e as unknown as { sourceId?: string; tile?: unknown };
+        if (err.sourceId && layerIdSet.has(err.sourceId)) onFailed(err.sourceId);
+        else if (isBasemapLost(err, ownSources)) setNoBasemap(true);
       }}
     >
       <NavigationControl position="bottom-right" showCompass={false} />
@@ -387,16 +407,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
               paint={{ 'line-color': COLORS.surface, 'line-width': 0.4 }}
             />
           )}
-          {bnd.adm1 && (
-            <Layer
-              id="adm1-lines"
-              type="line"
-              source-layer={bnd.adm1.tiles.source_layer}
-              beforeId={BEFORE}
-              minzoom={3}
-              paint={{ 'line-color': COLORS.adm1, 'line-width': 0.8 }}
-            />
-          )}
+          {bnd.adm1 && borders(1, bnd.adm1.tiles.source_layer)}
           {/* Invisible: nothing is recoloured; these only let a click choose a country or a unit */}
           {([bnd.adm0, bnd.adm1, bnd.adm2] as (typeof bnd.adm0)[]).map(
             (b, i) =>
@@ -404,13 +415,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
                 <Layer key={HIT[i]} id={HIT[i]} type="fill" source-layer={b.tiles.source_layer} beforeId={BEFORE} paint={{ 'fill-opacity': 0 }} />
               ),
           )}
-          <Layer
-            id="adm0-lines"
-            type="line"
-            source-layer={bnd.adm0.tiles.source_layer}
-            beforeId={BEFORE}
-            paint={{ 'line-color': COLORS.adm0, 'line-width': 1 }}
-          />
+          {borders(0, bnd.adm0.tiles.source_layer)}
           {/* The whole world chosen: one translucent body */}
           <Layer
             id="world-tint"

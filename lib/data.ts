@@ -318,6 +318,8 @@ export interface AbfData {
   status_legend: { title: string; note: string; lines: { layers: string[]; kind?: string; text: string }[] };
   /** unit_type_en of boundary_registry.csv by country and level, e.g. { USA: { ADM1: 'state' } } */
   unit_words: Record<string, Record<string, string>>;
+  /** lines of the territory card about a unit that do not depend on the index (scripts/web/unit-notes.mjs) */
+  unit_notes: import('./unitNotes').UnitNotesData;
   /** every country of the boundaries (name from units.csv) with its box [w, s, e, n] (e may exceed 180), for the search */
   countries: { iso3: string; name: string; bbox: [number, number, number, number] | null }[];
   attribution: { family: LicenseInfo['family']; sources: AttributionSource[] }[];

@@ -23,6 +23,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import GithubSlugger from 'github-slugger';
 import { featureBox } from './bbox.mjs';
+import { boundaryLevels, changesVersion, contestedAreas, noFirstLevel, notSplitUnits, unitWordsOf } from './unit-notes.mjs';
 
 const ROOT = process.cwd();
 const BASE = (process.env.ABF_DATA_BASE_URL || 'https://data.aibuildoutfrontier.org').replace(/\/+$/, '');
@@ -445,6 +446,24 @@ async function main() {
   };
   const unitsText = await bndFile('units.csv');
   const registryText = await bndFile('boundary_registry.csv');
+  // Tables that only some releases have (SPEC_WEB_BND_v0_5_0 1): without one the site behaves as before, in strict too
+  const optionalRows = async (name) => (bnd.extra_files.some((x) => x.path === name) ? csvRows((await bndFile(name)) || '') : []);
+  const unitRows = unitsText ? csvRows(unitsText) : [];
+  // Levels below the country that each country has in the boundaries (all countries, not only those of territory.json)
+  const levelsInBoundaries = unitsText ? boundaryLevels(unitRows) : null;
+  const statusRows = await optionalRows('adm1_status.csv');
+  const contested = contestedAreas(await optionalRows('contested_areas.csv'));
+  // Units an index does not lay out yet: new or changed in a boundaries version newer than the one it was built on
+  const changes = [];
+  for (const f of bnd.extra_files) {
+    const version = changesVersion(f.path);
+    if (version) changes.push({ version, rows: await optionalRows(f.path) });
+  }
+  const changedPct = num(site.index_card && site.index_card.changed_area_pct, 10, 'index_card.changed_area_pct');
+  for (const ix of indexSets) {
+    if (changes.length && !ix.meta.boundary_release) console.warn(`NOTE: ${ix.id}: the index has no boundary_release; changed units are not marked`);
+    ix.meta.not_split = notSplitUnits(changes, ix.meta.boundary_release, ix.meta.levels_by_country, changedPct);
+  }
   const countryCodes = new Set();
   for (const m of Object.values(metas)) {
     if (m.kind !== 'layer') continue;
@@ -454,6 +473,8 @@ async function main() {
   // Names of units for the card of every country that has records in a territory index (SPEC_INDEX r6 8): the codes of
   // countries with an index file are added, so a country without a layer of areas has place names in the card too.
   for (const ix of indexSets) for (const c of ix.meta.countries) countryCodes.add(c);
+  // Every country with a first level: its units can be chosen on the map whether or not it has layers or records (2.6)
+  for (const [c, lv] of Object.entries(levelsInBoundaries || {})) if (lv.includes(1)) countryCodes.add(c);
   const territory = { units: {} };
   if (unitsText) {
     const LEVEL = { ADM0: 0, ADM1: 1, ADM2: 2 };
@@ -468,13 +489,15 @@ async function main() {
     const adm0Ids = csvRows(unitsText).filter((r) => r.level === 'ADM0').map((r) => r.unit_id);
     for (const [n, rows] of Object.entries(tableRows)) checkAgainstBoundaries(n, rows, adm0Ids, strict);
   }
-  const unitWords = {};
-  if (registryText) {
-    for (const r of csvRows(registryText)) {
-      if (!r.iso3 || !r.level || !r.unit_type_en) continue;
-      (unitWords[r.iso3] = unitWords[r.iso3] || {})[r.level] = r.unit_type_en;
-    }
-  }
+  const unitWords = registryText ? unitWordsOf(csvRows(registryText)) : {};
+  // Lines of the card about a unit that do not depend on the index (texts of content/site.json index_card)
+  const cardTexts = (site.index_card && site.index_card.texts) || {};
+  const unitNotes = {
+    levels: levelsInBoundaries,
+    no_adm1: noFirstLevel(statusRows, levelsInBoundaries || {}),
+    contested,
+    texts: Object.fromEntries(['card_no_adm1', 'card_no_adm1_source', 'card_contested', 'card_contested_part', 'card_contested_sources'].map((k) => [k, cardTexts[k] || ''])),
+  };
 
   // Countries for the search by name: every ADM0 unit of units.csv (name) with a box from the ADM0 geometry
   // (boundaries geojson.gz, read here once; antimeridian handled in bbox.mjs).
@@ -634,6 +657,7 @@ async function main() {
     index_sources: indexSets,
     table_views: tableViews,
     unit_words: unitWords,
+    unit_notes: unitNotes,
     countries,
     attribution: groups,
     warnings,

@@ -17,6 +17,8 @@ import TerritoryDownloads, { InsideButton } from './TerritoryDownloads';
 import UnitValues from './UnitValues';
 import UnitIndex from './UnitIndex';
 import TableBlock from './TableBlock';
+import UnitNotes from './UnitNotes';
+import { boundaryFacts } from '@/lib/unitNotes';
 import type { MapData, UnitRef } from './types';
 
 interface Props {
@@ -151,6 +153,7 @@ export default function TerritoryPanel(p: Props) {
             </nav>
             <h2 className="mt-2 text-base font-semibold leading-tight">{title}</h2>
             {unit && <p className="text-xs text-muted">{word} · {unit.unit_id}</p>}
+            {unit && <UnitNotes notes={data.unit_notes} unit={unit} iso3={p.countryIso} countryName={p.countryName} />}
 
             {!model && !indicator && p.countryRows.length === 0 && p.hiddenIndicators.length === 0 && !Object.values(data.table_views).some((v) => (v.countries[p.countryIso as string]?.[1] ?? 0) > 0) && <p className="mt-3 text-ink2">No layers for this country yet.</p>}
 
@@ -198,7 +201,7 @@ export default function TerritoryPanel(p: Props) {
             {/* Statements of a dataset of kind table: at country level, after the national data and before the independent data */}
             {unit && unit.level === 0 && Object.values(data.table_views).map((v) => <TableBlock key={`${v.dataset}-${p.countryIso}`} view={v} iso3={p.countryIso as string} layerOn={p.tableOn === v.dataset} />)}
 
-            {unit && data.index && <UnitIndex index={data.index} iso3={p.countryIso} unit={unit} countryName={p.countryName} />}
+            {unit && data.index && <UnitIndex index={data.index} iso3={p.countryIso} unit={unit} countryName={p.countryName} boundary={boundaryFacts(data.unit_notes, p.countryIso)} />}
 
             {!inPlate && downloads}
           </>

@@ -5,6 +5,8 @@ import { buildRowsCsv, cutRows } from '@/lib/csv';
 import type { IndexSource } from '@/lib/data';
 import { approximateCount, basisOf, countryOnly, crossCounts, fillTemplate, fmtInt, fmtMw, indexState, levelColumn, noteCounts, parseRows, summarize } from '@/lib/indexCard';
 import type { Joint, Row, Summary } from '@/lib/indexCard';
+import { missingLevelKey } from '@/lib/unitNotes';
+import type { BoundaryFacts } from '@/lib/unitNotes';
 import type { UnitRef } from './types';
 
 /** What a country file of a set holds: the whole text, read once and kept */
@@ -45,7 +47,7 @@ const lab = (tx: Record<string, any>, field: string, v: string) => {
  * The records of the chosen unit, counted by the published territory index (SPEC_INDEX_territory r5 §8). Counts are made
  * only from what the index declares additive; the card names the file and the basis of the assignment.
  */
-export default function UnitIndex({ index, iso3, unit, countryName, parentName }: { index: IndexSource; iso3: string; unit: UnitRef; countryName: string; parentName?: string }) {
+export default function UnitIndex({ index, iso3, unit, countryName, parentName, boundary }: { index: IndexSource; iso3: string; unit: UnitRef; countryName: string; parentName?: string; boundary?: BoundaryFacts | null }) {
   const [data, setData] = useState<SetData[] | 'loading' | 'failed'>('loading');
   const tx = index.card.texts;
 
@@ -83,21 +85,21 @@ export default function UnitIndex({ index, iso3, unit, countryName, parentName }
       <p className="text-xs font-semibold uppercase tracking-wide text-muted">{index.card.title}</p>
       {index.sets.map((s) => {
         const d = data.find((x) => x.id === s.id);
-        return d ? <SetBlock key={s.id} index={index} set={s} d={d} iso3={iso3} unit={unit} countryName={countryName} parentName={parentName} /> : null;
+        return d ? <SetBlock key={s.id} index={index} set={s} d={d} iso3={iso3} unit={unit} countryName={countryName} parentName={parentName} boundary={boundary} /> : null;
       })}
     </div>
   );
 }
 
-export function SetBlock({ index, set, d, iso3, unit, countryName, parentName }: { index: IndexSource; set: IndexSource['sets'][number]; d: SetData; iso3: string; unit: UnitRef; countryName: string; parentName?: string }) {
+export function SetBlock({ index, set, d, iso3, unit, countryName, parentName, boundary }: { index: IndexSource; set: IndexSource['sets'][number]; d: SetData; iso3: string; unit: UnitRef; countryName: string; parentName?: string; boundary?: BoundaryFacts | null }) {
   const c = index.card;
   const tx = c.texts;
   const summaries = useMemo(() => summarize(set.meta, d.rows), [set.meta, d.rows]);
   const lids = Object.keys(set.meta.layers);
   const cross = useMemo(() => crossCounts(d.other, iso3, unit.unit_id, unit.level), [d.other, iso3, unit]);
   const levels = set.meta.levels_by_country[iso3];
-  // The index does not lay out this level for this country (built on older boundaries): not "0", but a line saying so
-  const state = indexState(levels, unit.level);
+  // The index does not lay out this level or this unit (built on older boundaries): not "0", but a line saying so
+  const state = indexState(levels, unit.level, unit.unit_id, set.meta.not_split);
   // the nearest unit above that the index lays out: the country, or, for a second-level unit, the first-level unit
   const parent = !state.indexed && state.parent === 1 && parentName ? parentName : countryName;
 
@@ -126,7 +128,7 @@ export function SetBlock({ index, set, d, iso3, unit, countryName, parentName }:
                 ) : (
                   <>
                     {mine.map((x) => <SummaryView key={x.key} s={x} tx={tx} />)}
-                    <LayerNotes tx={tx} lid={lid} rows={rows} unit={unit} country={countryName} hasAdm1={levels?.adm1 ?? false} hasAdm2={levels?.adm2 ?? false} />
+                    <LayerNotes tx={tx} lid={lid} rows={rows} unit={unit} country={countryName} hasAdm1={levels?.adm1 ?? false} hasAdm2={levels?.adm2 ?? false} boundary={boundary} />
                     <RecordList index={index} set={set} rows={rows} cut={cut} lid={lid} unit={unit} />
                   </>
                 )}
@@ -135,7 +137,7 @@ export function SetBlock({ index, set, d, iso3, unit, countryName, parentName }:
           );
         })}
       </div>
-      {(cross.here > 0 || cross.away > 0) && (
+      {state.indexed && (cross.here > 0 || cross.away > 0) && (
         <div className="mt-2 space-y-1 text-xs text-ink2">
           {cross.here > 0 && <p>{fillTemplate(tx.card_other_country_here, { n: fmtInt(cross.here) })}</p>}
           {cross.away > 0 && <p>{fillTemplate(tx.card_other_country_away, { n: fmtInt(cross.away), country: countryName })}</p>}
@@ -190,7 +192,7 @@ function SummaryView({ s, tx }: { s: Summary; tx: Record<string, any> }) {
   );
 }
 
-function LayerNotes({ tx, lid, rows, unit, country, hasAdm1, hasAdm2 }: { tx: Record<string, any>; lid: string; rows: Row[]; unit: UnitRef; country: string; hasAdm1: boolean; hasAdm2: boolean }) {
+function LayerNotes({ tx, lid, rows, unit, country, hasAdm1, hasAdm2, boundary }: { tx: Record<string, any>; lid: string; rows: Row[]; unit: UnitRef; country: string; hasAdm1: boolean; hasAdm2: boolean; boundary?: BoundaryFacts | null }) {
   const basis = basisOf(rows, unit.level);
   const approx = approximateCount(rows, unit.level);
   const notes = noteCounts(rows);
@@ -199,8 +201,9 @@ function LayerNotes({ tx, lid, rows, unit, country, hasAdm1, hasAdm2 }: { tx: Re
   if (basis !== 'none') lines.push(fillTemplate(tx.card_basis, { basis: tx[`card_basis_${basis}`] }));
   if (approx.nApprox > 0 && tx.card_approximate?.[lid]) lines.push(fillTemplate(tx.card_approximate[lid], { n_approx: fmtInt(approx.nApprox), n: fmtInt(approx.n) }));
   if (only > 0) lines.push(fillTemplate(tx.card_country_only, { n: fmtInt(only), country }));
-  if (unit.level === 0 && !hasAdm1) lines.push(fillTemplate(tx.card_level_missing_adm1, { country }));
-  if (unit.level === 1 && !hasAdm2) lines.push(fillTemplate(tx.card_level_missing_adm2, { country }));
+  // hasAdm1 / hasAdm2 say what the index lays out; what the country has is said by the boundaries (when known)
+  const missing = missingLevelKey(unit.level, { adm1: hasAdm1, adm2: hasAdm2 }, boundary);
+  if (missing) lines.push(fillTemplate(tx[missing], { country }));
   return (
     <div className="mt-2 space-y-1 text-xs text-ink2">
       {lines.map((l) => <p key={l}>{l}</p>)}

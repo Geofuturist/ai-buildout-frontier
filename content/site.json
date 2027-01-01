@@ -12,7 +12,7 @@
   "hidden_layers": [
     "dc_atlas_count_usa_adm2"
   ],
-  "_note": "level_zoom: zoom at which a click starts to choose ADM1 and ADM2 units. The build never lets a value go below the minzoom of the boundary tiles of that level (ADM1 2, ADM2 4 at the time of writing): it prints a warning and raises it. world_zoom: below this zoom a click on the globe chooses the whole world. hidden_layers: layer_ids kept off the map from here, a temporary stand-in for display.map = false in the meta (the layer stays in the files, on /data and in the card values). fan_max: a place with more records than this opens as a list only, with no fan. default_view.country: an ISO3 code to open on a country, null for the world. type_colors: colour of a class by its value (for layers that colour by type, such as the power plants); a class not listed takes the palette by its place. point_shapes: shape of the point icons by the domain of the layer. status_styles: how a status field (or the count columns of a place) becomes a kind of icon: fill = works, pale = built but not working, hatch = under construction, outline = announced, q = shelved, x = cancelled; labels are working texts until [RES] gives the legend texts. status_styles.title/note/lines: legend texts of the Status block (RES, RES_texts_site_legend); a line is shown while one of its layers is on (and, if it has a kind, that kind is in use). Keys are layer_ids. index_card: texts of the territory card (RES_texts_INDEX r2 §3-4); layer_titles, title_fields, detail_fields are keys of the index fields.",
+  "_note": "level_zoom: zoom at which a click starts to choose ADM1 and ADM2 units. The build never lets a value go below the minzoom of the boundary tiles of that level (ADM1 2, ADM2 4 at the time of writing): it prints a warning and raises it. world_zoom: below this zoom a click on the globe chooses the whole world. hidden_layers: layer_ids kept off the map from here, a temporary stand-in for display.map = false in the meta (the layer stays in the files, on /data and in the card values). fan_max: a place with more records than this opens as a list only, with no fan. default_view.country: an ISO3 code to open on a country, null for the world. type_colors: colour of a class by its value (for layers that colour by type, such as the power plants); a class not listed takes the palette by its place. point_shapes: shape of the point icons by the domain of the layer. status_styles: how a status field (or the count columns of a place) becomes a kind of icon: fill = works, pale = built but not working, hatch = under construction, outline = announced, q = shelved, x = cancelled; labels are working texts until [RES] gives the legend texts. status_styles.title/note/lines: legend texts of the Status block (RES, RES_texts_site_legend); a line is shown while one of its layers is on (and, if it has a kind, that kind is in use). Keys are layer_ids. index_card.changed_area_pct: a unit whose source changed is not yet indexed when its area differs by this percent or more from the boundaries the index was built on. index_card: texts of the territory card (RES_texts_INDEX r2 §3-4); layer_titles, title_fields, detail_fields are keys of the index fields.",
   "type_colors": {
     "utility-scale solar": "#F2C500",
     "wind": "#2E9E44",
@@ -123,6 +123,7 @@
     }
   },
   "index_card": {
+    "changed_area_pct": 10,
     "title": "Independent data",
     "national_title": "National data",
     "national_color": "#0f6e6e",
@@ -177,7 +178,7 @@
         "energy_plants_gem_units": "No GEM plant above GEM's thresholds.",
         "energy_plants_gem_tzsam_units": "No GEM plant above GEM's thresholds."
       },
-      "card_not_indexed": "Not yet in the territory index: this unit was added to the boundaries after the index was built. For now, records here are counted for {parent}.",
+      "card_not_indexed": "Not yet in the territory index: this unit is new, or its boundaries have changed since the index was built. The count for {parent} includes the records here.",
       "card_not_indexed_short": "Not yet indexed",
       "card_unit_note": {
         "ambiguous_name": "The county the record names shares its name with an independent city",
@@ -246,7 +247,13 @@
         }
       },
       "card_level_missing_adm1": "{country} has no first-level units (such as states, provinces or regions) in the boundary frame of this version, so records are counted for the country only.",
-      "card_level_missing_adm2": "{country} has no second-level units (such as counties or departments) in the boundary frame of this version; this is the smallest unit in which records are counted."
+      "card_level_missing_adm2": "{country} has no second-level units (such as counties or departments) in the boundary frame of this version; this is the smallest unit in which records are counted.",
+      "card_adm1_not_indexed": "{country} has first-level units in this version of the boundaries, but the territory index does not cover them yet, so records are counted for the country only.",
+      "card_no_adm1": "No first-level units (such as states, provinces or regions) are shown for {country}. Records are counted for the whole of it.",
+      "card_no_adm1_source": "Source:",
+      "card_contested": "Area of disputed control. {label}.",
+      "card_contested_part": "Part of this unit is an area of disputed control. {label}.",
+      "card_contested_sources": "Sources: on control {source_control}; on the claim {source_claim}. The boundaries do not express a position of the project."
     }
   },
   "table_views": {

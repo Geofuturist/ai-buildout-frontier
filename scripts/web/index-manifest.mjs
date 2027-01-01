@@ -53,6 +53,8 @@ export async function readIndexes(man, dsName, { getJson, sha256, strict, fail, 
         layers: meta.layers,
         countries,
         index_version: meta.index_version ?? '',
+        // boundaries version the index was built on: units changed after it are "not yet indexed"
+        boundary_release: meta.boundary_release ?? man.boundary_release ?? null,
       },
     });
   }

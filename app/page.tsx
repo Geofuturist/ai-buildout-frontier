@@ -15,6 +15,7 @@ export default function HomePage() {
     index: d.index,
     table_views: d.table_views,
     unit_words: d.unit_words,
+    unit_notes: d.unit_notes,
     countries: d.countries,
   };
   return (
