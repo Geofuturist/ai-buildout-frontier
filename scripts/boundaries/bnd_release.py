@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-bnd_release.py -- what abf-boundaries 0.5.0 adds on top of the unit layers (SPEC_BND_v0_5_0.md r7 S4.5, S5, S6).
+bnd_release.py -- what abf-boundaries 0.5.0 adds on top of the unit layers (SPEC_BND_v0_5_0.md r10 S4.5, S5, S6, S11).
 Not run directly: build_boundaries.py writes the outputs, validate_boundaries.py checks them.
 
-    display/land_borders      shared edges: level 0 between two frame countries, level 1 between two ADM1 units of one country
+    display/land_borders      shared edges: ADM0 between two frame countries, ADM1 between two units of one country
     adm1_status.csv           242 rows: every ADM0 unit either has units or has a documented reason
     unit_changes_v050.csv     ADM1 units that differ from abf-boundaries 0.4.0
 
@@ -11,12 +11,15 @@ Inputs (committed): boundaries/adm1_reasons_v050.csv, boundaries/adm1_documents_
 """
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 
 import geopandas as gpd
+import numpy as np
 import pandas as pd
 import shapely
+from pyproj import Geod
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bnd_common as c  # noqa: E402
@@ -38,16 +41,22 @@ REPLACED_SOURCE_COUNTRIES = ("IDN",)
 
 LINE_TOL_DEG = 2e-6    # two boundaries closer than this are one shared edge (~0.2 m)
 MIN_LINE_DEG = 1e-5    # shorter pieces are corner stubs, not an edge (~1 m)
+MIN_DISPUTED_DEG = 1e-4  # a stretch along a contested territory that reaches less than this is a touch (~10 m)
 # SPEC S5 p.4: whose territory changed is decided by the documents on the division, not by the area
-TERRITORY_CHANGED_UNITS = ("AGO-1-LUA", "AGO-1-MOX", "AGO-1-BGO", "COG-1-5", "COG-1-7", "COG-1-8", "COG-1-12", "COG-1-14",
+TERRITORY_CHANGED_UNITS = ("AGO-1-LUA", "AGO-1-MOX", "AGO-1-BGO", "AGO-1-CNO", "COG-1-5", "COG-1-7", "COG-1-8", "COG-1-12", "COG-1-14",
                            "COG-1-16", "TLS-1-DI", "LBN-1-JL", "SSD-1-UY", "SSD-1-JG", "GIN-1-K", "GIN-1-N")
 # reforms of 2011 that the Natural Earth lines of 0.4.0 did not show: their own basis, no effective_date (SPEC S5 p.4)
 _COG_2011 = ("Law No. 18-2011 of May 17, 2011: the district of Tchiamba-Nzassi was attached to Pointe-Noire; "
              "version 0.4.0 still showed it in Kouilou", "https://www.sgg.cg/JO/2011/congo-jo-2011-21.pdf")
+_AGO_18_16 = "https://lex.ao/docs/assembleia-nacional/2016/lei-n-o-18-16-de-17-de-outubro/"
 TERRITORY_BASIS = {
-    "AGO-1-BGO": ("Law No. 29/11 of September 1, 2011, art. 2: Icolo e Bengo and Qui\u00e7ama were detached from Bengo; "
-                  "version 0.4.0 still showed them in Bengo",
-                  "https://lex.ao/docs/assembleia-nacional/2011/lei-n-o-29-11-de-01-de-setembro/"),
+    "AGO-1-BGO": ("Law No. 13/84 of June 16, 1984: Bula Atumba, Dembos (Quibaxe) and Pango Aluqu\u00e9m were attached to Bengo; "
+                  "Law No. 29/11 of September 1, 2011, art. 2: Icolo e Bengo and Qui\u00e7ama were detached from it; "
+                  "version 0.4.0 showed neither change",
+                  _AGO_18_16 + ";https://lex.ao/docs/assembleia-nacional/2011/lei-n-o-29-11-de-01-de-setembro/"),
+    "AGO-1-CNO": ("Law No. 13/84 of June 16, 1984, as cited in Law No. 18/16 of October 17, 2016: Bula Atumba, Dembos (Quibaxe) "
+                  "and Pango Aluqu\u00e9m were moved from Cuanza Norte to Bengo; version 0.4.0 still showed them in Cuanza Norte",
+                  _AGO_18_16),
     "COG-1-16": _COG_2011,
     "COG-1-5": _COG_2011,
 }
@@ -121,19 +130,72 @@ def _pairs(gdf: gpd.GeoDataFrame):
             yield g["unit_id"].iat[i], g["unit_id"].iat[j], bounds[i], bounds[j], g["iso3"].iat[i], g["iso3"].iat[j]
 
 
-def build_land_borders(adm0: gpd.GeoDataFrame, adm1: gpd.GeoDataFrame, zones: list, log=None) -> gpd.GeoDataFrame:
-    """`zones`: geometries of the disputed areas (adm0_disputed_unassigned and contested_areas)."""
-    zone = shapely.buffer(c.union_clean(zones), LINE_TOL_DEG, quad_segs=1) if len(zones) else None
-    if zone is not None:
-        shapely.prepare(zone)
+def _as_line(parts: list):
+    parts = sorted(parts, key=lambda g: (g.bounds, g.length))
+    return parts[0] if len(parts) == 1 else shapely.multilinestrings(parts)
+
+
+def _merged(parts: list) -> list:
+    return _line_parts(shapely.line_merge(shapely.multilinestrings(parts))) if parts else []
+
+
+def contested_edges(contested):
+    """The outlines of the contested territories, widened by LINE_TOL_DEG, or None. Territories with the same controlled_by
+    and claimed_by are united first: the line between them is not disputed."""
+    if contested is None or not len(contested):
+        return None
+    edges = []
+    for _, group in contested.groupby(["controlled_by", "claimed_by"], sort=True):
+        geoms = list(group.geometry.values)
+        if len(geoms) > 1:   # close slivers narrower than the line tolerance, so they do not count as an edge
+            area = shapely.union_all(shapely.buffer(geoms, LINE_TOL_DEG, quad_segs=1))
+            area = shapely.buffer(area, -LINE_TOL_DEG, quad_segs=1)
+        else:
+            area = geoms[0]
+        edges.append(shapely.buffer(shapely.boundary(area), LINE_TOL_DEG, quad_segs=1))
+    zone = shapely.union_all(edges)
+    shapely.prepare(zone)
+    return zone
+
+
+def _reach(line) -> float:
+    """Diagonal of the bounding box: how far a stretch goes, whatever its zigzags."""
+    x0, y0, x1, y1 = line.bounds
+    return float(np.hypot(x1 - x0, y1 - y0))
+
+
+def split_by_zone(line, zone) -> tuple:
+    """(disputed part or None, rest or None). A stretch inside the zone that reaches less than MIN_DISPUTED_DEG (a line that
+    only touches the territory) goes with the rest; a leftover of the rest shorter than MIN_LINE_DEG goes with the disputed part."""
+    if zone is None or not shapely.intersects(zone, line):
+        return None, line
+    inside = _merged(_line_parts(shapely.intersection(line, zone)))
+    on = [p for p in inside if _reach(p) >= MIN_DISPUTED_DEG]
+    if not on:
+        return None, line
+    outside = _merged(_line_parts(shapely.difference(line, zone)) + [p for p in inside if _reach(p) < MIN_DISPUTED_DEG])
+    rest = [p for p in outside if p.length >= MIN_LINE_DEG]
+    if not rest:
+        return line, None
+    on = _merged(on + [p for p in outside if p.length < MIN_LINE_DEG])
+    return _as_line(on), _as_line(rest)
+
+
+def build_land_borders(adm0: gpd.GeoDataFrame, adm1: gpd.GeoDataFrame, contested, log=None) -> gpd.GeoDataFrame:
+    """`contested`: the layer contested_areas (territories with extent = whole). A pair of units gives one line, or two where
+    only a stretch of the border is disputed: the second has the suffix ':d'. Other disputed layers do not count."""
+    zone = contested_edges(contested)
     rows = []
 
-    def add(level, a, b, ba, bb, ia, ib):
+    def add(number, a, b, ba, bb, ia, ib):
         line = shared_edge(ba, bb)
         if line is None:
             return
-        rows.append(dict(line_id=f"L{level}:{a}|{b}", level=level, unit_a=a, unit_b=b, iso3_a=ia, iso3_b=ib,
-                         disputed=bool(zone is not None and shapely.intersects(zone, line)), geometry=line))
+        on, rest = split_by_zone(line, zone)
+        for part, disputed in ((rest, False), (on, True)):
+            if part is not None:
+                rows.append(dict(line_id=f"L{number}:{a}|{b}" + (":d" if disputed else ""), level=f"ADM{number}",
+                                 unit_a=a, unit_b=b, iso3_a=ia, iso3_b=ib, disputed=disputed, geometry=part))
 
     for pair in _pairs(adm0):
         add(0, *pair)
@@ -145,7 +207,7 @@ def build_land_borders(adm0: gpd.GeoDataFrame, adm1: gpd.GeoDataFrame, zones: li
             for pair in _pairs(group):
                 add(1, *pair)
     if log:
-        log(f"  land borders: {len(rows) - n0} lines between ADM1 units")
+        log(f"  land borders: {len(rows) - n0} lines between ADM1 units, {sum(r['disputed'] for r in rows)} disputed line(s) in all")
     return gpd.GeoDataFrame(rows, crs=c.CRS_WGS84)
 
 
@@ -376,22 +438,38 @@ def check_unit_changes(changes_path: Path, prev_adm1, adm1) -> dict:
 
 
 def check_land_borders(out_dir: Path, adm0, adm1) -> dict:
-    """18: every pair once; no line runs along a coast (every line lies on the boundary of both its units)."""
+    """18: a pair has at most one plain and one disputed line, which do not overlap; no line runs along a coast (every line
+    lies on the boundary of both its units); every disputed line lies on the edge of a territory of contested_areas."""
     path = out_dir / "display" / f"{LINES_NAME}.parquet"
     if not path.exists():
         return {"passed": False, "problems": [f"{path.name} is missing"], "n_lines": 0}
     lines = gpd.read_parquet(path)
+    zone = contested_edges(gpd.read_parquet(out_dir / "display" / "contested_areas.parquet"))
+    wide = shapely.buffer(zone, LINE_TOL_DEG, quad_segs=1) if zone is not None else None
     problems = []
-    keys = [(r.level, *sorted((r.unit_a, r.unit_b))) for r in lines.itertuples()]
-    if len(set(keys)) != len(keys):
-        problems.append("a pair of units occurs twice")
+    pairs: dict = {}
+    for r in lines.itertuples():
+        pairs.setdefault((r.level, *sorted((r.unit_a, r.unit_b))), []).append(r)
+    for key, rows in pairs.items():
+        flags = [bool(r.disputed) for r in rows]
+        if len(rows) > 2 or len(set(flags)) != len(flags):
+            problems.append(f"{key}: {len(rows)} lines, disputed = {flags}")
+        elif len(rows) == 2:
+            plain, on = sorted(rows, key=lambda r: bool(r.disputed))
+            over = shapely.intersection(plain.geometry, shapely.buffer(on.geometry, 1e-8, quad_segs=1)).length
+            if over > MIN_LINE_DEG:
+                problems.append(f"{key}: the two lines overlap by {over:.6f} deg")
     bounds = {}
-    for level, gdf in ((0, adm0), (1, adm1)):
+    for level, gdf in (("ADM0", adm0), ("ADM1", adm1)):
         for uid, geom in zip(gdf["unit_id"], gdf.geometry):
             bounds[(level, uid)] = shapely.boundary(geom)
+    geod = Geod(ellps="WGS84")
+    disputed = []
     for r in lines.itertuples():
-        if r.unit_a == r.unit_b or (r.level == 0) != (r.iso3_a != r.iso3_b):
-            problems.append(f"{r.line_id}: wrong pair for level {r.level}")
+        if r.level not in ("ADM0", "ADM1") or r.unit_a == r.unit_b or (r.level == "ADM0") != (r.iso3_a != r.iso3_b):
+            problems.append(f"{r.line_id}: wrong pair for level {r.level!r}")
+        if r.line_id.endswith(":d") != bool(r.disputed):
+            problems.append(f"{r.line_id}: disputed = {r.disputed}")
         for uid in (r.unit_a, r.unit_b):
             bound = bounds.get((r.level, uid))
             if bound is None:
@@ -403,9 +481,43 @@ def check_land_borders(out_dir: Path, adm0, adm1) -> dict:
             off = shapely.difference(r.geometry, shapely.buffer(near, 2 * LINE_TOL_DEG, quad_segs=1)).length
             if off > MIN_LINE_DEG:
                 problems.append(f"{r.line_id}: {off:.6f} deg of the line is not on the boundary of {uid}")
+        if r.disputed:
+            away = [q.length for q in _line_parts(r.geometry if wide is None else shapely.difference(r.geometry, wide))]
+            if wide is None or max(away, default=0.0) > MIN_LINE_DEG:
+                problems.append(f"{r.line_id}: disputed, but not on the edge of a contested area")
+            disputed.append(dict(line_id=r.line_id, km=round(geod.geometry_length(r.geometry) / 1000, 1)))
     return {"passed": not problems, "problems": problems[:50], "n_problems": len(problems), "n_lines": len(lines),
-            "n_level0": int((lines["level"] == 0).sum()), "n_level1": int((lines["level"] == 1).sum()),
-            "n_disputed": int(lines["disputed"].sum())}
+            "n_level0": int((lines["level"] == "ADM0").sum()), "n_level1": int((lines["level"] == "ADM1").sum()),
+            "n_disputed": int(lines["disputed"].sum()), "disputed_lines": sorted(disputed, key=lambda x: x["line_id"])}
+
+
+# a path on this computer: a drive letter that is not the end of a longer word (so not the "s:" of https://)
+_DRIVE_PATH = re.compile(r"""(?<![A-Za-z])[A-Za-z]:[\\/][^;"'\n]*""")
+
+
+def without_local_paths(obj, roots: list):
+    """A copy of a report without paths of this computer. `roots`: (folder, prefix) pairs; a path under a folder becomes
+    prefix + the path from it, with '/'. A drive path under none of them keeps its last name only, as 'local:<name>'."""
+    rules = []
+    for folder, prefix in sorted(((str(f), x) for f, x in roots if f is not None), key=lambda v: -len(v[0])):
+        parts = [re.escape(q) for q in re.split(r"[\\/]+", folder.rstrip("\\/"))]
+        rules.append((re.compile(r"[\\/]+".join(parts) + r"""(?![^\\/;"'\n])[\\/]*([^;"'\n]*)""", re.IGNORECASE), prefix))
+
+    def text(value: str) -> str:
+        for rx, prefix in rules:
+            value = rx.sub(lambda m, prefix=prefix: prefix + re.sub(r"[\\/]+", "/", m.group(1)), value)
+        return _DRIVE_PATH.sub(lambda m: "local:" + re.split(r"[\\/]+", m.group(0).rstrip("\\/"))[-1], value)
+
+    def walk(value):
+        if isinstance(value, dict):
+            return {walk(k): walk(v) for k, v in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [walk(v) for v in value]
+        if isinstance(value, Path):
+            return text(str(value))
+        return text(value) if isinstance(value, str) else value
+
+    return walk(obj)
 
 
 ATTRIBUTES_040 = ["iso3", "level", "parent_id", "name", "method", "source", "source_vintage", "license",

@@ -21,7 +21,7 @@ Run (from repo root, after build_boundaries.py):
 
 v0.4.0 additions (SPEC_BND_boundaries_v0_4_0.md r3): national table _v040; check 3 for the countries of 0.4.0 subtracts all earlier
   ADM1 and the disputed holes; check 9 with --prev-release v0.3.0; check 13 also ties every unit to adm1_names_v040.csv; report only:
-  coverage_v040.csv and neighbour_losses_v040.csv.
+  coverage_v050.csv and neighbour_losses_v050.csv.
 
 v0.5.0 additions (SPEC_BND_v0_5_0.md r5 S6): national table _v050, names adm1_names_v050.csv; check 9 with --prev-release v0.4.0
   (default) and --prev-dir; checks 14-18 (bnd_release.py): registry = table, adm1_status, composition, unit_changes, land borders.
@@ -400,9 +400,9 @@ def coverage_report_v040(out_dir: Path, adm0, adm1, lakes_union, table: pd.DataF
                                        source_km2=round(ku, 1), into_neighbours_km2=round(k, 1), pct=round(100 * k / ku, 1)))
         log(f"  coverage {iso3}: {countries[-1]['no_adm1_pct']} % of ADM0 in no unit")
     if countries:
-        pd.DataFrame(countries).to_csv(out_dir / "coverage_v040.csv", index=False, encoding="utf-8-sig")
+        pd.DataFrame(countries).to_csv(out_dir / "coverage_v050.csv", index=False, encoding="utf-8-sig")
         pd.DataFrame(losses, columns=["iso3", "unit_id", "name", "source_km2", "into_neighbours_km2", "pct"]).to_csv(
-            out_dir / "neighbour_losses_v040.csv", index=False, encoding="utf-8-sig")
+            out_dir / "neighbour_losses_v050.csv", index=False, encoding="utf-8-sig")
     return {"n_countries": len(countries), "warnings_over_1_pct": [x for x in countries if x["warning"]],
             "countries": countries, "units_losing_over_10_pct_into_neighbours": losses}
 
@@ -564,29 +564,40 @@ def check_contested(out_dir: Path, boundaries_dir: Path, adm0, adm1) -> dict:
         frame = dict(zip(adm0["unit_id"], adm0.geometry))
         frame.update(dict(zip(adm1["unit_id"], adm1.geometry)))
         adm0_ids = set(adm0["unit_id"])
-        if len(layer) != n_csv:
-            problems.append(f"layer has {len(layer)} zones, CSV has {n_csv} rows")
-        for r in df.itertuples():
+        extent = df["extent"].str.strip() if "extent" in df.columns else pd.Series([""] * len(df), index=df.index)
+        whole = sorted(df.loc[extent == "whole", "area_id"])
+        if sorted(layer["area_id"]) != whole:
+            problems.append(f"layer has {sorted(layer['area_id'])}, rows with extent = whole: {whole}")
+        in_whole: dict = {}
+        for r, ext in zip(df.itertuples(), extent):
+            if ext not in ("whole", "part"):
+                problems.append(f"{r.area_id}: extent {ext!r}")
             ids = [x.strip() for x in r.frame_unit_ids.split(";") if x.strip()]
             absent = [x for x in ids if x not in frame]
             if absent or not ids:
                 problems.append(f"{r.area_id}: frame_unit_ids not found: {absent}")
                 continue
-            expect = c.union_clean([frame[x] for x in ids])
+            for fld in ("controlled_by", "claimed_by"):
+                bad = [x for x in getattr(r, fld).split(";") if x.strip() and x.strip() not in adm0_ids]
+                if bad or (fld == "claimed_by" and not getattr(r, fld).strip()):
+                    problems.append(f"{r.area_id}: {fld} not ADM0 unit(s): {bad or 'empty'}")
+            for fld in ("name", "label"):
+                if not getattr(r, fld).isascii():
+                    problems.append(f"{r.area_id}: {fld} is not English/ASCII (G7)")
+            if ext != "whole":
+                continue
+            for x in ids:
+                if x in in_whole:
+                    problems.append(f"{r.area_id}: {x} is already in {in_whole[x]}")
+                in_whole[x] = r.area_id
             got = layer.loc[layer["area_id"] == r.area_id, "geometry"]
             if len(got) != 1:
                 problems.append(f"{r.area_id}: not in the layer")
                 continue
+            expect = c.union_clean([frame[x] for x in bp.contested_outline_ids(ids, adm0_ids)])
             sd = c.area_km2(shapely.symmetric_difference(got.iloc[0], expect))
             if sd > 1e-6:
                 problems.append(f"{r.area_id}: geometry differs from the union of frame units by {sd:.6f} km2")
-            for fld in ("controlled_by", "claimed_by"):
-                bad = [x for x in getattr(r, fld).split(";") if x.strip() not in adm0_ids]
-                if bad:
-                    problems.append(f"{r.area_id}: {fld} not ADM0 unit(s): {bad}")
-            for fld in ("name", "label"):
-                if not getattr(r, fld).isascii():
-                    problems.append(f"{r.area_id}: {fld} is not English/ASCII (G7)")
     ov = c.pairwise_overlaps(layer.assign(unit_id=layer["area_id"])) if len(layer) > 1 else []
     if ov:
         problems.append(f"zones overlap: {ov}")
@@ -716,7 +727,9 @@ def check_national_adm1(out_dir: Path, boundaries_dir: Path, adm0, adm1, registr
                     problems.append(f"{iso3}: coordinates have more than {decimals} decimals (analysis {da}, display {dd})")
         # input files recorded
         srcs = [s for s in rep.get("sources", []) if s.get("iso3") == iso3]
-        if len(srcs) != len(trows) or any(not _re.fullmatch(r"[0-9a-f]{64}", str(s.get("sha256", ""))) or s["sha256"] not in meta_sha for s in srcs):
+        # a part whose file has its own publisher (input_publisher) has two records: the outlines and the file
+        n_records = len(trows) + int((trows["input_publisher"] != "").sum())
+        if len(srcs) != n_records or any(not _re.fullmatch(r"[0-9a-f]{64}", str(s.get("sha256", ""))) or s["sha256"] not in meta_sha for s in srcs):
             problems.append(f"{iso3}: SHA-256 of the input file(s) is not recorded in meta.json sources")
         # names / ISO codes
         rv = review[review["unit_id"].isin(g["unit_id"])]
@@ -1107,7 +1120,7 @@ def main() -> int:
         "check_12_adm0_transfers": r12,
         "check_13_national_adm1": r13,
         "plan_adm1_clip_losses": clip_losses,
-        "coverage_v040_report_only": cov,
+        "coverage_report_only": cov,
         **new_checks,
     }
     overall_passed = all([r1["passed"], r2["passed"], r3["passed"], r4["passed"], r5["passed"],
@@ -1115,6 +1128,8 @@ def main() -> int:
                          + [res["passed"] for res in new_checks.values()])
     report["overall_passed"] = overall_passed
 
+    report = br.without_local_paths(report, [(out_dir.resolve(), "out:"), (args.sources_dir.resolve(), "sources:"),
+                                             (args.boundaries_dir.resolve().parent, "repo:")])
     (out_dir / "validation_report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8"
     )

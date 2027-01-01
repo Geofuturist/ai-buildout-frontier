@@ -596,7 +596,7 @@ def main() -> int:
     # The timed stack dump is OFF by default: twice (PHL 17.11, IDN 17.11) the process vanished in the middle of such a dump, without any
     # error message (the dump reads the frames of the main thread without holding the GIL). ABF_STACK_DUMP=1 switches it on again.
     faulthandler.enable()  # a real crash (access violation) now prints its own message
-    log("code version: 0.5.0 build 6 (01.01.2027)")
+    log("code version: 0.5.0 build 7, code 10 (01.01.2027)")
     if os.environ.get("ABF_STACK_DUMP") == "1":
         faulthandler.dump_traceback_later(300, repeat=True)
 
@@ -790,8 +790,7 @@ def main() -> int:
     log("display/adm0, adm1, adm2, contested_areas, adm0_disputed_unassigned written")
 
     # v0.5.0 (SPEC S4.5, S5): land borders, adm1_status, unit_changes
-    zones = list(holes_wl[holes_wl["kind"] == "disputed_unassigned"].geometry.values) + list(contested.geometry.values)
-    lines = br.build_land_borders(adm0, display_adm1, zones, log=log)
+    lines = br.build_land_borders(adm0, display_adm1, contested, log=log)
     c.write_parquet(lines, out_dir / "display" / f"{br.LINES_NAME}.parquet", sort_col="line_id")
     c.write_geojson_gz(lines, out_dir / "display" / f"{br.LINES_NAME}.geojson.gz", sort_col="line_id")
     status = br.build_adm1_status(adm0, display_adm1, reasons_path)
@@ -819,9 +818,13 @@ def main() -> int:
     if nat_analysis:
         log(f"analysis/ national ADM1: {len(nat_analysis)} file(s) written")
         pd.DataFrame(nat_review).sort_values("unit_id").to_csv(out_dir / bn.UNITS_NAME, index=False, encoding="utf-8")
-        (out_dir / bn.REPORT_NAME).write_text(json.dumps(
+        # published: paths are written from the input root, not as they are on this computer (SPEC S11 p.10)
+        roots = [(args.input_root.resolve(), ""), (bn.DOWNLOADS_ROOT, "downloads:"), (bn.EXTRACT_DIR, "extracted:"),
+                 (args.sources_dir.resolve(), "sources:"), (out_dir.resolve(), "out:"), (args.boundaries_dir.resolve().parent, "repo:")]
+        (out_dir / bn.REPORT_NAME).write_text(json.dumps(br.without_local_paths(
             {"countries": nat_report, "sources": nat_sources, "extras": nat_extras,
-             "analysis_files": {k: v[1] for k, v in nat_analysis.items()}}, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+             "analysis_files": {k: v[1] for k, v in nat_analysis.items()}}, roots), ensure_ascii=False, indent=2, default=str),
+            encoding="utf-8")
 
     # --- unit_hashes.csv (reproducibility check, SPEC S8) ---
     write_unit_hashes([adm0, display_adm1, display_adm2], out_dir / "unit_hashes.csv")

@@ -1,11 +1,11 @@
 unit_id,change,from_unit_ids,basis_en,document_url,effective_date,area_diff_pct
-AGO-1-BGO,territory_changed,,"Law No. 29/11 of September 1, 2011, art. 2: Icolo e Bengo and Quiçama were detached from Bengo; version 0.4.0 still showed them in Bengo",https://lex.ao/docs/assembleia-nacional/2011/lei-n-o-29-11-de-01-de-setembro/,,63.7
+AGO-1-BGO,territory_changed,,"Law No. 13/84 of June 16, 1984: Bula Atumba, Dembos (Quibaxe) and Pango Aluquém were attached to Bengo; Law No. 29/11 of September 1, 2011, art. 2: Icolo e Bengo and Quiçama were detached from it; version 0.4.0 showed neither change",https://lex.ao/docs/assembleia-nacional/2016/lei-n-o-18-16-de-17-de-outubro/;https://lex.ao/docs/assembleia-nacional/2011/lei-n-o-29-11-de-01-de-setembro/,,63.7
 AGO-1-BGU,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,3.1
 AGO-1-BIE,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,0.8
 AGO-1-CAB,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,1.5
 AGO-1-CCU,removed,,"INE Angola, summary report of the final results of the 2024 census (Relatório Síntese dos Resultados Definitivos, RGPH 2024), tables by province; same list in Law No. 14/24, art. 2(3)",https://www.ine.gov.ao/Arquivos/arquivosCarregados/Carregados/Publicacao_638992698392651704.pdf,2025-01-01,
 AGO-1-CNN,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,0.4
-AGO-1-CNO,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,19.5
+AGO-1-CNO,territory_changed,,"Law No. 13/84 of June 16, 1984, as cited in Law No. 18/16 of October 17, 2016: Bula Atumba, Dembos (Quibaxe) and Pango Aluquém were moved from Cuanza Norte to Bengo; version 0.4.0 still showed them in Cuanza Norte",https://lex.ao/docs/assembleia-nacional/2016/lei-n-o-18-16-de-17-de-outubro/,,19.5
 AGO-1-CUS,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,2.1
 AGO-1-HUA,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,1.3
 AGO-1-HUI,source_changed,,"new source or edition of the lines: World Bank, World Bank Official Boundaries",https://datacatalog.worldbank.org/search/dataset/0038272,,0.8
@@ -392,11 +392,12 @@ GMB-1-M,renamed,,name corrected: Central River Division -> Central River Region,
 GMB-1-N,renamed,,name corrected: North Bank Division -> North Bank Region,https://policies.gov.gm/d/6d4b253b-ef9d-11f0-b086-029254d29bb1,,
 GMB-1-U,renamed,,name corrected: Upper River Division -> Upper River Region,https://policies.gov.gm/d/6d4b253b-ef9d-11f0-b086-029254d29bb1,,
 GMB-1-W,renamed,,name corrected: West Coast Division -> West Coast Region,https://policies.gov.gm/d/6d4b253b-ef9d-11f0-b086-029254d29bb1,,
-GRL-1-AV,added,,"Statistics Greenland, population on January 1 by municipality",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
-GRL-1-KU,added,,"Statistics Greenland, population on January 1 by municipality",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
-GRL-1-QE,added,,"Statistics Greenland, population on January 1 by municipality",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
-GRL-1-QT,added,,"Statistics Greenland, population on January 1 by municipality",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
-GRL-1-SM,added,,"Statistics Greenland, population on January 1 by municipality",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
+GRL-1-AV,added,,"Statistics Greenland, population on January 1 by municipality: five municipalities and a separate row for the population outside them",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
+GRL-1-KU,added,,"Statistics Greenland, population on January 1 by municipality: five municipalities and a separate row for the population outside them",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
+GRL-1-QE,added,,"Statistics Greenland, population on January 1 by municipality: five municipalities and a separate row for the population outside them",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
+GRL-1-QT,added,,"Statistics Greenland, population on January 1 by municipality: five municipalities and a separate row for the population outside them",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
+GRL-1-SM,added,,"Statistics Greenland, population on January 1 by municipality: five municipalities and a separate row for the population outside them",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
+GRL-1-XNP,added,,"Statistics Greenland, population on January 1 by municipality: five municipalities and a separate row for the population outside them",https://stat.gl/en/statistics/inuit/BE/status_jan.html,,
 GUM-1-6601004650,added,,"USGS, Geographic Names Information System, FederalCodes_GU",https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/FederalCodes/FedCodes_GU_Text.zip,,
 GUM-1-6601013100,added,,"USGS, Geographic Names Information System, FederalCodes_GU",https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/FederalCodes/FedCodes_GU_Text.zip,,
 GUM-1-6601017650,added,,"USGS, Geographic Names Information System, FederalCodes_GU",https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/FederalCodes/FedCodes_GU_Text.zip,,

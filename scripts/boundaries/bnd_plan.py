@@ -45,7 +45,7 @@ PLAN_COLUMNS = ["iso3", "unit_id", "unit_code_iso", "name", "ne_adm1_codes", "me
 ALLOWED_PLAN_METHODS = {"ne_as_is", "ne_dissolve"}
 CONTESTED_COLUMNS = [
     "area_id", "frame_unit_ids", "name", "controlled_by", "claimed_by", "control_since", "label",
-    "source_control", "source_claim", "checked_at", "checked_by",
+    "source_control", "source_claim", "checked_at", "checked_by", "extent",
 ]
 CONTESTED_OUTPUT_FIELDS = ["area_id", "name", "controlled_by", "claimed_by", "control_since", "label"]
 
@@ -377,9 +377,17 @@ def land_coverage(ne_adm1_raw: gpd.GeoDataFrame, adm0: gpd.GeoDataFrame, whiteli
 # S2.6 -- contested_areas
 # --------------------------------------------------------------------------
 
+def contested_outline_ids(ids: list[str], adm0_ids: set[str]) -> list[str]:
+    """The units that make the polygon of a row. A row that names a whole country gives the ADM0 outline of it only: its
+    ADM1 units stay in the row for the unit cards, but their lines come from another source, with their own coast."""
+    whole = {x for x in ids if x in adm0_ids}
+    return [x for x in ids if x in whole or x.split("-", 1)[0] not in whole]
+
+
 def build_contested_areas(path: Path, frame_by_id: dict[str, object], adm0_ids: set[str]):
     """Reads boundaries/contested_areas.csv (written by [RES6]; this code never edits it). Geometry = union of the
-    already-built frame units named in frame_unit_ids. Returns (GeoDataFrame, problems). Empty file -> empty layer."""
+    already-built frame units named in frame_unit_ids. The layer holds the rows with extent = whole; a row with
+    extent = part (a part of a unit is contested) stays in the CSV only. Returns (GeoDataFrame, problems, rows in the CSV)."""
     cols = CONTESTED_OUTPUT_FIELDS
     if not path.exists():
         return gpd.GeoDataFrame({k: [] for k in cols}, geometry=[], crs=c.CRS_WGS84), [], 0
@@ -391,21 +399,32 @@ def build_contested_areas(path: Path, frame_by_id: dict[str, object], adm0_ids: 
     rows = []
     if df["area_id"].duplicated().any():
         problems.append("duplicate area_id")
+    in_whole: dict = {}
     for r in df.itertuples():
         ids = [x.strip() for x in r.frame_unit_ids.split(";") if x.strip()]
         absent = [x for x in ids if x not in frame_by_id]
+        extent = r.extent.strip()
+        if extent not in ("whole", "part"):
+            problems.append(f"{r.area_id}: extent must be 'whole' or 'part', not {extent!r}")
         if not ids or absent:
             problems.append(f"{r.area_id}: frame_unit_ids not in the build: {absent or 'empty'}")
             continue
         for fld in ("controlled_by", "claimed_by"):
             bad = [x for x in getattr(r, fld).split(";") if x.strip() and x.strip() not in adm0_ids]
-            if bad or not getattr(r, fld).strip():
+            empty = fld == "claimed_by" and not getattr(r, fld).strip()   # controlled_by may be empty: no country code
+            if bad or empty:
                 problems.append(f"{r.area_id}: {fld} not ADM0 unit(s): {bad or 'empty'}")
         for fld in ("name", "label"):
             txt = getattr(r, fld)
             if not txt.isascii():
                 problems.append(f"{r.area_id}: {fld} is not English/ASCII (G7)")
-        geom = c.union_clean([frame_by_id[x] for x in ids])
+        if extent != "whole":
+            continue
+        for x in ids:
+            if x in in_whole:
+                problems.append(f"{r.area_id}: {x} is already in {in_whole[x]} (one row with extent = whole per unit)")
+            in_whole[x] = r.area_id
+        geom = c.union_clean([frame_by_id[x] for x in contested_outline_ids(ids, adm0_ids)])
         rows.append(dict(area_id=r.area_id, name=r.name, controlled_by=r.controlled_by, claimed_by=r.claimed_by,
                          control_since=r.control_since, label=r.label, geometry=geom))
     gdf = gpd.GeoDataFrame(rows, crs=c.CRS_WGS84) if rows else gpd.GeoDataFrame({k: [] for k in cols}, geometry=[], crs=c.CRS_WGS84)

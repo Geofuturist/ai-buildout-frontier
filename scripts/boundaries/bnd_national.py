@@ -143,7 +143,11 @@ NEW_WAVES = ("0.4.0", "0.5.0")
 #         'nearest'      the same polygons, each takes code_field of the nearest object of the source file
 #   require_pages        ' ;; '-separated saved pages of the source that the rights search must find and read
 #   source 'downloads:<path>' = a file given relative to --downloads-root;  name_field 'A|B' = first non-empty column
-V050_COLUMNS = ["unit_source", "frame", "require_pages"]
+#   input_publisher, input_product   the file that is read has another publisher than the outlines of the units (frame = ...):
+#                        meta.json gets two records, the file (publisher, product, license, attribution of the file) and the outlines
+#                        (publisher, product with outline_url, outline_license, outline_attribution and the hash of the ADM0 polygon)
+V050_COLUMNS = ["unit_source", "frame", "require_pages", "input_publisher", "input_product",
+                "outline_url", "outline_license", "outline_attribution"]
 DOWNLOADS_ROOT = Path(r"D:\GISData\Boundaries\preflight_v050\downloads")
 EXTRACT_DIR = Path(tempfile.gettempdir()) / "abf_bnd_extract"
 _UNPACKED: dict = {}  # archive hash -> (folder, its files), for this run only
@@ -680,6 +684,19 @@ def names_of(gdf, name_field: str) -> pd.Series:
     return out
 
 
+def source_records(iso3: str, r, i: dict) -> list[dict]:
+    """The meta.json record(s) of one part. One, unless the file read has its own publisher (column input_publisher)."""
+    rec = dict(publisher=r["publisher"], product=r["product"], url=r["url"], retrieved_at=i["retrieved_at"], sha256=i["sha256"],
+               license=r["license"], iso3=iso3, file=i["file"], attribution=r["attribution"])
+    if not r["input_publisher"]:
+        return [rec]
+    if not (r["frame"] and r["outline_url"] and r["outline_license"] and r["outline_attribution"]):
+        raise c.BuildError(f"{iso3}: input_publisher needs frame, outline_url, outline_license and outline_attribution")
+    outlines = dict(rec, url=r["outline_url"], license=r["outline_license"], attribution=r["outline_attribution"],
+                    retrieved_at="", sha256=i["frame_sha256"], file="ADM0 of this build")
+    return [outlines, dict(rec, publisher=r["input_publisher"], product=r["input_product"])]
+
+
 def read_country(root: Path, rows: pd.DataFrame, names040: Optional[pd.DataFrame] = None,
                  frame_geom=None) -> tuple[gpd.GeoDataFrame, list[dict]]:
     """All parts of a country -> units (code, name_src, src_ref, part, geometry, + per-part table fields)."""
@@ -714,6 +731,8 @@ def read_country(root: Path, rows: pd.DataFrame, names040: Optional[pd.DataFrame
         else:
             info.update(file=fpath.name, path=str(fpath), sha256=_sha(fpath),
                         retrieved_at=time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(fpath.stat().st_mtime)))
+        if frame:
+            info["frame_sha256"] = hashlib.sha256(shapely.to_wkb(frame_geom)).hexdigest()
         info.update(iso3=iso3, part=int(row["part"]), n_units=len(units), expected=int(row["expected_units"]))
         if row["merge"]:
             units, minfo = apply_merge(iso3, units, row["merge"])
@@ -2460,7 +2479,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
         if wave040:
             rep.update(added_in=rows["added_in"].iloc[0], outside_stop_share=outside_stop, outside_reason=rows["outside_reason"].iloc[0],
                        clip_to_adm0=clip_info, neighbours=nb)
-        rep.update(n_units=len(units), parts=[{k: v for k, v in i.items() if k not in ("columns", "source_codes")} for i in infos],
+        rep.update(n_units=len(units), parts=[{k: v for k, v in i.items() if k not in ("columns", "source_codes", "frame_sha256")} for i in infos],
                    coord_decimals=decimals or None, seconds=round(time.time() - t0, 1),
                    clean_mode=clean_mode, simplify=("yes" if simplify_on else "no"), coverage_cleaning=crep, simplification=ssum, rounding=rrep, neighbour_mask_adm1_countries=sorted(
                        set(pub["iso3"]) & set(nb)) if pub is not None and len(pub) else [],
@@ -2471,8 +2490,7 @@ def build_national_adm1(root: Path, table_path: Path, names_path: Path, adm0: gp
             log(f"  KOR merged unit creation date: {kd['date']} ({kd['note']})")
         report[iso3] = rep
         for i, (_, r) in zip(infos, rows.iterrows()):
-            sources.append(dict(publisher=r["publisher"], product=r["product"], url=r["url"], retrieved_at=i["retrieved_at"],
-                                sha256=i["sha256"], license=r["license"], iso3=iso3, file=i["file"], attribution=r["attribution"]))
+            sources.extend(source_records(iso3, r, i))
         log(f"  {iso3}: {len(units)} units; outside ADM0 before/after {rep['outside_adm0_km2_before']}/{rep['outside_adm0_km2_after']} km2; "
             f"land gap {rep['land_gap_initial_km2']} -> {rep['land_gap_residual_km2']} km2 ({rep['seconds']}s)")
     display = gpd.GeoDataFrame(display_rows, crs=c.CRS_WGS84)

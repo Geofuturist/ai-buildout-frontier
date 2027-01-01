@@ -18,7 +18,7 @@ units of v0.3.0 are unchanged (`validate_boundaries.py --prev-release v0.3.0`).
 | `boundaries/adm1_names_v040.csv` | source code → CLDR code and name; the build links units by source code only, any mismatch with the source stops it |
 | `bnd_national.py --check-v040` | takes minutes: new countries only; reading, codes, names, simplification, nested units; no conforming to neighbours |
 | `national_adm1_units_v040.csv`, `national_adm1_report_v040.json` | in the output: all 62 national countries |
-| `coverage_v040.csv`, `neighbour_losses_v040.csv` | written by the validator: share of ADM0 without ADM1 for the new countries; units losing more than 10 % into neighbours (report only) |
+| `coverage_v050.csv`, `neighbour_losses_v050.csv` (`…_v040` before 0.5.0) | written by the validator: share of ADM0 without ADM1 for the new countries; units losing more than 10 % into neighbours (report only) |
 
 World Bank inputs are not downloaded (`<input-root>\_WB\manual`, the dataset page in `_WB\pages`). HDX files are downloaded by
 `fetch_boundary_sources.py --input-root ...` (files already present are not touched). Since v0.4.0 the build itself writes the
@@ -80,8 +80,8 @@ excludes the country (the expected total is then 387; remove the registry row).
 | `boundaries/boundary_registry.csv` | registry of build methods by country (edited by hand) |
 | `boundaries/adm0_overrides.csv` | table of ADM0 overrides where `ISO_A3_EH == "-99"` (SPEC §4.1) |
 | `boundaries/adm1_plan.csv` | v0.2.0: ADM1 plan, 1,578 units of 104 countries (`unit_id`, ISO code, English CLDR name, NE codes, method); from `abf-scratch` `f877a30`, rows `decision = release`. **The plan differs from `f877a30` in exactly two rows**: `RUS-1-35` (Crimea) and `RUS-1-67` (Sevastopol) instead of `UKR-1-43` and `UKR-1-40`, OKATO codes, `match_via = national_code_okato` (edit: `apply_crimea_to_rus.py`) |
-| `boundaries/adm1_leftovers.csv` | parts of ADM0 without ADM1 (rule P7(b)): 10 rows from v0.2.0, one added in v0.4.0 (KHM) and three in v0.5.0 (COK, GRL, SYC); for reference, not used by the build |
-| `boundaries/national_sources_v050.csv` | v0.5.0: the country table of the build (114 countries). The v0.4.0 table with the new countries and the replaced sources |
+| `boundaries/adm1_leftovers.csv` | parts of ADM0 without ADM1 (rule P7(b)): 10 rows from v0.2.0, one added in v0.4.0 (KHM) and two in v0.5.0 (COK, SYC); for reference, not used by the build |
+| `boundaries/national_sources_v050.csv` | v0.5.0: the country table of the build (114 countries). The v0.4.0 table with the new countries and the replaced sources. `input_publisher`/`input_product`: the publisher of the file read, where it is not that of the outlines; `outline_*`: url, license and attribution of the outlines then (two records in `meta.json`) |
 | `boundaries/adm1_names_v050.csv` | v0.5.0: names and `unit_id` of the new units, one row per source unit |
 | `boundaries/adm1_documents_v050.csv` | v0.5.0: the document on the current division of each of the 217 countries with ADM1 |
 | `boundaries/adm1_reasons_v050.csv` | v0.5.0: why each of the other 25 territories has no ADM1 |
@@ -90,7 +90,7 @@ excludes the country (the expected total is then 387; remove the registry row).
 | `boundaries/code_overrides.csv` | v0.2.0: corrections of CLDR/NE codes and national codes (`mode = national_code`, columns `unit_code`, `code_scheme`: OKATO 35 and 67 for Crimea and Sevastopol); for reference (the plan already reflects them) |
 | `boundaries/adm0_patches.csv` | v0.2.0: corrections of ADM0: Adjara to Georgia (three rows in all); the column `from_iso3` is filled in two transfer rows: Crimea and Sevastopol move from UKR to RUS (decision of V, 18 October, SPEC r6 §2.9); only what is listed, no automatic "to the nearest country" |
 | `boundaries/name_overrides.csv` | v0.2.0: corrected names (France: 6 rows; `CHN-1-NM` "Inner Mongolia" as in CLDR is the 7th); applied to `name` at all levels |
-| `boundaries/contested_areas.csv` | v0.2.0: the "actual control" layer (rows are written by RES; the build does not edit the file; an empty file is allowed) |
+| `boundaries/contested_areas.csv` | v0.2.0: the "actual control" layer (rows are written by RES; the build does not edit the file; an empty file is allowed). Since v0.5.0 the column `extent`: `whole` rows form the layer (a row that names a whole country gives its ADM0 outline only, without its ADM1 units), `part` rows (a part of a unit) stay in the CSV; `controlled_by` may be empty | |
 | `boundaries/code_crosswalk_exact.csv` | table of changed US codes (for reference) |
 | `boundaries/holes_whitelist.geojson` | whitelist of ADM0 holes; appears after `--init-whitelist`, goes into git only after it has been reviewed in QGIS |
 
