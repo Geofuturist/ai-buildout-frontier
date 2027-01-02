@@ -23,6 +23,8 @@ const BEFORE = 'labels-start';
 /** Fills of the frame go under the water of the basemap (border lines stay above it): the Natural Earth coast does not match the coast of the basemap, and a fill over the sea shows as a strip along the shore */
 const UNDER_WATER = 'water';
 const HIT = ['adm0-hit', 'adm1-hit', 'adm2-hit'];
+/** strength of the grey fill under the pointer: one for every background */
+const HOVER_OPACITY = 0.15;
 const STYLE_URL = process.env.NEXT_PUBLIC_BASEMAP_STYLE || '/styles/abf-base.json';
 
 export interface MapHandle {
@@ -200,7 +202,9 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
       // translucent fill on a plain map; none over a data fill, whose colours (and legend) it would change
       out.push({ level: selectedUnit.level, id: selectedUnit.unit_id, key: 'tint', value: fillUnderSelection ? 0 : 0.34 });
     }
-    if (hover) out.push({ level: hover.level, id: hover.unit_id, key: 'hov', value: true });
+    // not over the chosen unit itself: the grey would only darken its colour
+    const onChosen = hover && selectedUnit && hover.level === selectedUnit.level && hover.unit_id === selectedUnit.unit_id;
+    if (hover && !onChosen) out.push({ level: hover.level, id: hover.unit_id, key: 'hov', value: true });
     return out;
   }, [dataCountries, tableFill, neutralLevel, neutralIds, selectedUnit, hover, fillUnderSelection]);
   useEffect(() => {
@@ -328,7 +332,7 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
       {bnd.adm0 && (
         <Source id="boundaries" type="vector" url={`pmtiles://${bnd.adm0.tiles.url}`} promoteId={promoteId}>
           {/* Shown through feature state only: a change of filter, layout or data-driven paint of a layer reloads and
-              re-parses the tiles of the whole source, which made the outline lag behind the card. */}
+              re-parses the tiles of the whole source, which made the highlight lag behind the card. */}
           {/* Start globe: countries with data in a grey tint (flat lists: <Source> passes its id to direct children only) */}
           <Layer
             id="data-countries"
@@ -440,17 +444,18 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
                 ]
               : [],
           )}
-          {/* Hover: grey outline of the country or unit a click would choose now (its own style, not the teal of the choice) */}
+          {/* Hover: a translucent grey fill of the country or unit a click would choose now, over data fills too (it goes
+              away with the pointer). No line: a polygon line runs along the coast and looks like a second shore. */}
           {[bnd.adm0, bnd.adm1, bnd.adm2].flatMap((b, i) =>
             b
               ? [
                   <Layer
-                    key={`hov-line-${i}`}
-                    id={`hov-line-${i}`}
-                    type="line"
+                    key={`hov-fill-${i}`}
+                    id={`hov-fill-${i}`}
+                    type="fill"
                     source-layer={b.tiles.source_layer}
-                    beforeId={BEFORE}
-                    paint={{ 'line-color': COLORS.hover, 'line-width': 1.8, 'line-dasharray': [3, 1.5], 'line-opacity': FS_OPACITY('hov', 1) }}
+                    beforeId={UNDER_WATER}
+                    paint={{ 'fill-color': COLORS.hover, 'fill-opacity': FS_OPACITY('hov', HOVER_OPACITY), 'fill-antialias': false }}
                   />,
                 ]
               : [],
