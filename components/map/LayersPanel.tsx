@@ -26,7 +26,7 @@ interface Props {
 export const colorsOn = (r: PanelRow, activeFill: string | null) => activeFill !== null && (r.table ? activeFill === `table:${r.table}` : r.fills.some((i) => i.key === activeFill));
 export const pointsOn = (r: PanelRow, overlays: Record<string, boolean>) => r.overlays.some((o) => overlays[o.layer.layer_id]);
 
-function Switch({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+export function Switch({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
     <button type="button" role="switch" aria-checked={on} className="flex min-h-[36px] items-center gap-2 pr-3 text-left text-sm text-ink" onClick={onClick}>
       <span aria-hidden className={`relative h-5 w-9 shrink-0 rounded-full border transition-colors ${on ? 'border-[#0f6e6e] bg-[#0f6e6e]' : 'border-[#8a8f96] bg-surface'}`}>

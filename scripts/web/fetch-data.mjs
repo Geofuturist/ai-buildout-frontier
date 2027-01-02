@@ -658,7 +658,11 @@ async function main() {
     table_views: tableViews,
     unit_words: unitWords,
     unit_notes: unitNotes,
-    map_legend: { dashed_border: (site.site_map_legend && site.site_map_legend.dashed_border) || '' },
+    map_legend: {
+      dashed_border: (site.site_map_legend && site.site_map_legend.dashed_border) || '',
+      national_switch: (site.site_map_legend && site.site_map_legend.national_switch) || 'National data',
+      national_hint: (site.site_map_legend && site.site_map_legend.national_hint) || '',
+    },
     countries,
     attribution: groups,
     warnings,

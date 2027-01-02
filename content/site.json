@@ -123,7 +123,9 @@
     }
   },
   "site_map_legend": {
-    "dashed_border": "Dashed borders: edges of disputed areas. Not every dispute is shown."
+    "dashed_border": "Dashed borders: edges of disputed areas. Not every dispute is shown.",
+    "national_switch": "National data",
+    "national_hint": "Colors the gray country you choose with its own data."
   },
   "index_card": {
     "changed_area_pct": 10,

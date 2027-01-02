@@ -7,7 +7,7 @@ import { ChevronLeft, ChevronRight, ListTree } from 'lucide-react';
 import type { PanelRow } from '@/lib/panel';
 import { COLORS } from '@/lib/style';
 import CountrySearch from './CountrySearch';
-import LayersPanel from './LayersPanel';
+import LayersPanel, { Switch } from './LayersPanel';
 import type { MapData } from './types';
 
 const FOLD_KEY = 'abf.panel.folded';
@@ -16,6 +16,9 @@ interface Props {
   data: MapData;
   rows: PanelRow[];
   onSearch: (c: MapData['countries'][number]) => void;
+  /** the "National data" switch; null when no country has its own fill, and then there is no switch */
+  national: boolean | null;
+  onNational: (on: boolean) => void;
   /** all rows (also of single countries) for the search by layer */
   allRows: PanelRow[];
   legendOf: (row: PanelRow) => ReactNode;
@@ -36,7 +39,7 @@ interface Props {
  * Legend card, left (SPEC_WEB_territory 3). Desktop: top left, folds to the left with a remembered choice.
  * Phone: a small button bottom left that opens the card above the territory bar.
  */
-export default function LegendCard({ data, covered, rows, activeFill, overlays, failed, onColors, onPoints, onInfo, onSearch, allRows, legendOf, onFound, nonce }: Props) {
+export default function LegendCard({ data, covered, rows, activeFill, overlays, failed, onColors, onPoints, onInfo, onSearch, allRows, legendOf, onFound, nonce, national, onNational }: Props) {
   const [folded, setFolded] = useState(false);
   const [openPhone, setOpenPhone] = useState(false);
   useEffect(() => {
@@ -62,10 +65,16 @@ export default function LegendCard({ data, covered, rows, activeFill, overlays, 
     <div className="flex min-h-0 flex-1 flex-col">
       <CountrySearch countries={data.countries} rows={allRows} onPick={onSearch} onLayer={onFound} />
       {/* The key of the grey countries stays whatever is chosen */}
-      <p className="mb-3 flex items-center gap-2 text-xs text-ink2">
+      <p className={`${national === null ? 'mb-3' : 'mb-1'} flex items-center gap-2 text-xs text-ink2`}>
         <span className="inline-block h-3 w-5 shrink-0 rounded-sm border border-line" style={{ background: COLORS.dataCountry, opacity: 0.5 }} aria-hidden />
-        Grey countries have their own layers. Click one on the map.
+        Gray countries have their own layers. Click one on the map.
       </p>
+      {national !== null && (
+        <div className="mb-3">
+          <Switch on={national} label={data.map_legend.national_switch} onClick={() => onNational(!national)} />
+          {data.map_legend.national_hint && <p className="text-xs text-muted">{data.map_legend.national_hint}</p>}
+        </div>
+      )}
       <div className="md:min-h-0 md:flex-1 md:overflow-y-auto">
         <LayersPanel rows={rows} activeFill={activeFill} overlays={overlays} failed={failed} onColors={onColors} onPoints={onPoints} onInfo={onInfo} legendOf={legendOf} />
       </div>

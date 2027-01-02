@@ -321,7 +321,7 @@ export interface AbfData {
   /** lines of the territory card about a unit that do not depend on the index (scripts/web/unit-notes.mjs) */
   unit_notes: import('./unitNotes').UnitNotesData;
   /** lines of the legend card about the map itself (content/site.json site_map_legend) */
-  map_legend: { dashed_border: string };
+  map_legend: { dashed_border: string; national_switch: string; national_hint: string };
   /** every country of the boundaries (name from units.csv) with its box [w, s, e, n] (e may exceed 180), for the search */
   countries: { iso3: string; name: string; bbox: [number, number, number, number] | null }[];
   attribution: { family: LicenseInfo['family']; sources: AttributionSource[] }[];

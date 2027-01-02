@@ -18,6 +18,9 @@ import type { CardState, FanSpot, MapData, UnitRef } from './types';
 import { countryNameFromIso3 } from '@/lib/iso3';
 import type { LayerFilters } from '@/lib/filters';
 import { buildCountries, fillLevelOf, levelWord, selectionLevel } from '@/lib/indicators';
+import type { Indicator } from '@/lib/indicators';
+import { NO_FILL, nextFill } from '@/lib/mapFill';
+import type { Fill, FillChange } from '@/lib/mapFill';
 import { WORLD, groupByCountry, unionBbox } from '@/lib/layers';
 import { buildRows, colorsOf, inCountry, onMap, tableRows } from '@/lib/panel';
 import type { PanelRow } from '@/lib/panel';
@@ -29,9 +32,12 @@ export default function MapApp({ data }: { data: MapData }) {
   const [country, setCountry] = useState<string | null>(null);
   // null = the country itself is chosen
   const [unit, setUnit] = useState<UnitRef | null>(null);
-  const [indicatorKey, setIndicatorKey] = useState<string | null>(null);
-  // The dataset of kind table whose colors are on (dataset name), or null. It and a fill of a layer exclude each other.
-  const [tableOn, setTableOn] = useState<string | null>(null);
+  // What colors the map and the "National data" switch: one state, changed only through nextFill (lib/mapFill.ts).
+  // At most one of the two: the fill of a layer, or the colors of a dataset of kind table (its name).
+  const [paint, setPaint] = useState(NO_FILL);
+  const applyFill = useCallback((c: FillChange) => setPaint((s) => nextFill(s, c)), []);
+  const indicatorKey = paint.fill?.key ?? null;
+  const tableOn = paint.table;
   const [overlays, setOverlays] = useState<Record<string, boolean>>({});
   const [card, setCard] = useState<CardState>(null);
   const [failed, setFailed] = useState<Set<string>>(new Set());
@@ -118,62 +124,64 @@ export default function MapApp({ data }: { data: MapData }) {
     loadTerritory().then(setTerritory).catch(() => undefined);
   }, []);
 
+  /** The fill a country gets by itself: the one with the default layer, else its first; null without layers of areas. */
+  const ownFill = useCallback(
+    (iso3: string): Indicator | null => {
+      const inds = countries.find((c) => c.iso3 === iso3)?.indicators ?? [];
+      const byDefault = data.default_layer ? inds.find((i) => i.levels.some((x) => x.layer.layer_id === data.default_layer)) : undefined;
+      return byDefault ?? inds[0] ?? null;
+    },
+    [countries, data.default_layer],
+  );
+
   /**
-   * Choose a country (a click on the map or a layer of that country). Fill rule: no fill on, or a fill of another
-   * country -> the default indicator of this country turns on; a world fill stays; a country with no layers of its
-   * own leaves the fill as it is. `fly` moves the map to the country's layers.
+   * Choose a country (a click on the map or a layer of that country). Fill rule, with the "National data" switch on: no
+   * fill on, or a fill of another country -> the own fill of this country turns on; a country with no layers of its own
+   * leaves the fill as it is. With the switch off nothing turns on by itself. `asked` is a fill the caller wants or
+   * keeps. `fly` moves the map; without it the map flies to the layers of a fill that turned on by itself.
    */
   const selectCountry = useCallback(
-    (iso3: string, opts?: { key?: string; fly?: [number, number, number, number] | null }) => {
-      const m = countries.find((c) => c.iso3 === iso3);
+    (iso3: string, opts?: { asked?: Fill | null; fly?: [number, number, number, number] | null }) => {
       setCountry(iso3);
       setWorldOpen(false);
       setUnit(null);
       setCard(null);
       setNonce((n) => n + 1);
       ensureTerritory();
-      let key = opts?.key ?? indicatorKey;
+      const own = ownFill(iso3);
+      const change: FillChange = { type: 'country', iso3, own, asked: opts?.asked };
+      applyFill(change);
       let fly = opts?.fly ?? null;
-      if (!opts?.key && m && m.indicators.length && !tableOn) {
-        const keep = indicator && (indicator.iso3 === WORLD || indicator.iso3 === iso3);
-        if (!keep) {
-          const byDefault = data.default_layer ? m.indicators.find((i) => i.levels.some((x) => x.layer.layer_id === data.default_layer)) : undefined;
-          const ind = byDefault ?? m.indicators[0];
-          key = ind.key;
-          fly = fly ?? unionBbox(ind.levels.map((x) => x.layer), data.metas);
-        }
-      }
-      setIndicatorKey(key);
-      if (key) setTableOn(null);
+      const turnedOn = own !== null && !opts?.asked && nextFill(paint, change).fill?.key === own.key && indicatorKey !== own.key;
+      if (turnedOn) fly = fly ?? unionBbox(own.levels.map((x) => x.layer), data.metas);
       if (fly) mapRef.current?.fitBounds(fly);
     },
-    [countries, data.default_layer, data.metas, indicator, indicatorKey, tableOn, ensureTerritory],
+    [ownFill, data.metas, paint, indicatorKey, applyFill, ensureTerritory],
   );
+
+  // The "National data" switch. It colors the chosen country at once; the map does not move.
+  const hasNational = countries.some((c) => c.indicators.length > 0);
+  const onNational = (on: boolean) => applyFill({ type: 'switch', on, own: country ? ownFill(country) : null });
 
   // Panel: the Colors switch of a family. A fill of a country also chooses that country but does not fly there (SPEC r15 19); a world fill
   // changes nothing else. The fill is the one of the chosen country when the family has several.
   const onColors = (row: PanelRow) => {
     // The colors of a dataset of kind table: one at a time, and not together with the fill of a layer
     if (row.table) {
-      if (tableOn === row.table) setTableOn(null);
-      else {
-        setTableOn(row.table);
-        setIndicatorKey(null);
-      }
+      applyFill({ type: 'table', dataset: tableOn === row.table ? null : row.table });
       return;
     }
     const ind = colorsOf(row, country);
     if (!ind) return;
     if (indicatorKey === ind.key) {
-      setIndicatorKey(null);
+      applyFill({ type: 'layerOff' });
       return;
     }
     if (ind.iso3 === WORLD) {
-      setIndicatorKey(ind.key);
-      setTableOn(null);
+      applyFill({ type: 'layer', fill: ind });
       return;
     }
-    selectCountry(ind.iso3, { key: ind.key });
+    selectCountry(ind.iso3, { asked: ind });
   };
   // The Points (or Lines) switch: all points and lines of the family together. Layers of a country choose it and fly there.
   const onPoints = (row: PanelRow, on: boolean) => {
@@ -181,7 +189,7 @@ export default function MapApp({ data }: { data: MapData }) {
     const own = row.overlays.find((o) => o.iso3 !== WORLD && (country === null || o.iso3 === country)) ?? row.overlays.find((o) => o.iso3 !== WORLD);
     if (on && own && !row.overlays.some((o) => o.iso3 === WORLD)) {
       const fly = unionBbox([own.layer], data.metas);
-      if (country !== own.iso3) selectCountry(own.iso3, { key: indicatorKey ?? undefined, fly });
+      if (country !== own.iso3) selectCountry(own.iso3, { asked: paint.fill, fly });
       else if (fly) mapRef.current?.fitBounds(fly);
     }
   };
@@ -344,6 +352,8 @@ export default function MapApp({ data }: { data: MapData }) {
           allRows={rows}
           legendOf={legendFor('world')}
           onFound={onFound}
+          national={hasNational ? paint.national : null}
+          onNational={onNational}
         />
         <MapNav preview={data.channel === 'dev'} />
         {/* Zoom and the level a click selects, above the zoom buttons */}

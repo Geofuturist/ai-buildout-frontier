@@ -202,8 +202,9 @@ const MapCanvas = forwardRef<MapHandle, Props>(function MapCanvas({ data, active
       // translucent fill on a plain map; none over a data fill, whose colours (and legend) it would change
       out.push({ level: selectedUnit.level, id: selectedUnit.unit_id, key: 'tint', value: fillUnderSelection ? 0 : 0.34 });
     }
-    // not over the chosen unit itself: the grey would only darken its colour
-    const onChosen = hover && selectedUnit && hover.level === selectedUnit.level && hover.unit_id === selectedUnit.unit_id;
+    // not over the chosen unit where it has the teal tint: the grey would only darken it. Over a data fill it has no tint,
+    // and without the grey the pointer would get no answer there
+    const onChosen = !fillUnderSelection && hover && selectedUnit && hover.level === selectedUnit.level && hover.unit_id === selectedUnit.unit_id;
     if (hover && !onChosen) out.push({ level: hover.level, id: hover.unit_id, key: 'hov', value: true });
     return out;
   }, [dataCountries, tableFill, neutralLevel, neutralIds, selectedUnit, hover, fillUnderSelection]);
