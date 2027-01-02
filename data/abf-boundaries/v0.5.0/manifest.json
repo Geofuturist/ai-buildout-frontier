@@ -1,0 +1,1263 @@
+{
+  "schema_version": "abf-manifest-1.0",
+  "dataset": "abf-boundaries",
+  "version": "0.5.0",
+  "tag": "abf-boundaries-v0.5.0",
+  "doi": "10.5281/zenodo.25901206",
+  "published_at": "2027-01-02",
+  "boundary_release": null,
+  "base_path": "abf-boundaries/v0.5.0/",
+  "layers": [
+    {
+      "layer_id": "boundaries_adm0",
+      "title": "Boundaries · adm0",
+      "domain": "boundaries",
+      "level": "ADM0",
+      "bbox": [
+        -180.0,
+        -90.0,
+        180.0,
+        83.6341
+      ],
+      "meta": {
+        "path": "abf_boundaries.meta.json",
+        "bytes": 112180,
+        "sha256": "9535c7788881b2c183e1df9865c8c1900772382cdba623560b76c3bd7d8ce8c3"
+      },
+      "files": {
+        "parquet": {
+          "path": "adm0.parquet",
+          "bytes": 4091960,
+          "sha256": "f8c688209fc09278bbf96585a2a1fc873b7d1fc226a6bc5e3272d3a2f0bfc8d5"
+        },
+        "geojson.gz": {
+          "path": "adm0.geojson.gz",
+          "bytes": 4618020,
+          "sha256": "d5143b2ff0443d795d540f12b964f5ce01fcc1c11251c2c663f4996f002dca55"
+        },
+        "pmtiles": {
+          "path": "boundaries.pmtiles",
+          "bytes": 96291221,
+          "sha256": "5abb7cc98b2b0d598fb9dd605e92e92bb8bcea6ea2feaf07320ed619061df979"
+        }
+      },
+      "extra_files": [],
+      "tiles": {
+        "file": "boundaries.pmtiles",
+        "source_layer": "adm0",
+        "geometry_type": "polygon",
+        "minzoom": 0,
+        "maxzoom": 10,
+        "fields": [
+          "unit_id",
+          "name",
+          "iso3",
+          "level",
+          "adm0_status"
+        ]
+      }
+    },
+    {
+      "layer_id": "boundaries_adm1",
+      "title": "Boundaries · adm1",
+      "domain": "boundaries",
+      "level": "ADM1",
+      "bbox": [
+        -180.0,
+        -55.9185,
+        180.0,
+        83.6274
+      ],
+      "meta": {
+        "path": "abf_boundaries.meta.json",
+        "bytes": 112180,
+        "sha256": "9535c7788881b2c183e1df9865c8c1900772382cdba623560b76c3bd7d8ce8c3"
+      },
+      "files": {
+        "parquet": {
+          "path": "adm1.parquet",
+          "bytes": 37503241,
+          "sha256": "2df16742d03f834cb883b5c4d9b53c890b3c1b18689c3006f8c228320524c847"
+        },
+        "geojson.gz": {
+          "path": "adm1.geojson.gz",
+          "bytes": 34715835,
+          "sha256": "c4f620ba89af7906dea8b24433e9c6676fdde2733085eb3ef2ba48ac78ddb34f"
+        },
+        "pmtiles": {
+          "path": "boundaries.pmtiles",
+          "bytes": 96291221,
+          "sha256": "5abb7cc98b2b0d598fb9dd605e92e92bb8bcea6ea2feaf07320ed619061df979"
+        }
+      },
+      "extra_files": [],
+      "tiles": {
+        "file": "boundaries.pmtiles",
+        "source_layer": "adm1",
+        "geometry_type": "polygon",
+        "minzoom": 2,
+        "maxzoom": 10,
+        "fields": [
+          "unit_id",
+          "name",
+          "iso3",
+          "level"
+        ]
+      }
+    },
+    {
+      "layer_id": "boundaries_adm2",
+      "title": "Boundaries · adm2",
+      "domain": "boundaries",
+      "level": "ADM2",
+      "bbox": [
+        -179.1467,
+        -21.3708,
+        179.7785,
+        71.3878
+      ],
+      "meta": {
+        "path": "abf_boundaries.meta.json",
+        "bytes": 112180,
+        "sha256": "9535c7788881b2c183e1df9865c8c1900772382cdba623560b76c3bd7d8ce8c3"
+      },
+      "files": {
+        "parquet": {
+          "path": "adm2.parquet",
+          "bytes": 13573790,
+          "sha256": "d7313373bdebb5265dde70c4ea17b14f484b7deb8b2b306d98c6098f6693cf52"
+        },
+        "geojson.gz": {
+          "path": "adm2.geojson.gz",
+          "bytes": 14034962,
+          "sha256": "09d893a486d77ecd800289de70ed6983f83d4e6abc39a36a31fbc229b53ad975"
+        },
+        "pmtiles": {
+          "path": "boundaries.pmtiles",
+          "bytes": 96291221,
+          "sha256": "5abb7cc98b2b0d598fb9dd605e92e92bb8bcea6ea2feaf07320ed619061df979"
+        }
+      },
+      "extra_files": [],
+      "tiles": {
+        "file": "boundaries.pmtiles",
+        "source_layer": "adm2",
+        "geometry_type": "polygon",
+        "minzoom": 4,
+        "maxzoom": 10,
+        "fields": [
+          "unit_id",
+          "name",
+          "iso3",
+          "level"
+        ]
+      }
+    },
+    {
+      "layer_id": "boundaries_disputed_unassigned",
+      "title": "Boundaries · disputed_unassigned",
+      "domain": "boundaries",
+      "level": "ADM0",
+      "bbox": [
+        -73.588,
+        -49.76,
+        77.8003,
+        35.6478
+      ],
+      "meta": {
+        "path": "abf_boundaries.meta.json",
+        "bytes": 112180,
+        "sha256": "9535c7788881b2c183e1df9865c8c1900772382cdba623560b76c3bd7d8ce8c3"
+      },
+      "files": {
+        "parquet": {
+          "path": "disputed_unassigned.parquet",
+          "bytes": 13298,
+          "sha256": "ee3cfbbbd719313ab19c96cc95c8ce70bb68fd87a278549fcf4bfc9da77a0fea"
+        },
+        "geojson.gz": {
+          "path": "disputed_unassigned.geojson.gz",
+          "bytes": 1950,
+          "sha256": "6e41c990e4881999099f7ce8439045b326ce067b057ed5fbd7524418decb9bdf"
+        },
+        "pmtiles": {
+          "path": "boundaries.pmtiles",
+          "bytes": 96291221,
+          "sha256": "5abb7cc98b2b0d598fb9dd605e92e92bb8bcea6ea2feaf07320ed619061df979"
+        }
+      },
+      "extra_files": [],
+      "tiles": {
+        "file": "boundaries.pmtiles",
+        "source_layer": "disputed_unassigned",
+        "geometry_type": "polygon",
+        "minzoom": 0,
+        "maxzoom": 10,
+        "fields": [
+          "unit_id",
+          "label"
+        ]
+      }
+    },
+    {
+      "layer_id": "boundaries_contested_areas",
+      "title": "Boundaries · contested_areas",
+      "domain": "boundaries",
+      "level": "ADM0",
+      "bbox": [
+        -89.2365,
+        -59.4728,
+        122.0054,
+        48.156
+      ],
+      "meta": {
+        "path": "abf_boundaries.meta.json",
+        "bytes": 112180,
+        "sha256": "9535c7788881b2c183e1df9865c8c1900772382cdba623560b76c3bd7d8ce8c3"
+      },
+      "files": {
+        "parquet": {
+          "path": "contested_areas.parquet",
+          "bytes": 143023,
+          "sha256": "5a440ad700ddcc351c88d852e81a93294fc3240f088eac3f34e551d4b295b13c"
+        },
+        "geojson.gz": {
+          "path": "contested_areas.geojson.gz",
+          "bytes": 92002,
+          "sha256": "cff61d13c94ddbf93f86f0091b9ca9ecfb2f98814e1dd9e07616debadb684aaa"
+        },
+        "pmtiles": {
+          "path": "boundaries.pmtiles",
+          "bytes": 96291221,
+          "sha256": "5abb7cc98b2b0d598fb9dd605e92e92bb8bcea6ea2feaf07320ed619061df979"
+        }
+      },
+      "extra_files": [],
+      "tiles": {
+        "file": "boundaries.pmtiles",
+        "source_layer": "contested_areas",
+        "geometry_type": "polygon",
+        "minzoom": 0,
+        "maxzoom": 10,
+        "fields": [
+          "area_id",
+          "name",
+          "controlled_by",
+          "claimed_by",
+          "control_since",
+          "label"
+        ]
+      }
+    },
+    {
+      "layer_id": "boundaries_land_borders",
+      "title": "Boundaries · land_borders",
+      "domain": "boundaries",
+      "level": "line",
+      "bbox": [
+        -178.1371,
+        -54.8862,
+        178.4486,
+        81.0753
+      ],
+      "meta": {
+        "path": "abf_boundaries.meta.json",
+        "bytes": 112180,
+        "sha256": "9535c7788881b2c183e1df9865c8c1900772382cdba623560b76c3bd7d8ce8c3"
+      },
+      "files": {
+        "parquet": {
+          "path": "land_borders.parquet",
+          "bytes": 12920367,
+          "sha256": "3e0feaed9cc02df82b871327d3057579388fc27ff9186b471af2d5902de90790"
+        },
+        "geojson.gz": {
+          "path": "land_borders.geojson.gz",
+          "bytes": 9645619,
+          "sha256": "89a3871fedd2bcdd60e7e4d870d7777c895d656c1d46f8d4c538de8a04c0a7d9"
+        },
+        "pmtiles": {
+          "path": "boundaries.pmtiles",
+          "bytes": 96291221,
+          "sha256": "5abb7cc98b2b0d598fb9dd605e92e92bb8bcea6ea2feaf07320ed619061df979"
+        }
+      },
+      "extra_files": [],
+      "tiles": {
+        "file": "boundaries.pmtiles",
+        "source_layer": "land_borders",
+        "geometry_type": "line",
+        "minzoom": 0,
+        "maxzoom": 10,
+        "fields": [
+          "line_id",
+          "level",
+          "disputed"
+        ]
+      }
+    }
+  ],
+  "extra_files": [
+    {
+      "path": "analysis_afg_adm1.parquet",
+      "bytes": 353714,
+      "sha256": "3db8eff04e3aed06b1fc911cd638515e1c30b5611820cf7e788e7ab6c31db19f",
+      "description": "Geometry used for calculations (AFG ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_ago_adm1.parquet",
+      "bytes": 241782,
+      "sha256": "7fc562fe9e0f7668512dd8695f989ea4bc6a6be60003c39174b0c385359239d5",
+      "description": "Geometry used for calculations (AGO ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_ala_adm1.parquet",
+      "bytes": 225094,
+      "sha256": "860ddf3334ef078b021bbc75c36f5214da05ede7282305defb39ac4d89fca82e",
+      "description": "Geometry used for calculations (ALA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_asm_adm1.parquet",
+      "bytes": 23237,
+      "sha256": "bf7688f6f6e34c77f6bead2dbf6974adec6bff7a284050f64297b81e1443aca0",
+      "description": "Geometry used for calculations (ASM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_atf_adm1.parquet",
+      "bytes": 96557,
+      "sha256": "6262b3cdc1fd1e4142202c316cb32e40a8c8737e6aacaf54cbd06a2c4ead6785",
+      "description": "Geometry used for calculations (ATF ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_aze_adm1.parquet",
+      "bytes": 1889023,
+      "sha256": "ebcd330bbfe76887016fb06fac708cb5ba8d3e9812a0e25b2b82a3a791e1f2d7",
+      "description": "Geometry used for calculations (AZE ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bdi_adm1.parquet",
+      "bytes": 54392,
+      "sha256": "e1d09d863c87217afe0edd4cd1d8e033d57a681bbe9e2d6518cfdf608a50fa4b",
+      "description": "Geometry used for calculations (BDI ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bfa_adm1.parquet",
+      "bytes": 177746,
+      "sha256": "dba7969d419b31e21853d4d89f5b2031f97c6064fbebada6a40ba13e6e797c71",
+      "description": "Geometry used for calculations (BFA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bgd_adm1.parquet",
+      "bytes": 319608,
+      "sha256": "2bf75811154d869e78d628fe2d6c14ddf5c37e88b554c19e0d2a2701b41b82a8",
+      "description": "Geometry used for calculations (BGD ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bhr_adm1.parquet",
+      "bytes": 45429,
+      "sha256": "18c152207d2f62e016bdc39299308811947af14f9aedb859b0f05bf163d5cbf5",
+      "description": "Geometry used for calculations (BHR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bhs_adm1.parquet",
+      "bytes": 243984,
+      "sha256": "baa91098cbbc17f3a3e365b76e34a946bc0203b1b0cc21e9fc9c1b6949775760",
+      "description": "Geometry used for calculations (BHS ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bih_adm1.parquet",
+      "bytes": 69134,
+      "sha256": "5a6efbeec6eebbd8308e191a8f93c62f0eabe27f0fc2c050b38841d21a4a5cd7",
+      "description": "Geometry used for calculations (BIH ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_bwa_adm1.parquet",
+      "bytes": 98449,
+      "sha256": "06ba610d23fd5b30cece3c28312eeadf915901e56c81de067eac8493556e7b7f",
+      "description": "Geometry used for calculations (BWA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_caf_adm1.parquet",
+      "bytes": 226202,
+      "sha256": "37450ebda834603a469b0fa5bac16aa5ff558c91d119553ad14082287d3256ce",
+      "description": "Geometry used for calculations (CAF ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_civ_adm1.parquet",
+      "bytes": 314069,
+      "sha256": "36dd51774d8829115f5e9ab8d7d4fc49d454800c12a4e957495d5ae567c75767",
+      "description": "Geometry used for calculations (CIV ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_cod_adm1.parquet",
+      "bytes": 7464681,
+      "sha256": "1845571ad7bb5006de885f99c2deeae65964504586783d0de3e7df9290e0efc9",
+      "description": "Geometry used for calculations (COD ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_cog_adm1.parquet",
+      "bytes": 172242,
+      "sha256": "46ba4fe9a516079b53cf17e9de7cc9d0abcb75ceb583575e3eabcec017dc9125",
+      "description": "Geometry used for calculations (COG ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_cok_adm1.parquet",
+      "bytes": 11125,
+      "sha256": "e453bf3c5a6efffae397ee90bb069a973d282ec3d39af9f4e2b4cd7ac37f343f",
+      "description": "Geometry used for calculations (COK ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_col_adm1.parquet",
+      "bytes": 9390568,
+      "sha256": "c78dce38e0870a9924ca25709449aff178376a22ab33c958f776a9861957f557",
+      "description": "Geometry used for calculations (COL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_cpv_adm1.parquet",
+      "bytes": 37037,
+      "sha256": "eee43c2cd067d75cb53e5d21175cb940ce326dd0c716ffc8a9fc8ba7f886392e",
+      "description": "Geometry used for calculations (CPV ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_cub_adm1.parquet",
+      "bytes": 335302,
+      "sha256": "71f21c434b88eed327d168310402b53cff1f2c5feeb45a6ab0f302b9f5fee093",
+      "description": "Geometry used for calculations (CUB ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_cyp_adm1.parquet",
+      "bytes": 46913,
+      "sha256": "be0ad35e5d69de07ec467e2eff0560793c47b55189e2484659f429c727460e3b",
+      "description": "Geometry used for calculations (CYP ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_dom_adm1.parquet",
+      "bytes": 97242,
+      "sha256": "8df5e0831a3ff4e70e54761f02091ed6b91c59b9846dae93621468c2aa7ac349",
+      "description": "Geometry used for calculations (DOM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_dza_adm1.parquet",
+      "bytes": 323438,
+      "sha256": "798e3570db18a3d4ffb42d6d7495915aa1647be76a8426aad62c2f4d0d3b6c77",
+      "description": "Geometry used for calculations (DZA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_est_adm1.parquet",
+      "bytes": 7375952,
+      "sha256": "29cdcc0e5be951140a13a034bb4f6761d764f7bb528dab0e1a6d8ccc6d78cff0",
+      "description": "Geometry used for calculations (EST ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_eth_adm1.parquet",
+      "bytes": 176664,
+      "sha256": "5c10cfd47022ca8ddfb93f009ae3d9b101f759d6b2f00a40029e1d6ec5f24938",
+      "description": "Geometry used for calculations (ETH ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_fro_adm1.parquet",
+      "bytes": 433065,
+      "sha256": "7a3bbc33c0a55616784003ef188f5578f966a9189c6649cd05180b9f54167f95",
+      "description": "Geometry used for calculations (FRO ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_ggy_adm1.parquet",
+      "bytes": 15141,
+      "sha256": "97c33cd89535537d0969ff1ea05357173bace4dfac19c68491541ab391f77b36",
+      "description": "Geometry used for calculations (GGY ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_gha_adm1.parquet",
+      "bytes": 143663,
+      "sha256": "cadfaf12d0cd4445bb998690e6cfaafe7dce34d815cbe585b47bf9b448cd424f",
+      "description": "Geometry used for calculations (GHA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_gin_adm1.parquet",
+      "bytes": 286688,
+      "sha256": "34c8e51514d5bc5e0717405ee04cdccc1b19eea15f436b25b5fbd1ffa4ca7e4d",
+      "description": "Geometry used for calculations (GIN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_gnq_adm1.parquet",
+      "bytes": 39919,
+      "sha256": "907e42fa3613770be2669b9fa64791dc9dcc23bcc836742434d730cd77e560fd",
+      "description": "Geometry used for calculations (GNQ ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_grl_adm1.parquet",
+      "bytes": 556687,
+      "sha256": "f9041b530a95fa142887b00a2f885bc2ef0d2661d4f77d881bf901aead000704",
+      "description": "Geometry used for calculations (GRL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_gum_adm1.parquet",
+      "bytes": 241505,
+      "sha256": "09e015653d4a6e41215806970bac6990db627bae0065a597e65bac14882b73e1",
+      "description": "Geometry used for calculations (GUM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_hkg_adm1.parquet",
+      "bytes": 172530,
+      "sha256": "d8902762a211f2ad9d3d0009a39a23f098101f510011e0a4a07754c93ef4248a",
+      "description": "Geometry used for calculations (HKG ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_hrv_adm1.parquet",
+      "bytes": 193976,
+      "sha256": "4f4518c235654c6464625f908a42b53c41254680e9692c2ff758baa3cc8f00f7",
+      "description": "Geometry used for calculations (HRV ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_hun_adm1.parquet",
+      "bytes": 77452,
+      "sha256": "dde0b60b404843f477e0d517d83e1079d95ab591663acc2a2f5748555d8db758",
+      "description": "Geometry used for calculations (HUN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_idn_adm1.parquet",
+      "bytes": 28738881,
+      "sha256": "014ececac07dd744e94beb2d861fcf4367039403005e36795881d22cf3ceb189",
+      "description": "Geometry used for calculations (IDN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_imn_adm1.parquet",
+      "bytes": 24153,
+      "sha256": "7baa07b7b50ba798127e031301919986ff6c5dbc1855acc85c5358396981e5b0",
+      "description": "Geometry used for calculations (IMN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_irl_adm1.parquet",
+      "bytes": 18159957,
+      "sha256": "e4ba62b87b3ef01e18874415088310055c4ed78b6dd627f45313d153731ccbca",
+      "description": "Geometry used for calculations (IRL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_irn_adm1.parquet",
+      "bytes": 418934,
+      "sha256": "3f136709aff0b9fbe9451945a2f72b8355f07ed4490330f05e31bc236c4dd4ab",
+      "description": "Geometry used for calculations (IRN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_irq_adm1.parquet",
+      "bytes": 109363,
+      "sha256": "2f391d1a160f8697c582e3b81e3ce4297177db3d324f9bd77c6fc44f8a873a7d",
+      "description": "Geometry used for calculations (IRQ ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_isl_adm1.parquet",
+      "bytes": 130161,
+      "sha256": "f237860d5450df4f3380e472f85a9bc2bdeea2e1c27f99ae10c065c4f38a8490",
+      "description": "Geometry used for calculations (ISL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_jey_adm1.parquet",
+      "bytes": 15179,
+      "sha256": "dfdc0e60155faf698692dcc8c1c1ac00fc7f770e7a9483f4e2c56417bc2f1d18",
+      "description": "Geometry used for calculations (JEY ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_kaz_adm1.parquet",
+      "bytes": 344732,
+      "sha256": "72765c7b59d5f3a79a7cc275430d59aef0fa95c73a00350014e3894040c7510d",
+      "description": "Geometry used for calculations (KAZ ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_ken_adm1.parquet",
+      "bytes": 271477,
+      "sha256": "18418cba53affdb0bdf9e090b2e83d7a687900bcfb4415376612bf571a31c8db",
+      "description": "Geometry used for calculations (KEN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_kgz_adm1.parquet",
+      "bytes": 402346,
+      "sha256": "9ecb88d0312fe122568196724b65eaf4ad80999fabff60d32392e726568319a2",
+      "description": "Geometry used for calculations (KGZ ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_khm_adm1.parquet",
+      "bytes": 233336,
+      "sha256": "636a6504d3b032783ecf27cb92e3c033c6cf746cb9fa0e9c01306a6cbf342b92",
+      "description": "Geometry used for calculations (KHM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_kir_adm1.parquet",
+      "bytes": 53724,
+      "sha256": "e7bbf5ce31a15b5f2d02cde3d7d56e930f246a0f1672d5a5845007152adaba18",
+      "description": "Geometry used for calculations (KIR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_kna_adm1.parquet",
+      "bytes": 19825,
+      "sha256": "53fee2698230e3042685621dbc0c89f1c19afe06b03791b286a8085a87ccb513",
+      "description": "Geometry used for calculations (KNA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_kor_adm1.parquet",
+      "bytes": 45857418,
+      "sha256": "d3fd363cbfdfb43ac0755794cb689dc08770aaf9a0ee84b4a4126cabc9a0961d",
+      "description": "Geometry used for calculations (KOR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lao_adm1.parquet",
+      "bytes": 245294,
+      "sha256": "f70274f5e82c5982097d708f367cba9c6d4b3697f4e5c0bc8198499e5c3d7200",
+      "description": "Geometry used for calculations (LAO ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lbn_adm1.parquet",
+      "bytes": 44326,
+      "sha256": "7d0f557f1a7cc6648fc999b922e31b742c14d8e0c855dc660956ece84c8a7eb9",
+      "description": "Geometry used for calculations (LBN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lbr_adm1.parquet",
+      "bytes": 146664,
+      "sha256": "d0150d9becabec018aaec0ecca94a747b417487c16387abf52449edacf86b72b",
+      "description": "Geometry used for calculations (LBR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lby_adm1.parquet",
+      "bytes": 146047,
+      "sha256": "7296687a881604e158a5ac2788add8367d4723813a423cada4fc3c493b5e64fe",
+      "description": "Geometry used for calculations (LBY ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lca_adm1.parquet",
+      "bytes": 22600,
+      "sha256": "f735301a099f35edb1ef2210ce9840fd10d5554eba6347b26bdab7e8e97b1da0",
+      "description": "Geometry used for calculations (LCA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lux_adm1.parquet",
+      "bytes": 652333,
+      "sha256": "ae7df68abb8729c46d516026e6d68eb848b468ece70e91324d2891aad572b72e",
+      "description": "Geometry used for calculations (LUX ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_lva_adm1.parquet",
+      "bytes": 1867405,
+      "sha256": "a56cc8ae079fa06d8b295ffba8d7f3bc4d0e9546ae5f53dd60d1d3346bcf066f",
+      "description": "Geometry used for calculations (LVA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mar_adm1.parquet",
+      "bytes": 158702,
+      "sha256": "e813639aa077da22f231cac1695c87d2571884bf48b55f627168a9c7cef37f87",
+      "description": "Geometry used for calculations (MAR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mda_adm1.parquet",
+      "bytes": 97217,
+      "sha256": "86461812f7b324b80d0cf25bf5306faac8b269ac293ea1df9eeae3df0cd9c6fd",
+      "description": "Geometry used for calculations (MDA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mdg_adm1.parquet",
+      "bytes": 542082,
+      "sha256": "f9f2ad3dc4bd014c419c6ba7c4f5305bc9f0b9874a76f049585e04c025d0c730",
+      "description": "Geometry used for calculations (MDG ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mdv_adm1.parquet",
+      "bytes": 28016,
+      "sha256": "9f78df874a13e35047823a6a6fd1fbb81bf2c0a8c30bf4dc3d74b20473530992",
+      "description": "Geometry used for calculations (MDV ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mex_adm1.parquet",
+      "bytes": 7669544,
+      "sha256": "d5784a4e133ab67582e42e6f248a0c84b29eee48182251b9bc4ded6fa097563f",
+      "description": "Geometry used for calculations (MEX ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mkd_adm1.parquet",
+      "bytes": 2044860,
+      "sha256": "dee46daefd1a4b89b4cf153b68b4ca035f330095ee9c17ad921c967e98e60a73",
+      "description": "Geometry used for calculations (MKD ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mli_adm1.parquet",
+      "bytes": 152691,
+      "sha256": "20dd4b1fa04c293f66967faf842e47e4f9cc2c259ed96a42e4fdaf616d812a5c",
+      "description": "Geometry used for calculations (MLI ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mmr_adm1.parquet",
+      "bytes": 978569,
+      "sha256": "4f17b41c816d95fbcaa6e7677267cbf19556e12b5689fa1553bb295f8dfc6c14",
+      "description": "Geometry used for calculations (MMR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mne_adm1.parquet",
+      "bytes": 1025383,
+      "sha256": "c0fe057604826fd830bd8d6325dbd060d042c79400a66f5c37dd979d7662714c",
+      "description": "Geometry used for calculations (MNE ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mnp_adm1.parquet",
+      "bytes": 23197,
+      "sha256": "01e76c377df0e08c4eebb7222cc5eddaed26185724a3e379e873777c5915c437",
+      "description": "Geometry used for calculations (MNP ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_moz_adm1.parquet",
+      "bytes": 511363,
+      "sha256": "d3f6edf0faccf7b5718f44471cf792f38097d4a906c463ac7fb52b2e3fae1208",
+      "description": "Geometry used for calculations (MOZ ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mrt_adm1.parquet",
+      "bytes": 119681,
+      "sha256": "72bc0777386124a4e853c96d7f935ca35dc1305887b9278149cd23dc1ce08308",
+      "description": "Geometry used for calculations (MRT ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_msr_adm1.parquet",
+      "bytes": 13461,
+      "sha256": "4a1da30357f17cd8cb94970c0eab3ff1d8dfd392ec7796f5e30e529be0003e37",
+      "description": "Geometry used for calculations (MSR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mus_adm1.parquet",
+      "bytes": 32155,
+      "sha256": "ac8e1663d3a9a496bf7b5f84df666f41fd8b08a258005101f5cb707429d67a8b",
+      "description": "Geometry used for calculations (MUS ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_mwi_adm1.parquet",
+      "bytes": 85030,
+      "sha256": "02b4ff9f8e442f42b5529a43b5d0086ddfb1f34804426d11ebfac2786ebb943d",
+      "description": "Geometry used for calculations (MWI ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_nam_adm1.parquet",
+      "bytes": 575962,
+      "sha256": "bff936d644dc46861185a62eb341bb9bbcf116089a77cf63096db624f3cb4663",
+      "description": "Geometry used for calculations (NAM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_ncl_adm1.parquet",
+      "bytes": 11443226,
+      "sha256": "b928206750947f6194dd4bede7522b1b2506b45eb1c52c0d4346c87bb418f078",
+      "description": "Geometry used for calculations (NCL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_niu_adm1.parquet",
+      "bytes": 16237,
+      "sha256": "436902722913b96398dd1ceb5edb2e57cd789d2fcc358e117c16cd7229b62102",
+      "description": "Geometry used for calculations (NIU ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_nor_adm1.parquet",
+      "bytes": 1412193,
+      "sha256": "b2745a056a12ab75c4f03f66b3bdf3738d9b88569fe4900dbc9ebe656638f1c9",
+      "description": "Geometry used for calculations (NOR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_nor_adm2.parquet",
+      "bytes": 6655894,
+      "sha256": "f37386250af4e6a0282c2beb465743d768b95afa7dfa6128b960d7266bdaf88b",
+      "description": "Geometry used for calculations (NOR ADM2), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_npl_adm1.parquet",
+      "bytes": 144830,
+      "sha256": "8967a3dbf6b7c1d2ec15c181e18a27654c43723ed5ab1ee9d313a93406020657",
+      "description": "Geometry used for calculations (NPL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_nzl_adm1.parquet",
+      "bytes": 30440929,
+      "sha256": "e240ce8b4608dff00c98f3b257261655f9424e7955cf6bf5d3a6ef140c6fbd1b",
+      "description": "Geometry used for calculations (NZL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_omn_adm1.parquet",
+      "bytes": 113289,
+      "sha256": "337aa7b763cad2383cb387513e6b83df80653883a67996e3a57aca07530e28ce",
+      "description": "Geometry used for calculations (OMN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_pak_adm1.parquet",
+      "bytes": 247924,
+      "sha256": "e3c5813b4149b8447573e8e5d963a919aa692935628763b27bf8f2c9a2f08392",
+      "description": "Geometry used for calculations (PAK ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_pan_adm1.parquet",
+      "bytes": 307212,
+      "sha256": "b4768642cdc11dc2e19a0121ded53276330e5a6b1c99453f5517985a35784194",
+      "description": "Geometry used for calculations (PAN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_per_adm1.parquet",
+      "bytes": 2731819,
+      "sha256": "644ac285e2e4bc5e08d6cdbe2a58845fea95a1013e9bb1dd5052ab57999435a5",
+      "description": "Geometry used for calculations (PER ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_phl_adm1.parquet",
+      "bytes": 110522004,
+      "sha256": "b8f6c8c9a0a15281239e9d55de4f913028b2f11f164577ee1c5e65973f5af636",
+      "description": "Geometry used for calculations (PHL ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_png_adm1.parquet",
+      "bytes": 658468,
+      "sha256": "746760ccab72560289af70876c20751d5b875ed53fa4e950d4ac5e2dd6dfb37e",
+      "description": "Geometry used for calculations (PNG ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_pri_adm1.parquet",
+      "bytes": 693236,
+      "sha256": "c4ff876483e1ef8cda0bcc054927cb0d242a47defebbe24080b15b3e093d762f",
+      "description": "Geometry used for calculations (PRI ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_prk_adm1.parquet",
+      "bytes": 133412,
+      "sha256": "1e993b7a9f2ba4bb2691ced4d56e9091ca323546d725eed1ef3ed8a6be27aa23",
+      "description": "Geometry used for calculations (PRK ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_pse_adm1.parquet",
+      "bytes": 38169,
+      "sha256": "e18c6e34e575b25ff947b392023df6024057c6f8ad11f436c92f06e3101fdbf3",
+      "description": "Geometry used for calculations (PSE ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_pyf_adm1.parquet",
+      "bytes": 5609233,
+      "sha256": "3ef8e2c08b1d211b08962a0634649da8c36d142aa090d3eca633eedd907cc94a",
+      "description": "Geometry used for calculations (PYF ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_qat_adm1.parquet",
+      "bytes": 272366,
+      "sha256": "d2599fbd18db2a4ef7d6a10247e38124e6213e19aee1237b5bedf7236cf83b02",
+      "description": "Geometry used for calculations (QAT ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_sdn_adm1.parquet",
+      "bytes": 131633,
+      "sha256": "3eae0718c523e0bc632ffac74018355cc14190be3db53d7c4a2a6b49bf4eaf3b",
+      "description": "Geometry used for calculations (SDN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_slb_adm1.parquet",
+      "bytes": 256709,
+      "sha256": "0d7ad854f7e08d949a3ec9b87e5e28e5c50cddcf4ff70bad492fa8e3d96d2adc",
+      "description": "Geometry used for calculations (SLB ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_sle_adm1.parquet",
+      "bytes": 185708,
+      "sha256": "08bb0c5441741d1caca741602eed0abfb47715ae490be23aa48111ac77d7eb0b",
+      "description": "Geometry used for calculations (SLE ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_som_adm1.parquet",
+      "bytes": 105439,
+      "sha256": "e2787a8bff37c8ddf103617acd7e06793a4b58b7571d9da3953c72b5820e69a9",
+      "description": "Geometry used for calculations (SOM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_spm_adm1.parquet",
+      "bytes": 22992,
+      "sha256": "0242ccc955ff3a428f45f9ed3e57ce75c9973e0260cec796cddeb7d868b4313c",
+      "description": "Geometry used for calculations (SPM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_srb_adm1.parquet",
+      "bytes": 100358,
+      "sha256": "cdefd3a4cf72b694fb85259d90947a0b49ad264059e8ab9c68be8c22112e9ab8",
+      "description": "Geometry used for calculations (SRB ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_ssd_adm1.parquet",
+      "bytes": 128530,
+      "sha256": "a1966e3e69232419676c21c2e7359d2457a61244356ca54b34d861ab11a95c1d",
+      "description": "Geometry used for calculations (SSD ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_svn_adm1.parquet",
+      "bytes": 3843900,
+      "sha256": "c821336af8f3d23f8aaab74d13b2d2645b6309c18a252f1c0804ca842fcc71dd",
+      "description": "Geometry used for calculations (SVN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_syc_adm1.parquet",
+      "bytes": 20659,
+      "sha256": "5e4c71c0dfbfa5ad5f1752a36f34c7319abb7516e3fc657808e35747df9ab0f0",
+      "description": "Geometry used for calculations (SYC ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_syr_adm1.parquet",
+      "bytes": 81158,
+      "sha256": "0a670209297e93c31c6a70c723affac258c6758add3d37899822a355a371a543",
+      "description": "Geometry used for calculations (SYR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tca_adm1.parquet",
+      "bytes": 30919,
+      "sha256": "d3f3d7e6949ba9f434d61c46fef6f11dab6b651622c90bb1d6cc04dc2f5cf7e8",
+      "description": "Geometry used for calculations (TCA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tcd_adm1.parquet",
+      "bytes": 41884,
+      "sha256": "cee8930b85f94f5205cbf3fdad3d6046bd492d178a17ada2eee995132727f301",
+      "description": "Geometry used for calculations (TCD ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tha_adm1.parquet",
+      "bytes": 16641868,
+      "sha256": "6a6e163b3d77fe3f07c92f3c9c48ebf7cc64bb5df21c34a133600bf4c84d17f6",
+      "description": "Geometry used for calculations (THA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tjk_adm1.parquet",
+      "bytes": 121261,
+      "sha256": "136b1d515af2b70a5907cda373191bb7075a3f5ff79532fc17f11774863c8aed",
+      "description": "Geometry used for calculations (TJK ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tkm_adm1.parquet",
+      "bytes": 104988,
+      "sha256": "bbd968269ca69685ad7734bd7e7eab9ba776a7a392afa37481b3e4fa4ebfdb2a",
+      "description": "Geometry used for calculations (TKM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tls_adm1.parquet",
+      "bytes": 54795,
+      "sha256": "e92eef5376f07cfb46a282066c449e26e4a3af2004649ba3d7ba14539ed88717",
+      "description": "Geometry used for calculations (TLS ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tun_adm1.parquet",
+      "bytes": 147222,
+      "sha256": "2be1d30f1f2db299addd1c2d1e3f0d1e90eeae70fbacff4bb5eb1cc0389ddbe8",
+      "description": "Geometry used for calculations (TUN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tuv_adm1.parquet",
+      "bytes": 16868,
+      "sha256": "5fdf18354fb6ce40d7f3cc4cffdcc153621b33b4be763acff061a59fbc7d56b8",
+      "description": "Geometry used for calculations (TUV ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_twn_adm1.parquet",
+      "bytes": 2738802,
+      "sha256": "10f578b30a774908ebb93e30f16fbbf5d652f7925ce92c4d8762bb34b60212ba",
+      "description": "Geometry used for calculations (TWN ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_tza_adm1.parquet",
+      "bytes": 2490428,
+      "sha256": "f8ab3dc1609c4b5c34928eb09b4d583baa6a97a71377654219ce69572569d585",
+      "description": "Geometry used for calculations (TZA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_uga_adm1.parquet",
+      "bytes": 78760,
+      "sha256": "8270ed976f166c2807b5d26f63e799a2b2f4b31796dc0391524248aaf2f42570",
+      "description": "Geometry used for calculations (UGA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_umi_adm1.parquet",
+      "bytes": 11502,
+      "sha256": "0703684247dea07814780b5be49cf187bf8821fda841f6faba2f1114a3a11bce",
+      "description": "Geometry used for calculations (UMI ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_usa_adm1.parquet",
+      "bytes": 2334751,
+      "sha256": "b21843119c619a1980f0b1cf8f53ec6f726cc4f706c7d00bfc0a538ea05861b5",
+      "description": "Geometry used for calculations (USA ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_usa_adm2.parquet",
+      "bytes": 6997062,
+      "sha256": "aaeb8e02070fa62ba8a946de98173e19108ab6b0200dad496f019c8604d2dac8",
+      "description": "Geometry used for calculations (USA ADM2), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_vir_adm1.parquet",
+      "bytes": 27498,
+      "sha256": "6bca15a55dd2f54e9f59919c37aef900f46bcdbabdaf8f132a12bc3a0c09ed50",
+      "description": "Geometry used for calculations (VIR ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_vnm_adm1.parquet",
+      "bytes": 9023424,
+      "sha256": "f6985b4ffb6254ac47784b579a2eb9eef98fbe42f83d2300e175e53c0a2755a3",
+      "description": "Geometry used for calculations (VNM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_xkx_adm1.parquet",
+      "bytes": 76415,
+      "sha256": "2348624c93460a40d7979dc1f5cd8e49123910713af87ccfe75d8e22e81a6ffe",
+      "description": "Geometry used for calculations (XKX ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "analysis_yem_adm1.parquet",
+      "bytes": 129085,
+      "sha256": "c1f566a1300b62ad2bbd7d27243b43ec2befa6856ce119c9b2a8b3c01340634c",
+      "description": "Geometry used for calculations (YEM ADM1), EPSG:4326; not for display."
+    },
+    {
+      "path": "units.csv",
+      "bytes": 861985,
+      "sha256": "a89a6a8ba843ef47d346765312e0881ec4c11efe31d6208c574ffe79da99edd0",
+      "description": "List of all units without geometry: unit_id, iso3, level, name, parent_id, adm0_status, source, license, boundary_vintage."
+    },
+    {
+      "path": "boundary_registry.csv",
+      "bytes": 191198,
+      "sha256": "e6a89e11f16ca9e92f6882ee667c51a0cea974382a9e3ad617d57b5f4c8ad839",
+      "description": "Boundary registry: method, source, license and status of every country and level, including whether an official document confirms the division (verified), whether the units are published (published) and the project's reading of commercial use (commercial_use)."
+    },
+    {
+      "path": "adm0_overrides.csv",
+      "bytes": 503,
+      "sha256": "9b610557dbd9c9a91ac99638f72239ac0355599ef856c703de1cb933dba492d1",
+      "description": "Overrides applied to ADM0 status of countries."
+    },
+    {
+      "path": "adm0_patches.csv",
+      "bytes": 726,
+      "sha256": "befa755118f78981774d46d96abe978a122bcc6638801caf8707b13704c49409",
+      "description": "Patches to the geometry of countries (in this release, Adjara added to Georgia)."
+    },
+    {
+      "path": "name_overrides.csv",
+      "bytes": 2374,
+      "sha256": "770999fdfbb13365518f89194b8021a5c3565407f10290244a9f9917f57dc7e6",
+      "description": "Corrections of unit names, each with its source and the name it replaces."
+    },
+    {
+      "path": "contested_areas.csv",
+      "bytes": 12082,
+      "sha256": "a715b1618255d045eb2b1faae45e6a4ff5dac7bb537003220b590c7419d2fb3b",
+      "description": "Areas of disputed control: the units, who controls and who claims each area, the date, the sources and the checks. Rows with extent = whole are the input of the contested_areas layer; rows with extent = part have no polygon."
+    },
+    {
+      "path": "adm1_plan.csv",
+      "bytes": 82242,
+      "sha256": "f03602e4b394daa1123da12dc2a01ee0cefd2b82c80d86fa79a3bd81474f54fd",
+      "description": "Plan of the first-level units added in version 0.2.0, one row per unit."
+    },
+    {
+      "path": "adm1_leftovers.csv",
+      "bytes": 1614,
+      "sha256": "107110146dc988f6b51e9e9aa6de53de29146db01d0040efb93116a45ec78b52",
+      "description": "Areas that belong to a country but to none of its first-level units, with their areas in km2."
+    },
+    {
+      "path": "code_overrides.csv",
+      "bytes": 4289,
+      "sha256": "a9a67eb2e944f11ce72e2b6262ae679696e712533b991b1d4c613004acdf48a5",
+      "description": "Written corrections to the ISO 3166-2 code list applied when the first-level units were planned."
+    },
+    {
+      "path": "holes_whitelist.geojson",
+      "bytes": 69412,
+      "sha256": "2de137654cbd526c1f0ab753dd1245cc709f063e46c3c1e91e0f527eb689b783",
+      "description": "Reviewed list of holes in the boundary geometry that are accepted as they are."
+    },
+    {
+      "path": "overlap_whitelist.csv",
+      "bytes": 857,
+      "sha256": "53ff43079c5efdb04d63ab392988c2339c9ed2fe6184a70da501715ccd1938f2",
+      "description": "Overlaps between units of the frame that are accepted as they are, each with its reason."
+    },
+    {
+      "path": "adm1_status.csv",
+      "bytes": 15144,
+      "sha256": "8cd4e024fd043d5659a0fe30784c91b9349ed7a2e929c4b824553900bad794ec",
+      "description": "Why each country or territory has first-level units in this release or not: one row for each of the 242, with the status, the number of units and, where there are none, the reason and its source."
+    },
+    {
+      "path": "unit_changes_v050.csv",
+      "bytes": 209008,
+      "sha256": "132984f3e7b99227315575102564e9ab7896b4e973783037905d88a5af553bc7",
+      "description": "First-level units that differ from version 0.4.0: added, removed, renamed, or with a changed territory or source, with the basis of each change. area_diff_pct is the area where the polygons of versions 0.4.0 and 0.5.0 differ, as a percentage of the unit's area in 0.4.0; it can exceed 100 when the unit has become much larger."
+    },
+    {
+      "path": "validation_report.json",
+      "bytes": 262502,
+      "sha256": "274bb976bcde4e4ec6fce0913d0b010dc17dab984f03c720986886dc1bcfb5a6",
+      "description": "Validation report of the boundaries build."
+    },
+    {
+      "path": "unit_hashes.csv",
+      "bytes": 350328,
+      "sha256": "a754be47fa436c950741ef43dcce2c6d96124a25884a8b9aa4726812656f0bba",
+      "description": "Hash of the geometry of every unit."
+    },
+    {
+      "path": "national_adm1_units_v050.csv",
+      "bytes": 240336,
+      "sha256": "475e6cc2f2507b88b991faa4a3f17d1015efe94c31ab00af13eddf4dd2cd1983",
+      "description": "One row for each first-level unit from a national source, the World Bank, OCHA or the country frame in versions 0.3.0 to 0.5.0: the code and name in the source, the ISO 3166-2 code, the published name and how it was chosen."
+    },
+    {
+      "path": "national_adm1_report_v050.json",
+      "bytes": 1599503,
+      "sha256": "35e0fbe5cf81dc24e51a2550428a594bdd7b5f9323abd4d366836c3ac85e3d40",
+      "description": "Build report of the first-level units from national sources, the World Bank, OCHA and the country frame in versions 0.3.0 to 0.5.0."
+    },
+    {
+      "path": "diag_outside_adm0_v030.json",
+      "bytes": 260693,
+      "sha256": "4f6d898089fe5d42bc7d0878de13a89b3c0c071024025faf83162bbdeddb64cf",
+      "description": "Parts of national first-level units that lie outside the country outline of the frame, with their areas in km2."
+    },
+    {
+      "path": "coverage_v050.csv",
+      "bytes": 4937,
+      "sha256": "200f265303807522effc95ec1932849a8e74a3355f1c51f2acc5539cb1268db7",
+      "description": "For each country with first-level units from national sources, the World Bank or OCHA whose land outside these units exceeds 1% of the country's area: the pieces of that land, with area, center and class (coast, water or other)."
+    },
+    {
+      "path": "neighbour_losses_v050.csv",
+      "bytes": 1762,
+      "sha256": "8ee5e837ccd33148b3881793b217fca8309098d63ab6cd66d97317908f331e3b",
+      "description": "First-level units from national sources, the World Bank and OCHA that lost part of their area to neighboring countries when they were fitted to the frame: the unit, its area in the source, the area cut off and its share."
+    },
+    {
+      "path": "LICENSE_Unicode-3.0.txt",
+      "bytes": 2033,
+      "sha256": "b49d0e9f8ead51ca8b7df6fec89cc3ae6809198b4b9d43c74216da0118f23f5b",
+      "description": "Unicode License v3 notice for the CLDR data used: codes and English names of first-level units."
+    },
+    {
+      "path": "analysis_adm1_adm2.zip",
+      "bytes": 361332227,
+      "sha256": "117edbb1397dc1d760e049f2a6d1ca9e52549cf95548cacd35a975d595d3c731",
+      "description": "All 118 analysis files of this release in one ZIP archive, one GeoParquet file for each country and level: the geometry used for calculations for the first and second levels of the United States and Norway and for the first level of 114 more countries and territories. For the Cook Islands, the Maldives and the U.S. Minor Outlying Islands, these are polygons of the 1:10m country frame. The same files are also published one by one at data.aibuildoutfrontier.org.",
+      "members": [
+        "analysis_afg_adm1.parquet",
+        "analysis_ago_adm1.parquet",
+        "analysis_ala_adm1.parquet",
+        "analysis_asm_adm1.parquet",
+        "analysis_atf_adm1.parquet",
+        "analysis_aze_adm1.parquet",
+        "analysis_bdi_adm1.parquet",
+        "analysis_bfa_adm1.parquet",
+        "analysis_bgd_adm1.parquet",
+        "analysis_bhr_adm1.parquet",
+        "analysis_bhs_adm1.parquet",
+        "analysis_bih_adm1.parquet",
+        "analysis_bwa_adm1.parquet",
+        "analysis_caf_adm1.parquet",
+        "analysis_civ_adm1.parquet",
+        "analysis_cod_adm1.parquet",
+        "analysis_cog_adm1.parquet",
+        "analysis_cok_adm1.parquet",
+        "analysis_col_adm1.parquet",
+        "analysis_cpv_adm1.parquet",
+        "analysis_cub_adm1.parquet",
+        "analysis_cyp_adm1.parquet",
+        "analysis_dom_adm1.parquet",
+        "analysis_dza_adm1.parquet",
+        "analysis_est_adm1.parquet",
+        "analysis_eth_adm1.parquet",
+        "analysis_fro_adm1.parquet",
+        "analysis_ggy_adm1.parquet",
+        "analysis_gha_adm1.parquet",
+        "analysis_gin_adm1.parquet",
+        "analysis_gnq_adm1.parquet",
+        "analysis_grl_adm1.parquet",
+        "analysis_gum_adm1.parquet",
+        "analysis_hkg_adm1.parquet",
+        "analysis_hrv_adm1.parquet",
+        "analysis_hun_adm1.parquet",
+        "analysis_idn_adm1.parquet",
+        "analysis_imn_adm1.parquet",
+        "analysis_irl_adm1.parquet",
+        "analysis_irn_adm1.parquet",
+        "analysis_irq_adm1.parquet",
+        "analysis_isl_adm1.parquet",
+        "analysis_jey_adm1.parquet",
+        "analysis_kaz_adm1.parquet",
+        "analysis_ken_adm1.parquet",
+        "analysis_kgz_adm1.parquet",
+        "analysis_khm_adm1.parquet",
+        "analysis_kir_adm1.parquet",
+        "analysis_kna_adm1.parquet",
+        "analysis_kor_adm1.parquet",
+        "analysis_lao_adm1.parquet",
+        "analysis_lbn_adm1.parquet",
+        "analysis_lbr_adm1.parquet",
+        "analysis_lby_adm1.parquet",
+        "analysis_lca_adm1.parquet",
+        "analysis_lux_adm1.parquet",
+        "analysis_lva_adm1.parquet",
+        "analysis_mar_adm1.parquet",
+        "analysis_mda_adm1.parquet",
+        "analysis_mdg_adm1.parquet",
+        "analysis_mdv_adm1.parquet",
+        "analysis_mex_adm1.parquet",
+        "analysis_mkd_adm1.parquet",
+        "analysis_mli_adm1.parquet",
+        "analysis_mmr_adm1.parquet",
+        "analysis_mne_adm1.parquet",
+        "analysis_mnp_adm1.parquet",
+        "analysis_moz_adm1.parquet",
+        "analysis_mrt_adm1.parquet",
+        "analysis_msr_adm1.parquet",
+        "analysis_mus_adm1.parquet",
+        "analysis_mwi_adm1.parquet",
+        "analysis_nam_adm1.parquet",
+        "analysis_ncl_adm1.parquet",
+        "analysis_niu_adm1.parquet",
+        "analysis_nor_adm1.parquet",
+        "analysis_nor_adm2.parquet",
+        "analysis_npl_adm1.parquet",
+        "analysis_nzl_adm1.parquet",
+        "analysis_omn_adm1.parquet",
+        "analysis_pak_adm1.parquet",
+        "analysis_pan_adm1.parquet",
+        "analysis_per_adm1.parquet",
+        "analysis_phl_adm1.parquet",
+        "analysis_png_adm1.parquet",
+        "analysis_pri_adm1.parquet",
+        "analysis_prk_adm1.parquet",
+        "analysis_pse_adm1.parquet",
+        "analysis_pyf_adm1.parquet",
+        "analysis_qat_adm1.parquet",
+        "analysis_sdn_adm1.parquet",
+        "analysis_slb_adm1.parquet",
+        "analysis_sle_adm1.parquet",
+        "analysis_som_adm1.parquet",
+        "analysis_spm_adm1.parquet",
+        "analysis_srb_adm1.parquet",
+        "analysis_ssd_adm1.parquet",
+        "analysis_svn_adm1.parquet",
+        "analysis_syc_adm1.parquet",
+        "analysis_syr_adm1.parquet",
+        "analysis_tca_adm1.parquet",
+        "analysis_tcd_adm1.parquet",
+        "analysis_tha_adm1.parquet",
+        "analysis_tjk_adm1.parquet",
+        "analysis_tkm_adm1.parquet",
+        "analysis_tls_adm1.parquet",
+        "analysis_tun_adm1.parquet",
+        "analysis_tuv_adm1.parquet",
+        "analysis_twn_adm1.parquet",
+        "analysis_tza_adm1.parquet",
+        "analysis_uga_adm1.parquet",
+        "analysis_umi_adm1.parquet",
+        "analysis_usa_adm1.parquet",
+        "analysis_usa_adm2.parquet",
+        "analysis_vir_adm1.parquet",
+        "analysis_vnm_adm1.parquet",
+        "analysis_xkx_adm1.parquet",
+        "analysis_yem_adm1.parquet"
+      ]
+    }
+  ],
+  "source_archives": []
+}

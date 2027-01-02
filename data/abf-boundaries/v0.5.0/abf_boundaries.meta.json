@@ -1,0 +1,1867 @@
+{
+  "schema_version": "abf-meta-1.0",
+  "kind": "boundaries",
+  "layer_id": "abf_boundaries",
+  "title": "Administrative boundaries · ADM0, ADM1, ADM2",
+  "title_ru": "Административные границы · ADM0, ADM1, ADM2",
+  "domain": "boundaries",
+  "levels": [
+    "ADM0",
+    "ADM1",
+    "ADM2"
+  ],
+  "description": "Administrative units of the world: countries (ADM0) everywhere, first-level units (ADM1) for 217 countries and territories, and second-level units (ADM2) for the United States, France and Norway. For the other 25 countries and territories, adm1_status.csv gives the reason why no first level is shown. Every unit has a code unit_id: ISO3 for countries, ISO3-level-national code below them (for example USA-2-51059, POL-1-24 or PHL-1-18). Units carry the geometry used on the map; for the United States, Norway and 114 more countries and territories, the geometry used for calculations is published in separate analysis files. Boundaries follow the U.S. government's point of view, with one rule-based exception, and do not express a position of the project. The exception: where sources show that another recognized state controls whole units of the frame and has made them part of its own administrative division, the frame shows the state in control. In this release this applies to Crimea and Sevastopol, shown under Russia. The table contested_areas.csv lists 35 areas of disputed control: who controls the area, who claims it, the date from which control is counted where the sources give one, and the sources. The 23 areas that consist of whole units form the contested_areas layer. Areas that the U.S. point of view assigns to no country are a separate layer. The layer land_borders holds the shared borders between countries and between first-level units, without the coast. Changes from 0.4.0: first-level units for 47 more countries and territories (988 units); the current division for nine countries where it had changed or was shown incompletely (Angola, Côte d'Ivoire, Denmark, Guinea, Iraq, Lebanon, the Republic of the Congo, South Sudan and Timor-Leste); a new edition of the boundaries of Indonesia; corrected types of units; 35 areas of disputed control instead of two; and a registry that says for each country whether an official document confirms its division and whether the license of the source allows commercial use. unit_changes_v050.csv lists every unit that was added, removed or renamed, or whose territory or source changed. The other units of version 0.4.0 keep their codes and lines.",
+  "fields": [
+    {
+      "name": "unit_id",
+      "type": "string",
+      "nullable": false,
+      "description": "Unit code: ISO3 for countries, ISO3-level-national code below them, for example USA-2-51059."
+    },
+    {
+      "name": "iso3",
+      "type": "string",
+      "nullable": false,
+      "description": "ISO 3166-1 alpha-3 code of the country."
+    },
+    {
+      "name": "level",
+      "type": "string",
+      "nullable": false,
+      "description": "Administrative level: ADM0 (country), ADM1 or ADM2. In the layer land_borders, the level of the two units that the line separates: ADM0 for a border between two countries, ADM1 for a border between two first-level units of one country."
+    },
+    {
+      "name": "parent_id",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "The unit is a country and has no parent.",
+      "description": "unit_id of the unit one level up."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "nullable": false,
+      "description": "Name of the unit. For first-level units added since version 0.2.0, the English name of the code in Unicode CLDR where CLDR has one and it is not outdated, truncated or not in English; otherwise the name given by an official document or by the source. The choice for each unit from a national source, the World Bank or OCHA, with the reason for every departure from CLDR, is in national_adm1_units_v050.csv. In France, the name in the official geographic code of INSEE; elsewhere, as given by the source. For a contested area, its English name."
+    },
+    {
+      "name": "unit_type_local",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "No type is given: the source gives none.",
+      "description": "Type of the unit in the national language, romanized where the language uses another script. For the United States, France, the United Kingdom, Norway, Greenland, Latvia and New Zealand, the type of the unit itself. For first-level units of other countries, the types of first-level units in the country, from the boundary registry: one value if the country has one type, otherwise all types separated by \"/\", with the most common type first."
+    },
+    {
+      "name": "unit_type_en",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "No type is given: the source gives none.",
+      "description": "Type of the unit in English. For the United States, France, the United Kingdom, Norway, Greenland, Latvia and New Zealand, the type of the unit itself. For first-level units of other countries, the types of first-level units in the country, from the boundary registry: one value if the country has one type, otherwise all types separated by \"/\", with the most common type first."
+    },
+    {
+      "name": "method",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "Not applicable to the unit.",
+      "description": "How the unit was made: taken as it is from the source, dissolved from smaller units, or conformed to a national list."
+    },
+    {
+      "name": "source",
+      "type": "string",
+      "nullable": false,
+      "description": "Publisher or product the unit comes from."
+    },
+    {
+      "name": "source_vintage",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "The source gives no edition.",
+      "description": "Edition or date of the source."
+    },
+    {
+      "name": "license",
+      "type": "string",
+      "nullable": false,
+      "description": "License of the source of the unit."
+    },
+    {
+      "name": "boundary_vintage",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "The source gives no edition.",
+      "description": "Date or year of the boundaries."
+    },
+    {
+      "name": "src_ref",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "The source gives no reference code.",
+      "description": "Reference of the unit in the source, for example its original code."
+    },
+    {
+      "name": "adm0_status",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "Not applicable to the unit.",
+      "description": "Status of the country record, as set by the project's rules for disputed territories."
+    },
+    {
+      "name": "ne_type",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "Not applicable to the unit.",
+      "description": "Type of the country record in Natural Earth."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "Not applicable to the unit.",
+      "description": "Label of the area: the name of a disputed or unassigned area; for a contested area, a short statement of who controls it and who claims it."
+    },
+    {
+      "name": "area_km2",
+      "type": "number",
+      "unit": "km2",
+      "nullable": true,
+      "null_meaning": "Not applicable to the unit.",
+      "description": "Area of the disputed or unassigned area."
+    },
+    {
+      "name": "pov",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "Not applicable to the unit.",
+      "description": "Point of view under which the area is drawn."
+    },
+    {
+      "name": "area_id",
+      "type": "string",
+      "nullable": false,
+      "description": "Code of the contested area, for example CA-0001. It does not change between versions."
+    },
+    {
+      "name": "frame_unit_ids",
+      "type": "string",
+      "nullable": false,
+      "description": "unit_id of the units of the frame that the area consists of or, if extent is part, that contain it, separated by semicolons. It can be a whole country, such as ESH. Where a country is listed together with its first-level units, as for Taiwan, the polygon of the area is the outline of the country."
+    },
+    {
+      "name": "controlled_by",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "The area is controlled by an authority that has no country code; the label names it.",
+      "description": "Three-letter country code (ISO 3166-1 alpha-3; XKX for Kosovo) of the state or authorities in control of the area; several codes are separated by semicolons. Where de facto authorities without a country code govern the area, the code of the state under whose effective control or decisive influence the European Court of Human Rights has found it. Where control is divided, the label says so."
+    },
+    {
+      "name": "claimed_by",
+      "type": "string",
+      "nullable": false,
+      "description": "Three-letter country code (ISO 3166-1 alpha-3) of each state or territory on whose behalf the area is claimed; several codes are separated by semicolons. A code is not a statement on status."
+    },
+    {
+      "name": "control_since",
+      "type": "string",
+      "nullable": true,
+      "null_meaning": "No date is given: control is divided or was established in stages, or the sources of the row do not give one date.",
+      "description": "Year, or year and month, from which the area has been under this control."
+    },
+    {
+      "name": "source_control",
+      "type": "string",
+      "nullable": false,
+      "description": "Addresses of the documents on the control of the area, separated by semicolons."
+    },
+    {
+      "name": "source_claim",
+      "type": "string",
+      "nullable": false,
+      "description": "Addresses of the documents on the claim to the area, separated by semicolons."
+    },
+    {
+      "name": "checked_at",
+      "type": "string",
+      "nullable": false,
+      "description": "Date the sources of the row were checked."
+    },
+    {
+      "name": "checked_by",
+      "type": "string",
+      "nullable": false,
+      "description": "Who checked the sources: human, script or AI agent with its role (human:…, script:…, agent:…)."
+    },
+    {
+      "name": "extent",
+      "type": "string",
+      "nullable": false,
+      "description": "whole: the listed units lie in the area entirely. part: the area covers only part of each listed unit; such a row is in contested_areas.csv only and has no polygon in the layer."
+    },
+    {
+      "name": "line_id",
+      "type": "string",
+      "nullable": false,
+      "description": "Code of the border line: the level and the unit_id of the two units it separates, for example L0:RUS|UKR. The disputed stretch of a border is a separate line whose code ends in :d, for example L0:RUS|UKR:d."
+    },
+    {
+      "name": "unit_a",
+      "type": "string",
+      "nullable": false,
+      "description": "unit_id of the first of the two units."
+    },
+    {
+      "name": "unit_b",
+      "type": "string",
+      "nullable": false,
+      "description": "unit_id of the second of the two units."
+    },
+    {
+      "name": "iso3_a",
+      "type": "string",
+      "nullable": false,
+      "description": "ISO 3166-1 alpha-3 code of the country of unit_a."
+    },
+    {
+      "name": "iso3_b",
+      "type": "string",
+      "nullable": false,
+      "description": "ISO 3166-1 alpha-3 code of the country of unit_b."
+    },
+    {
+      "name": "disputed",
+      "type": "boolean",
+      "nullable": false,
+      "description": "True if this stretch of the border runs along the edge of an area in the contested_areas layer. This includes borders with other units of the same country, such as the border between Arunachal Pradesh and Assam. The line between two adjoining areas with the same control and claim, such as Crimea and Sevastopol, and units that are disputed only in part are not marked. False does not mean that the border is undisputed."
+    }
+  ],
+  "sources": [
+    {
+      "source_id": "natural_earth",
+      "role": "primary",
+      "publisher": "Natural Earth",
+      "product": "Natural Earth 1:10m administrative boundaries, version 5.1.2",
+      "url": "https://github.com/nvkelso/natural-earth-vector/tree/v5.1.2",
+      "edition": "v5.1.2, U.S. point of view",
+      "retrieved_at": "2026-09-28",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-public-domain",
+        "name": "Public domain (Natural Earth terms of use)",
+        "url": "https://www.naturalearthdata.com/about/terms-of-use/",
+        "family": "public_domain",
+        "attribution_text": "Country boundaries, the departments of France, first-level units of the countries without another source, and the islands of the Cook Islands, the Maldives and the U.S. Minor Outlying Islands: Natural Earth."
+      },
+      "rights_basis": {
+        "type": "publisher_statement",
+        "text": "The Natural Earth terms of use state that all versions of Natural Earth are in the public domain.",
+        "checked_at": "2026-09-26",
+        "checked_by": "agent:ARCH",
+        "evidence_url": "https://www.naturalearthdata.com/about/terms-of-use/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "1:10m country polygons, grouped into atolls by the OneMap Island Dataset",
+          "bytes": null,
+          "sha256": "19effa65f5183eb0dbd1ac25095de6d7d850255a36f1cf0f425d0cc519be798c"
+        },
+        {
+          "file": "1:10m country polygons, grouped into islands (COK)",
+          "bytes": null,
+          "sha256": "fe0b75803ff43803d0a637fc7d153aba0932b9a12ce5cbaca478cc9d0cf44c3e"
+        },
+        {
+          "file": "1:10m country polygons, grouped into islands (UMI)",
+          "bytes": null,
+          "sha256": "5676979c09c3eac15579471e83aa281594a088faa67645bee97abaf1e0324e5e"
+        },
+        {
+          "file": "ne_10m_admin_0_countries_usa v5.1.2",
+          "bytes": null,
+          "sha256": "d3166691d3d86f113c0d8db52506f4b72936513691d1593f47010fed01fc0b93"
+        },
+        {
+          "file": "ne_10m_admin_1_states_provinces v5.1.2",
+          "bytes": null,
+          "sha256": "22d0e3ad85eb3e27f17cabf8ba2d50e554fbc27a87796ff891d958185da62fb5"
+        },
+        {
+          "file": "ne_10m_admin_2_counties v5.1.2",
+          "bytes": null,
+          "sha256": "9a80308d80eef51a0c1ade49aeb9ca877957a346f880e177a85527ef6cfdd1bb"
+        },
+        {
+          "file": "ne_10m_lakes v5.1.2",
+          "bytes": null,
+          "sha256": "2d036f53dedec578001c5c30c2959ee7d4eebc1306900fa4367c49929ec8f2d9"
+        }
+      ]
+    },
+    {
+      "source_id": "census_cb_2023",
+      "role": "geometry",
+      "publisher": "US Census Bureau",
+      "product": "Cartographic boundary files cb_2023 (state and county, 1:500,000)",
+      "url": "https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip",
+      "edition": "2023",
+      "retrieved_at": "2026-09-28",
+      "current_through": "2023-12-31",
+      "license": {
+        "id": "LicenseRef-us-gov-work",
+        "name": "U.S. Government work",
+        "url": "https://www.usa.gov/government-works",
+        "family": "public_domain",
+        "attribution_text": "United States state and county boundaries: U.S. Census Bureau, cartographic boundary files 2023."
+      },
+      "rights_basis": {
+        "type": "statute",
+        "text": "Work of the U.S. federal government (17 U.S.C. §105). The Census file page does not state a license, so the status rests on the statute.",
+        "checked_at": "2026-09-20",
+        "checked_by": "agent:RES",
+        "evidence_url": "https://www.census.gov/geographies/mapping-files/time-series/geo/cartographic-boundary.html"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "cb_2023_us_county_500k",
+          "bytes": null,
+          "sha256": "99d6597b1fc7767deef62e01d28d8b5dcbd578e151855f7dc0d173cbf5bf0868"
+        },
+        {
+          "file": "cb_2023_us_state_500k",
+          "bytes": null,
+          "sha256": "4a9b4f5cf993cd23738ac49b58fbb556f1f097fcf5e404a9dc10348dd41f7432"
+        }
+      ]
+    },
+    {
+      "source_id": "kartverket_inndelingsbase",
+      "role": "geometry",
+      "publisher": "Kartverket",
+      "product": "Administrative units of Norway (Inndelingsbase): counties and municipalities",
+      "url": "https://data.norge.no/en/datasets/3557d23d-8188-4136-b227-c854f89a6e8e/administrative-enheter-kommuner",
+      "edition": "2026-01-01",
+      "retrieved_at": "2026-09-28",
+      "current_through": "2026-01-01",
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Norwegian county and municipality boundaries: © Kartverket, CC BY 4.0."
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The data.norge.no entries of the two datasets state CC BY 4.0.",
+        "checked_at": "2026-09-27",
+        "checked_by": "agent:CODE-BND",
+        "evidence_url": "https://data.norge.no/en/datasets/3557d23d-8188-4136-b227-c854f89a6e8e/administrative-enheter-kommuner"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Administrative enheter fylker (Inndelingsbase)",
+          "bytes": null,
+          "sha256": "5da15759410da8525603d6b6d7f234ae342f88b504e7a8d2fe887fe2820a436e"
+        },
+        {
+          "file": "Administrative enheter kommuner (Inndelingsbase)",
+          "bytes": null,
+          "sha256": "f4bb733477e033e16f98eb3382e35b2b95e81e0038baa8e28267277e62112735"
+        }
+      ]
+    },
+    {
+      "source_id": "unicode_cldr",
+      "role": "reference",
+      "publisher": "Unicode, Inc.",
+      "product": "Unicode CLDR: subdivision codes and English subdivision names",
+      "url": "https://github.com/unicode-org/cldr/tree/release-48-2",
+      "edition": "release-48-2",
+      "retrieved_at": "2026-12-05",
+      "current_through": null,
+      "license": {
+        "id": "Unicode-3.0",
+        "name": "Unicode License v3",
+        "url": "https://github.com/unicode-org/cldr/blob/release-48-2/LICENSE",
+        "family": "attribution",
+        "attribution_text": "First-level unit codes and English names: Unicode CLDR release-48-2, © Unicode, Inc., Unicode License v3."
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The LICENSE file of the CLDR repository and the SPDX lines of its subdivision files state the Unicode License v3, which requires its copyright and permission notice with copies of the data or in associated documentation.",
+        "checked_at": "2026-10-14",
+        "checked_by": "script:06_licences.py",
+        "evidence_url": "https://github.com/unicode-org/cldr/blob/release-48-2/LICENSE"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "LICENSE",
+          "bytes": null,
+          "sha256": "b49d0e9f8ead51ca8b7df6fec89cc3ae6809198b4b9d43c74216da0118f23f5b"
+        },
+        {
+          "file": "en.xml",
+          "bytes": null,
+          "sha256": "997a14da1144bb66f36a829db1783afe41f7529e33070afbe964bdd8e387b1d2"
+        },
+        {
+          "file": "subdivisions.xml",
+          "bytes": null,
+          "sha256": "63095a3b5bd4e0a00d9e1cf96853808cacd0ec7c826dbcbfd31755c6cb9b6c55"
+        },
+        {
+          "file": "supplementalData.xml",
+          "bytes": null,
+          "sha256": "cd2af39aef82fdbfba4d591c87548203350538ad2318486d104b3b38b8d62f1a"
+        },
+        {
+          "file": "supplementalMetadata.xml",
+          "bytes": null,
+          "sha256": "36e807ce72b15304dd993f132216f408351be1c4376edaa2fe9e9547e2efcac1"
+        }
+      ]
+    },
+    {
+      "source_id": "col_dane_mgn",
+      "role": "geometry",
+      "publisher": "Departamento Administrativo Nacional de Estadística (DANE)",
+      "product": "Marco Geoestadístico Nacional (MGN) 2018, departamentos",
+      "url": "https://geoportal.dane.gov.co/",
+      "edition": "2018",
+      "retrieved_at": "2026-11-10",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-DANE-terms",
+        "name": "Terms of use of DANE",
+        "url": "https://geoportal.dane.gov.co/",
+        "family": "attribution",
+        "attribution_text": "Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The terms of use of DANE authorize use, transformation and analysis of its data, provided the source is cited as above. DANE may change its terms without notice; the terms in force on 2026-11-15 apply to this release.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://geoportal.dane.gov.co/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Marco Geoestadístico Nacional (MGN) 2018, departamentos",
+          "bytes": null,
+          "sha256": "62766b1f9d179b1626a8745c5830cfa9cad38263d105262db90db075960e3156"
+        }
+      ]
+    },
+    {
+      "source_id": "est_maaamet_counties",
+      "role": "geometry",
+      "publisher": "Maa- ja Ruumiamet",
+      "product": "Haldus- ja asustusjaotus: maakonnad",
+      "url": "https://geoportaal.maaamet.ee/",
+      "edition": "2026-11-04",
+      "retrieved_at": "2026-11-09",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-Maaamet-open-data",
+        "name": "Open data terms of Maa- ja Ruumiamet",
+        "url": "https://geoportaal.maaamet.ee/",
+        "family": "attribution",
+        "attribution_text": "Maa- ja Ruumiamet (Estonian Land and Spatial Development Board), counties; data as of 2026-11-04"
+      },
+      "rights_basis": {
+        "type": "publisher_statement",
+        "text": "The open data terms of Maa- ja Ruumiamet allow free use and require the source and the date of the data to be named.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://geoportaal.maaamet.ee/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Haldus- ja asustusjaotus: maakonnad",
+          "bytes": null,
+          "sha256": "8c48fabe4e04006641cd82347b12f82561282aa0d10c79df251ed42a08926e46"
+        }
+      ]
+    },
+    {
+      "source_id": "hkg_had_districts",
+      "role": "geometry",
+      "publisher": "Home Affairs Department (HAD)",
+      "product": "Administrative boundaries of Hong Kong: 18 districts",
+      "url": "https://www.had.gov.hk/psi/hong-kong-administrative-boundaries/hksar_18_district_boundary.gml",
+      "edition": "2026-11-15",
+      "retrieved_at": "2026-11-15",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-DATA-GOV-HK-terms",
+        "name": "Terms and Conditions of DATA.GOV.HK",
+        "url": "https://data.gov.hk/en/terms-and-conditions",
+        "family": "attribution",
+        "attribution_text": "Home Affairs Department, Government of the Hong Kong Special Administrative Region; data from DATA.GOV.HK"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "Used under the Terms and Conditions of DATA.GOV.HK, which allow distribution for commercial and non-commercial purposes; users of the data agree to indemnify the Government of the Hong Kong SAR against claims arising from their use, reproduction or distribution of the data.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://www.had.gov.hk/psi/hong-kong-administrative-boundaries/hksar_18_district_boundary.gml"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Administrative boundaries of Hong Kong: 18 districts",
+          "bytes": null,
+          "sha256": "5eb3cb84d1bb968ca362d52a8449c5ed98c402ff88f4357b2774803a6a3a87bb"
+        }
+      ]
+    },
+    {
+      "source_id": "idn_big_provinces",
+      "role": "geometry",
+      "publisher": "Badan Informasi Geospasial (BIG)",
+      "product": "Batas wilayah administrasi, layer BATAS_KABKOTA_AR (kabupaten/kota), edition of June 2026, dissolved by province",
+      "url": "https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_KABKOTA_AR/MapServer/0",
+      "edition": "2026-06-12",
+      "retrieved_at": "2026-12-30",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-no-license-statute",
+        "name": "No license stated by the publisher; Indonesian Law No. 28 of 2014, Article 43(b)",
+        "url": "https://peraturan.bpk.go.id/Details/38690/uu-no-28-tahun-2014",
+        "family": "attribution",
+        "attribution_text": "Badan Informasi Geospasial (BIG), regency and city boundaries, June 2026 edition, merged into provinces by the project"
+      },
+      "rights_basis": {
+        "type": "statute",
+        "text": "BIG publishes these boundaries without license terms. In the four saved pages of the service, the license and use limitation fields are empty, the field copyrightText holds only the name of the agency, and no statement that rights are reserved was found. The units are included on the basis of Indonesia's Law No. 28 of 2014 on Copyright, Article 43(b), under which publication, distribution, communication and copying of anything made by or on behalf of the government is not an infringement unless declared protected. Under Article 35(2) of the same law, commercial use of works made in government service may entitle their creator to royalties; commercial reusers should check Indonesian law. Coordinates are rounded to four decimal places, following BIG Regulation No. 1 of 2026.",
+        "checked_at": "2026-12-30",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://peraturan.bpk.go.id/Details/38690/uu-no-28-tahun-2014"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "BATAS_KABKOTA_AR, June 2026 edition, dissolved by province",
+          "bytes": null,
+          "sha256": "af34204fdcfc6911fb227c580dce073d57fa1c6119b3ddb592c43f46d8889e87"
+        }
+      ]
+    },
+    {
+      "source_id": "irl_tailte_counties",
+      "role": "geometry",
+      "publisher": "Tailte Éireann",
+      "product": "Counties - National Statutory Boundaries - Ungeneralised - 2024",
+      "url": "https://data-osi.opendata.arcgis.com/",
+      "edition": "2024",
+      "retrieved_at": "2026-11-15",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Tailte Éireann, Counties – National Statutory Boundaries – Ungeneralised 2024"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page of Tailte Éireann on its open data portal states CC BY 4.0.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data-osi.opendata.arcgis.com/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Counties - National Statutory Boundaries - Ungeneralised - 2024",
+          "bytes": null,
+          "sha256": "9e18910a64538455c08bb82e25f14d94cae863cf1c770f06397f9e813f91ebdb"
+        }
+      ]
+    },
+    {
+      "source_id": "kor_sgis_sido",
+      "role": "geometry",
+      "publisher": "Statistics Korea (SGIS, now the National Data Agency)",
+      "product": "SGIS administrative boundaries 2025 Q2 (sido)",
+      "url": "https://www.data.go.kr/data/15129688/fileData.do",
+      "edition": "2025-06-30",
+      "retrieved_at": "2026-11-10",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-data-go-kr-no-restriction",
+        "name": "Public Data Portal (data.go.kr): no restriction on the scope of use",
+        "url": "https://www.data.go.kr/data/15129688/fileData.do",
+        "family": "attribution",
+        "attribution_text": "Statistics Korea, SGIS administrative boundaries, 2nd quarter of 2025"
+      },
+      "rights_basis": {
+        "type": "publisher_statement",
+        "text": "The data.go.kr record of the dataset states no restriction on the scope of use; no license is named.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://www.data.go.kr/data/15129688/fileData.do"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "SGIS administrative boundaries 2025 Q2 (sido)",
+          "bytes": null,
+          "sha256": "f1cf0f9de453ac7eaacb273f39cee52851183372b9ddfda428a967c3a670b2c6"
+        }
+      ]
+    },
+    {
+      "source_id": "lva_vzd_address_register",
+      "role": "geometry",
+      "publisher": "Valsts zemes dienests (VZD)",
+      "product": "Valsts adrešu reģistra atvērtie dati (Novadi, Pilsētas)",
+      "url": "https://data.gov.lv/",
+      "edition": "2026-10-07",
+      "retrieved_at": "2026-11-15",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Valsts zemes dienests (State Land Service of Latvia), State Address Register open data"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page on the open data portal of Latvia states CC BY 4.0.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data.gov.lv/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Valsts adrešu reģistra atvērtie dati (Novadi)",
+          "bytes": null,
+          "sha256": "8e3ed0e1cd26761a177da9951499879d553916daa41a901a3ea09151fb272168"
+        },
+        {
+          "file": "Valsts adrešu reģistra atvērtie dati (Pilsētas)",
+          "bytes": null,
+          "sha256": "8e3ed0e1cd26761a177da9951499879d553916daa41a901a3ea09151fb272168"
+        }
+      ]
+    },
+    {
+      "source_id": "lux_act_cantons",
+      "role": "geometry",
+      "publisher": "Administration du cadastre et de la topographie (ACT)",
+      "product": "Limites administratives du Grand-Duché de Luxembourg (cantons)",
+      "url": "https://data.public.lu/",
+      "edition": "2026-10-05",
+      "retrieved_at": "2026-11-09",
+      "current_through": null,
+      "license": {
+        "id": "CC0-1.0",
+        "name": "Creative Commons CC0 1.0 Universal",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "family": "public_domain",
+        "attribution_text": "Administration du cadastre et de la topographie (Luxembourg), cantons"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page on data.public.lu states CC0 1.0.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data.public.lu/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Limites administratives du Grand-Duché de Luxembourg (cantons)",
+          "bytes": null,
+          "sha256": "7a1cb6db3369121bfff175a79ceb6a1c23d136a63b243f0f4a9cacd19a1afc24"
+        }
+      ]
+    },
+    {
+      "source_id": "mex_inegi_via_hdx",
+      "role": "geometry",
+      "publisher": "Instituto Nacional de Estadística y Geografía (INEGI)",
+      "product": "Marco Geoestadístico (via OCHA, HDX COD-AB: mex_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-mex",
+      "edition": "2021-06-18",
+      "retrieved_at": "2026-11-11",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: INEGI"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-mex"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Marco Geoestadístico (via OCHA, HDX COD-AB: mex_admin1)",
+          "bytes": null,
+          "sha256": "cd19d1b3c31b91e4f73bbf004d602aa551e397b676b8cdc73b1fac45f78df106"
+        }
+      ]
+    },
+    {
+      "source_id": "nzl_statsnz_2025",
+      "role": "geometry",
+      "publisher": "Stats NZ",
+      "product": "Regional Council 2025 (clipped); Territorial Authority 2025 (clipped)",
+      "url": "https://datafinder.stats.govt.nz/",
+      "edition": "2025",
+      "retrieved_at": "2026-11-15",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Stats NZ – Tatauranga Aotearoa, Regional Council 2025 and Territorial Authority 2025 (clipped)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset pages of Stats NZ on Stats NZ Datafinder state CC BY 4.0.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://datafinder.stats.govt.nz/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Regional Council 2025 (clipped)",
+          "bytes": null,
+          "sha256": "918d98a5726b2bb83279674086fcf62185d18e0cd2af4bec58ef45f7adc7d69a"
+        },
+        {
+          "file": "Territorial Authority 2025 (clipped)",
+          "bytes": null,
+          "sha256": "622b9935d09a9514057fddbb8bb1e62bbae2479542399b61f3311c6fa5466e2c"
+        }
+      ]
+    },
+    {
+      "source_id": "per_ign_departments",
+      "role": "geometry",
+      "publisher": "Instituto Geográfico Nacional (IGN)",
+      "product": "Límites departamentales",
+      "url": "https://datosabiertos.gob.pe/",
+      "edition": "2026-11-09",
+      "retrieved_at": "2026-11-09",
+      "current_through": null,
+      "license": {
+        "id": "ODC-By-1.0",
+        "name": "Open Data Commons Attribution License v1.0",
+        "url": "https://opendatacommons.org/licenses/by/1-0/",
+        "family": "attribution",
+        "attribution_text": "Instituto Geográfico Nacional (Peru), Límites Departamentales, via datosabiertos.gob.pe"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page on the open data portal of Peru states ODC-By 1.0.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://datosabiertos.gob.pe/"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Límites departamentales",
+          "bytes": null,
+          "sha256": "bcb056f4df23064f4ac8cd6adf99161c5715609a9b495d96d1fdd8e303ce58df"
+        }
+      ]
+    },
+    {
+      "source_id": "phl_psa_via_hdx",
+      "role": "geometry",
+      "publisher": "Philippine Statistics Authority (PSA) / NAMRIA",
+      "product": "Philippine Standard Geographic Code, regions (via OCHA, HDX COD-AB: phl_admin2, provinces dissolved by region)",
+      "url": "https://data.humdata.org/dataset/cod-ab-phl",
+      "edition": "2025-02-13",
+      "retrieved_at": "2026-11-11",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB), provinces; source: PSA, NAMRIA; regions assembled by the project under Republic Act No. 12000 and Executive Order No. 91"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-phl"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Philippine Standard Geographic Code, regions (via OCHA, HDX COD-AB: phl_admin2, provinces dissolved by region)",
+          "bytes": null,
+          "sha256": "e7fc18f1383a21066ecfbe595c5c1d77375c93341dedf7284f09d66dbd28c5ad"
+        }
+      ]
+    },
+    {
+      "source_id": "twn_nlsc_counties",
+      "role": "geometry",
+      "publisher": "Ministry of the Interior Land Surveying and Mapping Center (內政部國土測繪中心)",
+      "product": "Village boundaries (村里界圖), dissolved by county",
+      "url": "https://whgis-nlsc.moi.gov.tw/Opendata/Files.aspx",
+      "edition": "2026-08-17",
+      "retrieved_at": "2026-11-15",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-OGDL-Taiwan-1.0",
+        "name": "Open Government Data License, version 1.0 (Taiwan)",
+        "url": "http://data.gov.tw/license",
+        "family": "attribution",
+        "attribution_text": "Ministry of the Interior Land Surveying and Mapping Center 2026 Village boundaries (TWD97 longitude and latitude), version 1150817. The Open Data is made available to the public under the Open Government Data License, User can make use of it when complying to the condition and obligation of its terms. Open Government Data License: http://data.gov.tw/license"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The Open Government Data License 1.0 grants use under its terms; Article 3(2) requires the attribution in the form of the annex of the license, which is used as the attribution text.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "http://data.gov.tw/license"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Village boundaries (村里界圖), dissolved by county",
+          "bytes": null,
+          "sha256": "c6cc09589cfdc073df6ca85b84be5f76a92c268774a44744fda341766479ef62"
+        }
+      ]
+    },
+    {
+      "source_id": "tha_dopa_via_hdx",
+      "role": "geometry",
+      "publisher": "Royal Thai Survey Department / Department of Provincial Administration (DOPA)",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: tha_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-tha",
+      "edition": "2022-01-22",
+      "retrieved_at": "2026-11-11",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Royal Thai Survey Department"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-tha"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: tha_admin1)",
+          "bytes": null,
+          "sha256": "09e62345481bb80030ff6779e074bfb2c16629b70ae1e373ebd31945f1c6e0d8"
+        }
+      ]
+    },
+    {
+      "source_id": "vnm_gso_via_hdx",
+      "role": "geometry",
+      "publisher": "General Statistics Office of Viet Nam (GSO)",
+      "product": "Subnational administrative boundaries, 34 units (via OCHA, HDX COD-AB: vnm_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-vnm",
+      "edition": "2025-09-25",
+      "retrieved_at": "2026-11-10",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: General Statistics Office of Viet Nam"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-11-15",
+        "checked_by": "agent:RES7",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-vnm"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries, 34 units (via OCHA, HDX COD-AB: vnm_admin1)",
+          "bytes": null,
+          "sha256": "91542f9f90f35b1eeac5e8d5e48b7570bae7f66ae7eb6e98a3a1fd010405bd7c"
+        }
+      ]
+    },
+    {
+      "source_id": "wb_official_boundaries",
+      "role": "geometry",
+      "publisher": "World Bank",
+      "product": "World Bank Official Boundaries: Admin 1; Admin 2; Non-Determined Legal Status Areas (NDLSA)",
+      "url": "https://datacatalog.worldbank.org/search/dataset/0038272",
+      "edition": "version 3, 2026-10-21 (june26 updates)",
+      "retrieved_at": "2026-12-28",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "World Bank Official Boundaries (CC BY 4.0)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page of World Bank Official Boundaries states the license CC BY 4.0. Compiled by the World Bank from SALB, UN HDX and national sources; the World Bank does not publish the source of each unit's geometry.",
+        "checked_at": "2026-12-02",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://datacatalog.worldbank.org/search/dataset/0038272"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "World Bank Official Boundaries (NDLSA)",
+          "bytes": null,
+          "sha256": "dcf9b7e3ef73e147e47dc37026e6371908a8891401090edd03a7e2af3bd55662"
+        },
+        {
+          "file": "World Bank Official Boundaries (UGA)",
+          "bytes": null,
+          "sha256": "12a0b0c4d8ecc8664f0b6647592626ab982b2ce9c718276afbd045c5291be2b6"
+        },
+        {
+          "file": "World Bank Official Boundaries (XKX)",
+          "bytes": null,
+          "sha256": "8b6ab90a7a956a90d3f6361355df88b4f1212ad0beb53664aa9aa0a77725fc83"
+        }
+      ]
+    },
+    {
+      "source_id": "nam_nsa_via_hdx",
+      "role": "geometry",
+      "publisher": "Namibia Statistics Agency (NSA)",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: nam_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-nam",
+      "edition": "2020-01-09",
+      "retrieved_at": "2026-12-04",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Namibia Statistics Agency (NSA)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-04",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-nam"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: nam_admin1)",
+          "bytes": null,
+          "sha256": "25a38d194a2d45f0c27ff82cf494cedb63f6e147d8d4bf4fd164cd9c3df1c6f5"
+        }
+      ]
+    },
+    {
+      "source_id": "cod_grid3_via_hdx",
+      "role": "geometry",
+      "publisher": "GRID3 (CIESIN, Columbia University) and Ministère de la Santé Publique, Hygiène et Prévention, DRC",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: cod_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-cod",
+      "edition": "2026-11-26",
+      "retrieved_at": "2026-12-04",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: GRID3 (CIESIN, Columbia University) and Ministère de la Santé Publique, Hygiène et Prévention, DRC; modified with WHO"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-04",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-cod"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: cod_admin1)",
+          "bytes": null,
+          "sha256": "5fffe32eea863e2ee2a766d771dd2134a98f77c89090d99f3d520dcd5000ad64"
+        }
+      ]
+    },
+    {
+      "source_id": "tza_nbs_via_hdx",
+      "role": "geometry",
+      "publisher": "Tanzania National Bureau of Statistics / UN OCHA ROSA",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: tza_admbnda_adm1_20181019)",
+      "url": "https://data.humdata.org/dataset/cod-ab-tza",
+      "edition": "2018-10-19",
+      "retrieved_at": "2026-12-05",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Tanzania National Bureau of Statistics / UN OCHA ROSA"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-05",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-tza"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: tza_admbnda_adm1_20181019)",
+          "bytes": null,
+          "sha256": "929b9ffaf2d2b8a925bb0f1accfbbc2adae93b17b316e20712a0e9d61ec5f440"
+        }
+      ]
+    },
+    {
+      "source_id": "tcd_inseed_via_hdx",
+      "role": "geometry",
+      "publisher": "Institut National de la Statistique, des Etudes Economiques et Démographiques du Tchad",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: tcd_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-tcd",
+      "edition": "2025-02-12",
+      "retrieved_at": "2026-12-04",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Institut National de la Statistique, des Etudes Economiques et Démographiques du Tchad"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-04",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-tcd"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: tcd_admin1)",
+          "bytes": null,
+          "sha256": "cc9a255dc5e7c9d76d2e217891132806ef4c6f721ddd07381733a876ccc19861"
+        }
+      ]
+    },
+    {
+      "source_id": "mrt_ansade_via_hdx",
+      "role": "geometry",
+      "publisher": "Agence Nationale de la Statistique, de l'Analyse Démographique et Economique (ANSADE)",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: mrt_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-mrt",
+      "edition": "2024-03-27",
+      "retrieved_at": "2026-12-04",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Agence Nationale de la Statistique, de l'Analyse Démographique et Economique (ANSADE)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-04",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-mrt"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: mrt_admin1)",
+          "bytes": null,
+          "sha256": "221c1c7e2bceed9d83896a4b4586ed3af811036fc8623c4acf5e5cfcb2b14e51"
+        }
+      ]
+    },
+    {
+      "source_id": "mli_igm_via_hdx",
+      "role": "geometry",
+      "publisher": "Mali Institut Géographique (IGM)",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: mli_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-mli",
+      "edition": "2025-09-04",
+      "retrieved_at": "2026-12-04",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Mali Institut Géographique (IGM)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-04",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-mli"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: mli_admin1)",
+          "bytes": null,
+          "sha256": "bacb1629606bb05ae996b1d6e2f82d4a8e5d795e7cf176a1276712b67090580e"
+        }
+      ]
+    },
+    {
+      "source_id": "lby_unosat_via_hdx",
+      "role": "geometry",
+      "publisher": "UNITAR-UNOSAT, Libyan Bureau of Statistics, WFP, Global Logistics Cluster and International Organisation for Migration (IOM)",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: lby_admin2)",
+      "url": "https://data.humdata.org/dataset/cod-ab-lby",
+      "edition": "2018-05-07",
+      "retrieved_at": "2026-12-04",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: UNITAR-UNOSAT, Libyan Bureau of Statistics, WFP, Global Logistics Cluster and International Organisation for Migration (IOM)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the national boundaries on the Humanitarian Data Exchange, licensed CC BY 3.0 IGO; the copy has not been compared with the national publisher's file.",
+        "checked_at": "2026-12-04",
+        "checked_by": "script:check_bnd_phrases_v040.py",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-lby"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: lby_admin2)",
+          "bytes": null,
+          "sha256": "382f37713e761c822a0943658ce860598257e01862926cc155cd0a18cde2c0e2"
+        }
+      ]
+    },
+    {
+      "source_id": "usgs_nbd_territories",
+      "role": "geometry",
+      "publisher": "U.S. Geological Survey",
+      "product": "National Boundary Dataset (GovtUnit): county equivalents of American Samoa, the Northern Mariana Islands, Puerto Rico and the U.S. Virgin Islands; minor civil divisions of Guam",
+      "url": "https://prd-tnm.s3.amazonaws.com/index.html?prefix=StagedProducts/GovtUnit/Shape/",
+      "edition": "2026-02-12",
+      "retrieved_at": "2026-12-30",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-us-gov-work",
+        "name": "U.S. Government work",
+        "url": "https://www.usa.gov/government-works",
+        "family": "public_domain",
+        "attribution_text": "American Samoa, Guam, Northern Mariana Islands, Puerto Rico and U.S. Virgin Islands: U.S. Geological Survey, National Boundary Dataset."
+      },
+      "rights_basis": {
+        "type": "publisher_statement",
+        "text": "The metadata files of the dataset state no use constraints. They say that the lines are those of the U.S. Census Bureau (TIGER).",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/GovtUnit/Shape/GOVTUNIT_Puerto_Rico_State_Shape.xml"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "National Boundary Dataset (GovtUnit), GU_CountyOrEquivalent (ASM)",
+          "bytes": null,
+          "sha256": "db864a43dd63fd4a9db94e5e0da0c6d8745892ce22a70d96e35820c3276f80e9"
+        },
+        {
+          "file": "National Boundary Dataset (GovtUnit), GU_CountyOrEquivalent (MNP)",
+          "bytes": null,
+          "sha256": "1b4b5df69ea3a065a46f513d8a2a60889012686e2b8cc8417374fec59f270390"
+        },
+        {
+          "file": "National Boundary Dataset (GovtUnit), GU_CountyOrEquivalent (PRI)",
+          "bytes": null,
+          "sha256": "a97977aa4ef16ebd147fab45b8e3aec5c96b4344d833b2bfe484670472ae7872"
+        },
+        {
+          "file": "National Boundary Dataset (GovtUnit), GU_CountyOrEquivalent (VIR)",
+          "bytes": null,
+          "sha256": "d46346cdef8f0b2946716976cb44d02e0b05579f750af594adffd308d993c247"
+        },
+        {
+          "file": "National Boundary Dataset (GovtUnit), GU_MinorCivilDivision",
+          "bytes": null,
+          "sha256": "43b3f5ddf7b1dd9625e5e33ffae7f77dddad47ffc680fc5245f8164ebfe04eb1"
+        }
+      ]
+    },
+    {
+      "source_id": "ala_statfi_municipalities",
+      "role": "geometry",
+      "publisher": "Statistics Finland",
+      "product": "Municipality-based statistical units 2026 (kunta1000k_2026), the 16 municipalities of Åland",
+      "url": "https://stat.fi/en/services/statistical-data-services/geographic-data/statistical-areas/municipality-based-statistical-units",
+      "edition": "2026",
+      "retrieved_at": "2026-12-30",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Åland: Statistics Finland, municipality-based statistical units 2026, CC BY 4.0."
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The terms of use of Statistics Finland place its open data materials under CC BY 4.0 and allow commercial use.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://stat.fi/en/about-us/get-to-know-statistics-finland/legislation/terms-of-use"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Municipality-based statistical units: kunta1000k_2026",
+          "bytes": null,
+          "sha256": "bb20d5075fe5b117b2561b7b51011fd926596bb367dc1482c5d4250f28186f77"
+        }
+      ]
+    },
+    {
+      "source_id": "aze_eco_rayons",
+      "role": "geometry",
+      "publisher": "Ministry of Ecology and Natural Resources of the Republic of Azerbaijan",
+      "product": "Azərbaycanın rayonları (opendata.az)",
+      "url": "https://opendata.az/@azerbaycan-respublikasinin-ekologiya-ve-tebii-servetler-nazirliyi/azerbaycanin-rayonlari",
+      "edition": "2025-07-22",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-CC-BY-version-not-stated",
+        "name": "Creative Commons Attribution, version not stated",
+        "url": "https://creativecommons.org/licenses/",
+        "family": "attribution",
+        "attribution_text": "Ministry of Ecology and Natural Resources of the Republic of Azerbaijan (opendata.az), CC BY (version not stated)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The record of the dataset on opendata.az names the license Creative Commons Attribution without a version.",
+        "checked_at": "2026-12-25",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://opendata.az/@azerbaycan-respublikasinin-ekologiya-ve-tebii-servetler-nazirliyi/azerbaycanin-rayonlari"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Azərbaycanın rayonları (opendata.az)",
+          "bytes": null,
+          "sha256": "06619bc81bab33ead870c8ef76c7945fa85046f4dcbb5f879a448cec5eb986ee"
+        }
+      ]
+    },
+    {
+      "source_id": "fro_us_municipalities",
+      "role": "geometry",
+      "publisher": "Umhvørvisstovan (Faroese Environment Agency)",
+      "product": "Kommunur (us_kommunur), municipalities of the Faroe Islands",
+      "url": "https://www.foroyakort.fo/vevtaenastur",
+      "edition": "2026-12-16",
+      "retrieved_at": "2026-12-30",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-foroyakort-terms",
+        "name": "Terms and conditions of foroyakort.fo (June 2019)",
+        "url": "https://www.foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english",
+        "family": "attribution",
+        "attribution_text": "Data from the Faroese Environment Agency, Umhvørvisstovan: Kommunur, December 2026. Terms: https://www.foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The terms allow copying, distribution, modification and commercial use, and require the attribution above and a link to the terms for third parties.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://www.foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "us_kommunur (Kommunur)",
+          "bytes": null,
+          "sha256": "f5af719f4f7013622644289d750e60588dd2aff32a04cbe3f0119c1c98756ada"
+        }
+      ]
+    },
+    {
+      "source_id": "mkd_cadastre_municipalities",
+      "role": "geometry",
+      "publisher": "Agency for Real Estate Cadastre of North Macedonia",
+      "product": "Administrative boundaries, local self-government units (data.gov.mk)",
+      "url": "https://data.gov.mk/dataset/https-e-uslugi-katastar-gov-mk-administrativeborders",
+      "edition": "retrieved 2026-12-30",
+      "retrieved_at": "2026-12-30",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-CC-BY-version-not-stated",
+        "name": "Creative Commons Attribution, version not stated",
+        "url": "https://creativecommons.org/licenses/",
+        "family": "attribution",
+        "attribution_text": "Agency for Real Estate Cadastre of North Macedonia, CC BY (version not stated)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page on data.gov.mk names the license Creative Commons Attribution without a version.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.gov.mk/dataset/https-e-uslugi-katastar-gov-mk-administrativeborders"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Administrative boundaries, local self-government units (data.gov.mk)",
+          "bytes": null,
+          "sha256": "55988edc767fad36bb4e671e68453c58633c3611658e9e91ba58561fb9e35164"
+        }
+      ]
+    },
+    {
+      "source_id": "mne_datagov_municipalities",
+      "role": "geometry",
+      "publisher": "Government of Montenegro (data.gov.me)",
+      "product": "Protected natural areas of Montenegro, resource Opštine",
+      "url": "https://data.gov.me/cnr_Latn/dataset/zasticena-podrucja-prirode-crne-gore/resource/b82f7fe0-492b-4f8b-873d-9ced4187b6ce",
+      "edition": "2024-12-12",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC0-1.0",
+        "name": "Creative Commons CC0 1.0 Universal",
+        "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "family": "public_domain",
+        "attribution_text": "Montenegro: data.gov.me (CC0)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset page on data.gov.me states CC0 1.0. The municipalities are an auxiliary layer of a dataset on protected areas.",
+        "checked_at": "2026-12-29",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.gov.me/cnr_Latn/dataset/zasticena-podrucja-prirode-crne-gore/resource/b82f7fe0-492b-4f8b-873d-9ced4187b6ce"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Protected natural areas of Montenegro, resource Opštine",
+          "bytes": null,
+          "sha256": "3edc21b386f0d47839078b5bc40193ae49c4f2e00b998cf18ad31bf4e037afdc"
+        }
+      ]
+    },
+    {
+      "source_id": "ncl_georep_provinces",
+      "role": "geometry",
+      "publisher": "Gouvernement de la Nouvelle-Calédonie (DITTT)",
+      "product": "Limites administratives terrestres: Provinces",
+      "url": "https://georep-dtsi-sgt.opendata.arcgis.com/maps/e1d853903cc64d40af7fbb5ee57e3029",
+      "edition": "2024-10-28",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-Licence-Ouverte",
+        "name": "Licence Ouverte, version not stated",
+        "url": "https://ia.numerique.gouv.fr/licence-ouverte-open-licence/",
+        "family": "attribution",
+        "attribution_text": "Source: Gouvernement de la Nouvelle-Calédonie"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset record names the Licence Ouverte, which allows reproduction, redistribution, adaptation and commercial use with attribution.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://georep-dtsi-sgt.opendata.arcgis.com/api/feed/dcat-us/1.1.json"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Limites administratives terrestres, Provinces",
+          "bytes": null,
+          "sha256": "c32ddda86e568ac6cd39e978cff38f1a9b74378b82381b3fa38968f73c6467a0"
+        }
+      ]
+    },
+    {
+      "source_id": "pyf_tefenua_subdivisions",
+      "role": "geometry",
+      "publisher": "Government of French Polynesia (Tefenua)",
+      "product": "Subdivision administrative de la Polynésie française",
+      "url": "https://www.tefenua.data.gov.pf/datasets/2945f1314abb42e38ac85dcd478f469b_0",
+      "edition": "not stated by the publisher",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "etalab-2.0",
+        "name": "Licence Ouverte / Open Licence 2.0",
+        "url": "https://ia.numerique.gouv.fr/licence-ouverte-open-licence/",
+        "family": "attribution",
+        "attribution_text": "Government of French Polynesia (Tefenua), Subdivision administrative de la Polynésie française"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The dataset record names the Licence Ouverte / Open Licence, which allows reproduction, redistribution, adaptation and commercial use with attribution.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://www.tefenua.data.gov.pf/api/feed/dcat-us/1.1.json"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subdivision administrative de la Polynésie française",
+          "bytes": null,
+          "sha256": "58cba9a961a21e92470abc566a3ab84eb533d8f00515fc0705be5352bd807557"
+        }
+      ]
+    },
+    {
+      "source_id": "qat_opendata_municipalities",
+      "role": "geometry",
+      "publisher": "Qatar Open Data Portal (data.gov.qa)",
+      "product": "Municipalities in Qatar 2025",
+      "url": "https://www.data.gov.qa/explore/dataset/municipalities-in-qatar-2025/information/",
+      "edition": "2025-06-02",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Source: data.gov.qa – State of Qatar. License: CC BY 4.0. Processed by The AI Buildout Frontier."
+      },
+      "rights_basis": {
+        "type": "publisher_statement",
+        "text": "The open data policy of Qatar adopts CC BY 4.0 for government open data and permits commercial use; the license is that of the policy of the portal, not of the dataset.",
+        "checked_at": "2026-12-25",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://www.npc.qa/en/media/Documents/OpenData/En_OpenDataLicensingPolicy.pdf"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Municipalities in Qatar 2025",
+          "bytes": null,
+          "sha256": "147c41a0747d58d0102f9d1e5aab05a795a45041cd4aafb696147095decef555"
+        }
+      ]
+    },
+    {
+      "source_id": "svn_gurs_municipalities",
+      "role": "geometry",
+      "publisher": "Surveying and Mapping Authority of the Republic of Slovenia (GURS)",
+      "product": "Register of Spatial Units (RPE), municipalities (občine)",
+      "url": "https://podatki.gov.si/dataset/register-prostorskih-enot",
+      "edition": "2026-12-26",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-4.0",
+        "name": "Creative Commons Attribution 4.0 International",
+        "url": "https://creativecommons.org/licenses/by/4.0/",
+        "family": "attribution",
+        "attribution_text": "Geodetska uprava Republike Slovenije, Register prostorskih enot (občine), 26 December 2026"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The publisher states CC BY 4.0 for the data of its records, for commercial and non-commercial use, and requires the source and the date of the data.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://www.e-prostor.gov.si/fileadmin/struktura/EGP/preberi_me.pdf"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Register of Spatial Units (RPE), municipalities",
+          "bytes": null,
+          "sha256": "c570150cfc18751bc69459feea53e29c5163ee59588d642669280ac78dae3adb"
+        }
+      ]
+    },
+    {
+      "source_id": "mdv_onemap_islands",
+      "role": "reference",
+      "publisher": "Ministry of Infrastructure, Housing and Urban Development of the Maldives, Geomatics Department",
+      "product": "OneMap Island Dataset (used to group the islands of the frame into atolls)",
+      "url": "https://readme.onemap.mv/",
+      "edition": "retrieved 2026-12-30",
+      "retrieved_at": "2026-12-30",
+      "current_through": null,
+      "license": {
+        "id": "LicenseRef-OneMap-Data-Usage-License",
+        "name": "Data Usage License (OneMap, Maldives)",
+        "url": "https://readme.onemap.mv/pdf/Data%20Usage%20License.pdf",
+        "family": "attribution",
+        "attribution_text": "Contains information licensed under Data Usage License. Source of the Data: Geomatics Department of Ministry of Infrastructure, Housing and Urban Development."
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "The Data Usage License allows copying, modification, publication and distribution, including for commercial purposes, with attribution and without suggesting official status.",
+        "checked_at": "2026-12-24",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://readme.onemap.mv/pdf/Data%20Usage%20License.pdf"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "OneMap Island Dataset",
+          "bytes": null,
+          "sha256": "87c7c52502e21a4fdb6716e59d2e1ea83e8912779f016d2caf102ac0d08dfe69"
+        }
+      ]
+    },
+    {
+      "source_id": "bhr_municipalities_via_hdx",
+      "role": "geometry",
+      "publisher": "Bahrain Ministry of Municipalities Affairs & Urban Planning",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: bhr_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-bhr",
+      "edition": "2026-11-16",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Bahrain Ministry of Municipalities Affairs & Urban Planning"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the boundaries on the Humanitarian Data Exchange, licensed under CC BY 3.0 IGO; the copy has not been compared with the file of the named source.",
+        "checked_at": "2026-12-29",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-bhr"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: bhr_admin1)",
+          "bytes": null,
+          "sha256": "e02928f4187e97e018e5b586c52487a2a22ef7d183d9131d771ea458ff43a0aa"
+        }
+      ]
+    },
+    {
+      "source_id": "gin_wfp_via_hdx",
+      "role": "geometry",
+      "publisher": "World Food Programme",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: gin_admin3), sub-prefectures assembled into regions",
+      "url": "https://data.humdata.org/dataset/cod-ab-gin",
+      "edition": "2016-03-04",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: World Food Programme; regions assembled by the project under Order A/2026/1388"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the boundaries on the Humanitarian Data Exchange, licensed under CC BY 3.0 IGO; the copy has not been compared with the file of the named source.",
+        "checked_at": "2026-12-29",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-gin"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: gin_admin3)",
+          "bytes": null,
+          "sha256": "c74a92c10cd1c2b828ded15dd9d940d01c01f4a946ba1aa107420578c2ad35fe"
+        }
+      ]
+    },
+    {
+      "source_id": "grl_kms_via_hdx",
+      "role": "geometry",
+      "publisher": "Kort og Matrikelstyrelsen (published by EuroGeographics)",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: grl_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-grl",
+      "edition": "2026-12-18",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Kort og Matrikelstyrelsen (published by EuroGeographics)"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the boundaries on the Humanitarian Data Exchange, licensed under CC BY 3.0 IGO; the copy has not been compared with the file of the named source. The page does not name the product of EuroGeographics. The project could not confirm the terms of that product, so check them before commercial use.",
+        "checked_at": "2026-12-29",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-grl"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: grl_admin1)",
+          "bytes": null,
+          "sha256": "0ffd5a5430c93511cbbe663f99f86fb41eea9c7983508fd82e879d42e6b4f8c5"
+        }
+      ]
+    },
+    {
+      "source_id": "kgz_mes_via_hdx",
+      "role": "geometry",
+      "publisher": "Ministry of Emergency Situations of the Kyrgyz Republic",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: kgz_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-kgz",
+      "edition": "2018-11-19",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: Ministry of Emergency Situations of the Kyrgyz Republic"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the boundaries on the Humanitarian Data Exchange, licensed under CC BY 3.0 IGO; the copy has not been compared with the file of the named source.",
+        "checked_at": "2026-12-29",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-kgz"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: kgz_admin1)",
+          "bytes": null,
+          "sha256": "2583ce2648a34962ad781af7561e833c8b094d2776914b502aa69e5b6efd7e52"
+        }
+      ]
+    },
+    {
+      "source_id": "niu_unicef_via_hdx",
+      "role": "geometry",
+      "publisher": "UNICEF",
+      "product": "Subnational administrative boundaries (via OCHA, HDX COD-AB: niu_admin1)",
+      "url": "https://data.humdata.org/dataset/cod-ab-niu",
+      "edition": "2025-09-12",
+      "retrieved_at": "2026-12-29",
+      "current_through": null,
+      "license": {
+        "id": "CC-BY-3.0-IGO",
+        "name": "Creative Commons Attribution 3.0 IGO",
+        "url": "https://creativecommons.org/licenses/by/3.0/igo/",
+        "family": "attribution",
+        "attribution_text": "via OCHA (HDX, COD-AB); source: UNICEF"
+      },
+      "rights_basis": {
+        "type": "license",
+        "text": "OCHA's copy of the boundaries on the Humanitarian Data Exchange, licensed under CC BY 3.0 IGO; the copy has not been compared with the file of the named source.",
+        "checked_at": "2026-12-29",
+        "checked_by": "agent:RES9",
+        "evidence_url": "https://data.humdata.org/dataset/cod-ab-niu"
+      },
+      "publication_mode": "open_licence",
+      "inputs": [
+        {
+          "file": "Subnational administrative boundaries (via OCHA, HDX COD-AB: niu_admin1)",
+          "bytes": null,
+          "sha256": "70b6366fa944b6a50cea69e389302e2c0df120b177bf106aafddc0c6e9d9c390"
+        }
+      ]
+    }
+  ],
+  "license": {
+    "id": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "family": "attribution",
+    "attribution_text": "Country boundaries, the departments of France, first-level units of the countries without another source, and the islands of the Cook Islands, the Maldives and the U.S. Minor Outlying Islands: Natural Earth. United States state and county boundaries: U.S. Census Bureau, cartographic boundary files 2023. Norwegian county and municipality boundaries: © Kartverket, CC BY 4.0. First-level unit codes and English names: Unicode CLDR release-48-2, © Unicode, Inc., Unicode License v3. Fuente: Departamento Administrativo Nacional de Estadística: www.dane.gov.co Maa- ja Ruumiamet (Estonian Land and Spatial Development Board), counties; data as of 2026-11-04 Home Affairs Department, Government of the Hong Kong Special Administrative Region; data from DATA.GOV.HK Badan Informasi Geospasial (BIG), regency and city boundaries, June 2026 edition, merged into provinces by the project Tailte Éireann, Counties – National Statutory Boundaries – Ungeneralised 2024 Statistics Korea, SGIS administrative boundaries, 2nd quarter of 2025 Valsts zemes dienests (State Land Service of Latvia), State Address Register open data Administration du cadastre et de la topographie (Luxembourg), cantons via OCHA (HDX, COD-AB); source: INEGI Stats NZ – Tatauranga Aotearoa, Regional Council 2025 and Territorial Authority 2025 (clipped) Instituto Geográfico Nacional (Peru), Límites Departamentales, via datosabiertos.gob.pe via OCHA (HDX, COD-AB), provinces; source: PSA, NAMRIA; regions assembled by the project under Republic Act No. 12000 and Executive Order No. 91 Ministry of the Interior Land Surveying and Mapping Center 2026 Village boundaries (TWD97 longitude and latitude), version 1150817. The Open Data is made available to the public under the Open Government Data License, User can make use of it when complying to the condition and obligation of its terms. Open Government Data License: http://data.gov.tw/license via OCHA (HDX, COD-AB); source: Royal Thai Survey Department via OCHA (HDX, COD-AB); source: General Statistics Office of Viet Nam World Bank Official Boundaries (CC BY 4.0) via OCHA (HDX, COD-AB); source: Namibia Statistics Agency (NSA) via OCHA (HDX, COD-AB); source: GRID3 (CIESIN, Columbia University) and Ministère de la Santé Publique, Hygiène et Prévention, DRC; modified with WHO via OCHA (HDX, COD-AB); source: Tanzania National Bureau of Statistics / UN OCHA ROSA via OCHA (HDX, COD-AB); source: Institut National de la Statistique, des Etudes Economiques et Démographiques du Tchad via OCHA (HDX, COD-AB); source: Agence Nationale de la Statistique, de l'Analyse Démographique et Economique (ANSADE) via OCHA (HDX, COD-AB); source: Mali Institut Géographique (IGM) via OCHA (HDX, COD-AB); source: UNITAR-UNOSAT, Libyan Bureau of Statistics, WFP, Global Logistics Cluster and International Organisation for Migration (IOM) American Samoa, Guam, Northern Mariana Islands, Puerto Rico and U.S. Virgin Islands: U.S. Geological Survey, National Boundary Dataset. Åland: Statistics Finland, municipality-based statistical units 2026, CC BY 4.0. Ministry of Ecology and Natural Resources of the Republic of Azerbaijan (opendata.az), CC BY (version not stated) Data from the Faroese Environment Agency, Umhvørvisstovan: Kommunur, December 2026. Terms: https://www.foroyakort.fo/um-foeroyakort/terms-and-conditions-in-english Agency for Real Estate Cadastre of North Macedonia, CC BY (version not stated) Montenegro: data.gov.me (CC0) Source: Gouvernement de la Nouvelle-Calédonie Government of French Polynesia (Tefenua), Subdivision administrative de la Polynésie française Source: data.gov.qa – State of Qatar. License: CC BY 4.0. Processed by The AI Buildout Frontier. Geodetska uprava Republike Slovenije, Register prostorskih enot (občine), 26 December 2026 Contains information licensed under Data Usage License. Source of the Data: Geomatics Department of Ministry of Infrastructure, Housing and Urban Development. via OCHA (HDX, COD-AB); source: Bahrain Ministry of Municipalities Affairs & Urban Planning via OCHA (HDX, COD-AB); source: World Food Programme; regions assembled by the project under Order A/2026/1388 via OCHA (HDX, COD-AB); source: Kort og Matrikelstyrelsen (published by EuroGeographics) via OCHA (HDX, COD-AB); source: Ministry of Emergency Situations of the Kyrgyz Republic via OCHA (HDX, COD-AB); source: UNICEF"
+  },
+  "boundary_release": null,
+  "freshness": {
+    "source_current_through": null,
+    "source_cadence": "irregular",
+    "built_at": "2027-01-01T14:18:49Z",
+    "next_check": "2027-03-31"
+  },
+  "coverage": {
+    "geography": "World (ADM0); ADM1 for 217 countries and territories; ADM2 for the United States, France and Norway",
+    "frame": null,
+    "n_units_frame": null,
+    "n_units_covered": null,
+    "n_records": 7725,
+    "known_gaps": [
+      "ADM1 units exist for 217 of the 242 countries and territories. The other 25 have ADM0 only; adm1_status.csv gives the reason for each, with its source. For eight, a document says that there is no division or describes the territory as one unit. For eight, no document on a division was found, which does not prove that there is none. Five have no agreed authority that divides them. Four (São Tomé and Príncipe, Macao, Bermuda and the Cayman Islands) have a division, but no boundary file with clear open terms was found. ADM2 units exist for the United States, France and Norway.",
+      "The meaning of verified in the registry has changed. Up to version 0.4.0 it could also mean that the units matched ISO 3166-2 as published in Unicode CLDR. From version 0.5.0 it is true only where the project has read an official document that confirms the current first-level division: 193 countries and territories with 3,528 units. It is false for the other 24, with 353 units, because no such document was found or the documents disagree: Afghanistan, Antigua and Barbuda, the Bahamas, Belize, Chad, the Cook Islands, Cuba, Dominica, the French Southern and Antarctic Lands, The Gambia, Iran, Iraq, Lebanon, Libya, Montenegro, North Korea, Palau, Saint Lucia, Saint Vincent and the Grenadines, Sierra Leone, Somalia, South Sudan, Sudan and Turkmenistan. Their units are published all the same. The column does not describe the accuracy of the lines.",
+      "First-level units of 101 countries, and the departments of France, are built from Natural Earth 1:10m units. They are generalized and are not the official national boundaries. Outside France and the United Kingdom, their codes and, with a few corrections, their names follow the top level of ISO 3166-2 as recorded in Unicode CLDR release-48-2; the exception is Denmark, which follows Act No. 699 of 2025. The units of the World Bank and of OCHA's copies are more detailed, but they are compilations and copies, not the files of the national publishers.",
+      "In some countries more than one level can be called the first: Malta (six regions above 68 local councils), Somalia (federal member states above 18 regions), Equatorial Guinea (two regions above eight provinces), Tunisia (five districts above 24 governorates) and Togo (the Autonomous District of Greater Lomé, shown here within Maritime). The release follows the top level of ISO 3166-2 as published in Unicode CLDR.",
+      "In Cabo Verde, Iceland, Kiribati, the Marshall Islands and Uganda the first level is a geographic, planning or statistical grouping. Smaller units, such as municipalities, districts or atolls, are not part of this release.",
+      "For first-level units added in versions 0.2.0 to 0.5.0, unit_type_local and unit_type_en give the types of first-level units in the country, not the type of each unit; in Greenland, Latvia and New Zealand they give the type of the unit itself. In 76 countries with more than one type, such as provinces and a capital city, the registry lists all types, separated by \"/\", with the most common type first. Local names in other scripts are romanized. In versions 0.2.0 to 0.4.0 these fields named an outdated or wrong type in some countries, left out a type in others, and were empty in 21. The type of each unit is planned for a later version.",
+      "Units added in version 0.5.0 without an ISO 3166-2 code, a state code or an OCHA P-code have a project code: X and two or three letters, such as TLS-1-XAT. It is not an ISO code. Some ISO codes also begin with X, for example AZE-1-XA and CHN-1-XJ; the ISO 3166-2 code of each unit added since version 0.3.0 is in national_adm1_units_v050.csv. A unit that still exists after a reform keeps its unit_id even if its territory is smaller.",
+      "commercial_use in the registry is the project's reading of the terms of each source, not legal advice: yes for 212 countries and territories, check for four (Colombia, Estonia, Greenland and Mexico) and no for Indonesia. The publishers in Azerbaijan and North Macedonia name CC BY without a version. In Qatar the license is that of the national open data policy.",
+      "Some units changed far more than any reform explains, because the Natural Earth lines used through version 0.4.0 were far off. Brazzaville covered 6,013 km² in version 0.4.0 and covers 248 km² now; Conakry covered 25 km² and covers about 436 km². area_diff_pct in unit_changes_v050.csv shows the difference for every unit whose territory or source changed.",
+      "First-level units from national files, the World Bank and OCHA keep the coastline of their source. Parts that lie outside the 1:10m country outline are not cut, except in Hong Kong and five U.S. territories (American Samoa, Guam, the Northern Mariana Islands, Puerto Rico and the U.S. Virgin Islands), whose files include sea areas: the map shows them cut to the coastline of the frame, and the analysis files keep them whole. In Hong Kong the map shows 1,036 of 2,755 km². The share outside the outline is largest in Åland, the Faroe Islands, French Polynesia and the Turks and Caicos Islands, more than a quarter of the area in each.",
+      "Five units lie entirely, or almost entirely, outside the country outline, because the outline does not include their islands: Fugloyar kommuna and Skúvoyar kommuna (Faroe Islands), Agalega and Cargados Carajos (Mauritius) and Perseverance I (Seychelles). In 22 more units added in this version, less than half of the area lies inside the outline.",
+      "Land inside the country outline but outside every first-level unit belongs to the country only. It exceeds 1% of the area in 43 countries and territories, most of them islands or coastal states. The largest shares are in Tuvalu (73%), Kiribati (55%), Seychelles (53%), French Polynesia (32%), the Faroe Islands (27%), the Turks and Caicos Islands (24%) and Guernsey (19%). The main reason is that the 1:10m outline and the source draw the coast differently; in Seychelles it is the Inner and Outer Islands, which belong to no district. coverage_v050.csv lists the pieces by class.",
+      "adm1_leftovers.csv lists named areas that belong to a country but to none of its first-level units. Ten areas, about 487 km² together, have no code of the reference list in Natural Earth: six in Australia (Jervis Bay Territory, Christmas Island, the Cocos (Keeling) Islands, Macquarie Island, Ashmore and Cartier Islands, the Coral Sea Islands), two in the United Arab Emirates, one in Russia and one in Venezuela. Macquarie Island is left out of Tasmania (AUS-1-TAS) until it is checked against a document of the state. In Cambodia, the area that the World Bank labels \"Under National Administration\", about 2,552 km² and mostly the Tonle Sap lake, belongs to no unit. New in version 0.5.0: the Inner and Outer Islands of Seychelles outside the 27 districts (236 km²), and Takutea and Manuae in the Cook Islands (4 km²), which have no island government.",
+      "Thirteen small areas of land in the Natural Earth admin-1 file, from 1 to 45 km² each and about 289 km² together, are covered by no ADM0 unit and are not in the layer of unassigned areas either. Most are coastal edges and small islands where the admin-1 and admin-0 files of Natural Earth are drawn differently; one is the Paracel Islands (5 km²). They are listed in validation_report.json.",
+      "First-level units built from Natural Earth are cut to the outline of their country. Where Natural Earth draws a first-level unit beyond that outline, the part outside is left out; the largest is 2,268 km² of Ladakh (IND-1-LA) inside the outline of China in the U.S. point of view. All such losses are listed in validation_report.json.",
+      "World Bank, OCHA and national lines do not everywhere match the Natural Earth outlines of neighboring countries; parts that fall inside a neighbor are cut off. Forty-one units lose more than 10% of their area this way, 17 of them in Slovenia; the largest share is 62%, in Hodoš (Slovenia). neighbour_losses_v050.csv lists all such losses.",
+      "Areas in the layer disputed_unassigned belong to no country in this dataset. Areas in contested_areas.csv remain part of the country under which the frame shows them.",
+      "The frame departs from the U.S. point of view only for whole units of the frame that another recognized state controls and has made part of its own administrative division, as shown by sources: Crimea and Sevastopol, shown under Russia, with Ukraine's claim in the contested_areas layer. No other area in contested_areas.csv meets this rule. The parts of the Donetsk, Luhansk, Zaporizhzhia and Kherson regions under Russian control remain under Ukraine: the rule applies only to whole units, and no open dated line of control was found. In December 2026, sources disagreed on whether all of the Luhansk region was under Russian control.",
+      "contested_areas.csv lists 35 areas that are shown under a state that does not control them or that are claimed by another state; up to version 0.4.0 it listed only Crimea and Sevastopol. A person opened the sources of every row; control and claims are as of the date in checked_at. Twenty-three areas consist of whole units and form the contested_areas layer. The other 12 cover only part of their units (extent = part) and are in the table only. The edges of the areas are the edges of units, not lines of control.",
+      "Following the U.S. point of view, Abkhazia and South Ossetia are shown within Georgia, Transnistria within Moldova, northern Cyprus within Cyprus, and Somaliland within Somalia, although these states do not control them, or control them only in part. The Golan Heights and East Jerusalem are shown within Israel, and Aksai Chin within China. contested_areas.csv records who controls and who claims each of them. This is not a position on their status.",
+      "Where de facto authorities without a country code govern an area, controlled_by names the state under whose effective control or decisive influence the European Court of Human Rights has found it: Russia for Abkhazia, South Ossetia and Transnistria, and Turkey for northern Cyprus. For the western regions of Somaliland no state is named and the field is empty.",
+      "The list of contested areas is not complete. It leaves out, for example, the claims to Sabah, Navassa Island, Wake Island, the Paracel Islands, Tromelin, Olivenza and Junagadh, small areas under Russian control in other regions of Ukraine, and disputes over rivers, sea areas, islets and short stretches of border. A unit or a border without a mark may still be disputed.",
+      "Western Sahara is shown as one territory without first-level units, because no agreed authority divides it. Control is divided between Morocco and the Polisario Front; the line between them is not shown, and no single date of control is given. The map takes no position on its status.",
+      "The Chagos Archipelago is shown as a separate territory, the British Indian Ocean Territory, as in the country frame. A treaty signed by the United Kingdom and Mauritius on May 22, 2025, recognizes Mauritian sovereignty over it; as of December 2026 the treaty had not entered into force. This is not a position on its status.",
+      "The first-level codes of Crimea (RUS-1-35) and Sevastopol (RUS-1-67) are codes of Russia's OKATO classifier, not ISO 3166-2 codes: ISO 3166-2 lists these units under Ukraine (UA-43, UA-40).",
+      "National files include islands that other states also claim or control. Each file is shown as published; the project takes no position on sovereignty. Khanh Hoa (VNM-1-56) includes the Spratly Islands (Truong Sa) and Da Nang (VNM-1-48) the Paracel Islands (Hoang Sa), as drawn in the Vietnamese file: about 3,367 km² and 715 km² of these units, mostly sea and reefs, lie outside the Vietnam outline of this frame. Mimaropa (PHL-1-17) includes the Kalayaan Island Group in the Spratly Islands; about 166 km² of it lies outside the Philippines outline. Kaohsiung (TWN-1-64000) includes Taiping (Itu Aba) Island. Around Taiping and Thitu (Pag-asa) islands, Khanh Hoa overlaps Kaohsiung by about 0.44 km² and Mimaropa by about 0.40 km². Yilan (TWN-1-10002) includes the Diaoyutai Islands, about 5.6 km², which the frame shows as part of Japan (the Senkaku Islands, administered by Japan); the People's Republic of China also claims them. North Gyeongsang (KOR-1-37) includes Dokdo, about 0.16 km² outside any country in this frame; Japan also claims the islets as Takeshima.",
+      "Angola: the 21 provinces of Law No. 14/24 of September 5, 2024, replace the previous 18. Luanda, Moxico, Bengo and Cuanza Norte keep their identifiers but cover other areas than in version 0.4.0. Part of the difference is older than this law: version 0.4.0 still showed Icolo e Bengo and Quiçama in Bengo, which Law No. 29/11 of 2011 had detached from it, and the area of Bula Atumba, Dembos and Pango Aluquém in Cuanza Norte, although Law No. 13/84 of 1984 had moved these municipalities to Bengo.",
+      "Republic of the Congo: the 15 departments of the laws of October 8, 2024, were assembled from World Bank districts. The former district of Gamboma is shown whole in Nkéni-Alima, although its southern part, the new district of Bouemba, belongs to Plateaux. The commune of Kintélé and the island of Mbamou, which belong to Brazzaville, are shown in Djoué-Léfini. Pointe-Noire now includes the district of Tchiamba-Nzassi, attached to it by Law No. 18-2011 of May 17, 2011; version 0.4.0 still showed it in Kouilou.",
+      "Timor-Leste: Ataúro is shown as a separate first-level unit, as in Law No. 19/2023 of December 5, 2023. The law ended its status as a municipality, although a ministerial order of 2026 still uses that word. Dili keeps its identifier but is smaller than in version 0.4.0.",
+      "Lebanon: Keserwan-Jbeil is shown as a ninth governorate, separate from Mount Lebanon. A Ministry of Public Health list of September 2026 names nine governorates, while a 2022 report of the Central Administration of Statistics and UNDP counts eight. The project has not seen the text of the 2017 law on the new governorate.",
+      "South Sudan: the 10 states and the administrative areas of Greater Pibor and Ruweng follow the National Elections Commission. The project has not seen the 2020 act that established the areas. The commission also lists Abyei, which is disputed with Sudan and belongs to no country in this dataset.",
+      "Denmark: the four regions in force since January 1, 2027 (Act No. 699 of June 20, 2025) replace the previous five. Eastern Denmark was assembled from the former Capital Region and Zealand.",
+      "Guinea: the 10 regions follow Order A/2026/1388 of December 14, 2026, and were assembled from the former sub-prefectures in OCHA's file; new sub-prefectures named in the order are not in that file.",
+      "Côte d'Ivoire: the first level is the two autonomous districts and 31 regions listed by the Ministry of the Interior. The 12 other districts shown in version 0.4.0 were abolished by a decree of January 7, 2026, according to press reports; the project has not seen the text of the decree.",
+      "Iraq: Halabja, a governorate since May 2025 according to press reports, is shown within Sulaymaniyah, because the open boundary file has only an older and larger district of that name. In version 0.4.0 the governorates of the Kurdistan Region were shown as one unit.",
+      "Moldova's parliament voted on December 17, 2026, to replace its 32 districts with three regions and the municipality of Taraclia. The change takes effect on the day of the first round of the 2027 local elections; until then the present units remain in force.",
+      "Montenegro: the boundary file shows 21 municipalities; Petnjica, Gusinje, Tuzi and Zeta, established later, are included in Berane, Plav and Podgorica. An unnamed object of the file (227 km²), probably Lake Skadar, is not part of any unit.",
+      "Turkmenistan: the first level is shown as five regions; the cities of Aşgabat and Arkadag are included in Ahal, because no openly licensed file shows them separately.",
+      "Kyrgyzstan: Bishkek and Osh are shown within their boundaries before the enlargement of 2024. According to Resolution No. 118 of the Bishkek City Council of March 4, 2024, Bishkek took in eight rural districts and parts of five others; no open file with the new boundary was found.",
+      "The Gambia: five regions and the city of Banjul are shown; up to version 0.4.0 the regions were called divisions. Kanifing Municipality is not shown separately.",
+      "Panama: the Naso Tjër Di comarca (Law 188 of 2020) has the category of a district according to the national mapping agency and is not shown separately.",
+      "Botswana: towns and cities listed separately in ISO 3166-2 are included in the 10 administrative districts of the 2022 census. Guernsey: Herm is included in St Peter Port; Alderney and Sark are shown as separate units. French Southern and Antarctic Lands: the fifth district, Adélie Land, lies in Antarctica and is not shown as a unit.",
+      "North Korea: the 13 first-level units were assembled from World Bank second-level units using a table in the National Atlas of Korea published in Seoul; seven of the 12 reassigned units rest on the number of units, not on a named list. No North Korean document on the current composition was found.",
+      "Turks and Caicos Islands: the six administrative districts follow a March 2026 paper of the UK Permanent Committee on Geographical Names. East Caicos is shown with South Caicos, and West Caicos with Providenciales, as in the World Bank file.",
+      "Cook Islands, Maldives and U.S. Minor Outlying Islands: units are groups of islands of the 1:10m country frame, not boundaries drawn by a publisher. In the Cook Islands, Palmerston has no polygon in the frame and is missing. In the Maldives, each island of the frame was assigned to the atoll of the nearest island in the government file.",
+      "In American Samoa, the Northern Mariana Islands, Puerto Rico and the U.S. Virgin Islands the units are county equivalents as mapped by the U.S. Census Bureau. Guam is a single county equivalent, so its units are election districts.",
+      "Pakistan has six first-level units: the five of the World Bank file and Jammu and Kashmir (Pakistan-administered) (PAK-1-XJK). The sixth is the polygon of the World Bank's layer of areas of non-determined legal status that the World Bank assigns to Pakistan, cut to the frame's outline of Pakistan (76,560 of 78,431 km²). It covers the areas that ISO 3166-2 lists as Azad Jammu and Kashmir and Gilgit-Baltistan and has no ISO 3166-2 code. Its status is not determined; the project takes no position. About 6,337 km² of Pakistan, nearly all of it along the coast, belongs to no first-level unit.",
+      "Morocco has 11 first-level units, not the 12 of ISO 3166-2: the frame shows Western Sahara as a separate territory, and the World Bank file draws Dakhla-Oued Ed-Dahab entirely inside it; Laâyoune-Sakia El Hamra covers only its part inside the frame's outline of Morocco.",
+      "Libya: the 22 districts (shabiyat) of 2007, which ISO 3166-2 lists as the first level, come from the second level of OCHA's file (2018). Local government has run through municipalities since 2013 (Cabinet Decision No. 180 of 2013), so the districts may not match current administration.",
+      "Mali: 19 regions and the District of Bamako under Laws No. 2023-005 and 2023-006, as listed in the 2025 atlas of the national directorate of land planning (DNAT). Nine of the new regions have no ISO 3166-2 code in CLDR release-48-2 and keep the names of OCHA's file.",
+      "Tanzania: 57,739 km² belong to no first-level unit, mostly lakes that OCHA's file leaves out: 50,989 km² of lakes that Natural Earth draws, such as Victoria and Tanganyika, and a piece of 5,038 km² at 32.17°E, 7.96°S that is, by its position, Lake Rukwa, which Natural Earth does not include among its lakes. Lakes are not filled. OCHA's file dates from 2018 (the dataset date; no validity date is given), and its notes say that the P-code of Songwe Region was assigned by UNICEF.",
+      "Democratic Republic of the Congo: OCHA's file builds the provinces from the health zones of GRID3; it is not an official layer of administrative boundaries. Lakes on the borders lie outside the units, and OCHA's notes say that GRID3's health areas of Kongo-Central are incomplete.",
+      "New Zealand: small islands that belong to no regional council, apart from the Chatham Islands Territory, are not part of any first-level unit.",
+      "South Korea: Jeonnam-Gwangju Integrated Special City (KOR-1-X2436), created on July 1, 2026, has no ISO 3166-2 code yet; its English name is the project's translation. Its boundary is the union of the former South Jeolla Province and Gwangju Metropolitan City in the 2025 file of Statistics Korea.",
+      "Indonesia: the provinces follow the lines of the national mapping agency (BIG), edition of June 2026; 191 of its 541 objects carry dates from 2022 to 2025. The gaps between provinces reported for version 0.4.0 are gone; 20 small holes, 0.57 km² together, remain inside provinces. Coordinates are rounded to four decimal places (about 11 m), following BIG Regulation No. 1 of 2026 on sharing geospatial data abroad, and along the border with Malaysia four pairs of units overlap by up to 0.95 km². BIG states no license: the boundaries are included on the basis of Indonesian copyright law, and commercial use is not cleared. BIG notes that boundaries with indicative status are not a legal reference.",
+      "World Bank Official Boundaries (version 3, October 21, 2026) give the first level of 70 countries and territories; in Pakistan, five of the six units. The World Bank compiles them from SALB, UN HDX and national sources and does not publish the source of each unit's geometry; these units have not been compared with national files.",
+      "New in version 0.5.0: in 15 countries and territories, first-level units were assembled from smaller units of the source. These are Algeria, Burkina Faso, Cabo Verde, the Central African Republic, the Dominican Republic, Guernsey, the Isle of Man, Lebanon, Madagascar, North Korea, the Republic of the Congo and Timor-Leste from World Bank units, Guinea from OCHA's file, and Azerbaijan and Montenegro from national files. The composition follows legal acts or official lists except where noted here; some smaller units were matched by name. In Azerbaijan, the 12 districts of Baku and the eight units of the Nakhchivan Autonomous Republic are merged into one unit each. In six more countries, added in version 0.4.0, World Bank units were merged into the first level of ISO 3166-2: Kazakhstan, Serbia, Equatorial Guinea, Kiribati, Saint Kitts and Nevis, and Tuvalu.",
+      "Sixteen countries and territories come from OCHA's copies of boundaries on the Humanitarian Data Exchange, not from the national publishers; we could not compare the copies with the national files. Their dates are those of the HDX datasets, not of the national sources: Bahrain 2026-11-16, Chad 2025-02-12, the Democratic Republic of the Congo 2026-11-26, Greenland 2026-12-18, Guinea 2016-03-04, Kyrgyzstan 2018-11-19, Libya 2018-05-07, Mali 2025-09-04, Mauritania 2024-03-27, Mexico 2021-06-18, Namibia 2020-01-09, Niue 2025-09-12, the Philippines 2025-02-13, Tanzania 2018-10-19, Thailand 2022-01-22 and Vietnam 2025-09-25. The regions of the Philippines are assembled from OCHA's provinces under current law (see the methodology). The notes of the files of Mauritania and Tanzania report topological errors; the build found no overlaps inside these files.",
+      "Greenland: the five municipalities and the Northeast Greenland National Park come from a file published on HDX under CC BY 3.0 IGO. The park (GRL-1-XNP) lies outside the municipalities; it is not a municipality and has no ISO 3166-2 code. Its area in the file is about 887,000 km², less than the 972,000 km² usually reported for the park. The dataset page names the source of the file, the Danish mapping agency through EuroGeographics, but not the product, so check the terms before commercial use.",
+      "For most countries from OCHA, unit codes use OCHA's P-codes and need not follow the numbering of ISO 3166-2: TZA-1-01 is Dodoma, whose ISO 3166-2 code is TZ-03.",
+      "Dates of the national files: where the source gives no edition date, the date is the day the file was retrieved (Peru 2026-11-09, Hong Kong 2026-11-15, North Macedonia 2026-12-30). For French Polynesia the publisher states neither the date nor the source of the boundaries.",
+      "Peru: the Instituto Geográfico Nacional publishes the departmental boundaries as reference boundaries (\"límites referenciales\")."
+    ]
+  },
+  "download_formats": [
+    "parquet",
+    "geojson.gz"
+  ],
+  "release": {
+    "dataset": "abf-boundaries",
+    "version": "0.5.0",
+    "tag": "abf-boundaries-v0.5.0",
+    "doi": "10.5281/zenodo.25901206",
+    "published_at": "2027-01-02"
+  },
+  "verification": {
+    "levels": {
+      "source_as_is": 0.0,
+      "script_rules": 1.0,
+      "human": 0.0
+    },
+    "method": "Units are built by script from the sources by the method named in the registry. The registry says which units are published (published) and, separately, whether an official document confirms the first-level division (verified). Of the 217 countries and territories with a first level, 193 (3,528 of 3,881 units) have a division confirmed by an official document that the project has read. For the other 24 (353 units) no such document was found, or the documents disagree. The documents were found and read by AI agents of the project, mostly in December 2026; for most of them a script found the quoted phrases in a saved copy, and the names and numbers of units were compared with the release by script. People have not re-read all of them. The check covers the list of units, not the accuracy of the lines. The sources of contested_areas.csv are different: a person opened all of them. For national files, the World Bank and OCHA, the license statement was read on a saved page of the publisher, the SHA-256 of each file was recorded, and the number of units was compared with the list of the project. Units assembled from smaller ones follow a composition table in which every smaller unit belongs to exactly one unit. Overlaps along long shared borders are measured after densifying the borders to 0.001 degrees, so that different spacing of vertices does not show as overlap. Every build compares all units with the previous version; the only differences allowed are those listed in unit_changes_v050.csv, in the types of units, and shifts that follow from a changed neighbor. The validation report of the build is published next to the units.",
+    "sample_share": {
+      "adm1_countries_official_document": 0.889,
+      "adm1_units_official_document": 0.909
+    },
+    "automated_checks": [
+      {
+        "id": "input_sha256",
+        "description": "SHA-256 of every input file was computed at the start and again at the end of the build; they match."
+      },
+      {
+        "id": "frame_complete",
+        "description": "Unit counts of the release were counted from the files: ADM0 242, ADM1 3881, ADM2 3602; unit_id is unique across all levels."
+      },
+      {
+        "id": "registry_published",
+        "description": "Every country and level with ADM1 or ADM2 units in the release has published = true in the boundary registry."
+      },
+      {
+        "id": "schema_fields",
+        "description": "Columns of every published Parquet file are declared in fields[]."
+      },
+      {
+        "id": "contested_areas_valid",
+        "description": "Every frame unit named in the 35 rows of contested_areas.csv exists in the release. The layer holds the 23 areas with extent = whole. The polygon of each area equals the union of its frame units or, where the row names a whole country, the outline of that country. The areas do not overlap. Every state named in controlled_by and claimed_by is a country of the ADM0 layer."
+      },
+      {
+        "id": "license_notice_sha256",
+        "description": "The Unicode License v3 notice published with the release was compared by SHA-256 with the LICENSE file of Unicode CLDR release-48-2."
+      }
+    ]
+  },
+  "citation": {
+    "text": "Ilin, V. (2027). AI Buildout Frontier · Administrative boundaries · ADM0, ADM1, ADM2 (version 0.5.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25901206",
+    "record_pattern": "Ilin, V. AI Buildout Frontier, boundaries, unit {record_key}, version 0.5.0. https://doi.org/10.5281/zenodo.25901206"
+  },
+  "display": {
+    "tile_fields": [
+      "adm0_status",
+      "area_id",
+      "claimed_by",
+      "control_since",
+      "controlled_by",
+      "disputed",
+      "iso3",
+      "label",
+      "level",
+      "line_id",
+      "name",
+      "unit_id"
+    ]
+  }
+}
